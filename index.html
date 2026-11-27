@@ -13,6 +13,11 @@
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0066cc">
+    <!-- Support PWA pour iOS / Safari -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Easy CR">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body class="bg-gray-100 p-2 sm:p-4 font-sans flex flex-col lg:flex-row gap-4 lg:gap-6 pb-20 lg:pb-4">
 
@@ -584,10 +589,73 @@
         updateCR();
     });
 </script>
-    <script>
+
+    <!-- Bannière d'installation automatique -->
+<div id="installBanner" class="hidden fixed top-0 left-0 right-0 bg-blue-700 text-white p-3 shadow-lg z-50 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+        <img src="icon-192.png" alt="Logo" class="w-10 h-10 rounded bg-white p-1">
+        <div>
+            <p class="font-bold text-sm">Installer Easy CR</p>
+            <p id="installInstructions" class="text-xs text-blue-100">Accès rapide hors-ligne depuis votre écran d'accueil.</p>
+        </div>
+    </div>
+    <div class="flex items-center gap-2">
+        <button id="btnInstallAction" class="hidden bg-white text-blue-700 font-bold text-sm px-3 py-1.5 rounded shadow">
+            Installer
+        </button>
+        <button onclick="document.getElementById('installBanner').classList.add('hidden')" class="text-blue-200 hover:text-white px-2 py-1 text-lg font-bold">
+            ✕
+        </button>
+    </div>
+</div>
+
+<script>
+// 1. Enregistrement du Service Worker
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js');
+    navigator.serviceWorker.register('./sw.js');
 }
+
+// 2. Gestion de l'invitation d'installation multi-supports
+let deferredPrompt;
+const installBanner = document.getElementById('installBanner');
+const btnInstallAction = document.getElementById('btnInstallAction');
+const installInstructions = document.getElementById('installInstructions');
+
+// Vérifie si l'app est déjà lancée en mode installé (standalone)
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+if (!isStandalone) {
+    // Cas A : Chrome / Edge / Android / Desktop
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault(); // Empêche la mini-barre par défaut
+        deferredPrompt = e;
+        installBanner.classList.remove('hidden');
+        btnInstallAction.classList.remove('hidden');
+    });
+
+    btnInstallAction.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+            installBanner.classList.add('hidden');
+        }
+        deferredPrompt = null;
+    });
+
+    // Cas B : Détection iOS (iPhone / iPad)
+    const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+    if (isIos) {
+        installInstructions.innerHTML = 'Appuyez sur <b>Partager</b> (icône carré avec flèche) puis <b>"Sur l\'écran d\'accueil"</b>.';
+        installBanner.classList.remove('hidden');
+    }
+}
+
+// Masque la bannière une fois l'installation terminée
+window.addEventListener('appinstalled', () => {
+    installBanner.classList.add('hidden');
+    deferredPrompt = null;
+});
 </script>
 </body>
 </html>
