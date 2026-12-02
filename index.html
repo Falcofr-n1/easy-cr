@@ -81,14 +81,21 @@
     </div>
 
     <!-- Intervenants -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 items-start">
         <div>
             <label class="block text-sm font-bold mb-1">Intervenants RATP</label>
             <input type="text" id="ratp" class="w-full border p-2 rounded" oninput="updateCR()">
         </div>
         <div>
-            <label class="block text-sm font-bold mb-1">Industriel</label>
-            <input type="text" id="industriel" class="w-full border p-2 rounded" oninput="updateCR()">
+            <div class="flex items-center justify-between mb-1">
+                <label class="block text-sm font-bold">Industriel</label>
+                <button type="button" onclick="addIndustrielField()" title="Ajouter un industriel" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center text-sm leading-none shadow-sm transition-colors">+</button>
+            </div>
+            <div id="industrielsContainer" class="space-y-2">
+                <div class="flex items-center gap-2 industriel-row">
+                    <input type="text" id="industriel" placeholder="Industriel 1" class="w-full border p-2 rounded industriel-input" oninput="updateCR()">
+                </div>
+            </div>
         </div>
     </div>
 
@@ -104,12 +111,12 @@
             <input type="time" id="couvPosee" class="w-full border p-2 rounded transition-colors" oninput="updateCR()">
         </div>
         <div>
-            <label class="block text-sm mb-1">OT rendu</label>
-            <input type="time" id="otRendu" class="w-full border p-2 rounded" oninput="updateCR()">
-        </div>
-        <div>
             <label class="block text-sm mb-1">Couverture rendue</label>
             <input type="time" id="couvRendue" class="w-full border p-2 rounded transition-colors" oninput="updateCR()" placeholder="Défaut: OT rendu">
+        </div>
+        <div>
+            <label class="block text-sm mb-1">OT rendu</label>
+            <input type="time" id="otRendu" class="w-full border p-2 rounded" oninput="updateCR()">
         </div>
         <div class="col-span-2 sm:col-span-1">
             <label class="block text-sm mb-1">Fin activité</label>
@@ -135,8 +142,18 @@
     <!-- Intervention technique -->
     <h3 class="font-bold border-b pb-1 mb-3 mt-6">Intervention technique</h3>
     <div class="mb-4">
-        <label class="block text-sm font-bold mb-1">Actions réalisées</label>
-        <textarea id="actions" class="w-full border p-2 rounded h-24" oninput="updateCR()"></textarea>
+        <div class="flex items-center justify-between mb-2">
+            <label class="block text-sm font-bold">Actions réalisées</label>
+            <button type="button" onclick="addActiviteBlock()" title="Ajouter une autre activité" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold px-2.5 py-1 rounded-full flex items-center gap-1 text-xs shadow-sm transition-colors">
+                <span class="text-sm leading-none">+</span> Activité
+            </button>
+        </div>
+        <div id="activitesContainer" class="space-y-3">
+            <div class="activite-block">
+                <input type="text" placeholder="Intitulé de l'activité (optionnel)" class="w-full border p-2 rounded mb-1.5 text-sm bg-gray-50 activite-titre hidden" oninput="updateCR()">
+                <textarea id="actions" placeholder="Décrire les actions réalisées..." class="w-full border p-2 rounded h-24 activite-texte" oninput="updateCR()"></textarea>
+            </div>
+        </div>
     </div>
 
     <div class="mb-4">
@@ -212,7 +229,7 @@
                 </tr>
                 <tr id="rowIndustriel" style="display:none;">
                     <td class="cr-label" bgcolor="#E5E7EB" style="background-color: #E5E7EB; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
-                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Industriel</strong></font>
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong id="labelIndustriel">Industriel</strong></font>
                     </td>
                     <td class="cr-value" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
                         <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outIndustriel"></span></font>
@@ -234,7 +251,7 @@
                         <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outHeureFin"></span></font>
                     </td>
                 </tr>
-                <tr>
+                <tr id="rowActionsHeader">
                     <th class="cr-header" colspan="2" bgcolor="#262626" style="background-color: #262626; color: #FFFFFF; border: 1px solid #CBD5E1; padding: 6px; text-align: left; font-weight: bold;">
                         <font face="Calibri, sans-serif" color="#FFFFFF">Activités</font>
                     </th>
@@ -380,6 +397,78 @@
         document.getElementById('pccDetailContainer').style.display = (bilan === 'Anomalie') ? 'block' : 'none';
     }
 
+    // Ajoute un champ Industriel supplémentaire (Industriel 2, 3, etc.)
+    function addIndustrielField() {
+        const container = document.getElementById('industrielsContainer');
+        const index = container.querySelectorAll('.industriel-row').length + 1;
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 industriel-row';
+        row.innerHTML = `
+            <input type="text" placeholder="Industriel ${index}" class="w-full border p-2 rounded industriel-input" oninput="updateCR()">
+            <button type="button" onclick="removeIndustrielField(this)" title="Supprimer" class="text-red-600 hover:bg-red-100 font-bold px-2.5 py-2 bg-red-50 rounded transition-colors">✕</button>
+        `;
+        container.appendChild(row);
+        row.querySelector('input').focus();
+        updateCR();
+    }
+
+    // Supprime un champ Industriel et renumérote les placeholders
+    function removeIndustrielField(btn) {
+        btn.parentElement.remove();
+        const inputs = document.querySelectorAll('#industrielsContainer .industriel-input');
+        inputs.forEach((input, idx) => {
+            input.placeholder = `Industriel ${idx + 1}`;
+        });
+        updateCR();
+    }
+
+    // Ajoute un bloc d'activité distinct dans Actions réalisées
+    function addActiviteBlock() {
+        const container = document.getElementById('activitesContainer');
+        // Rend le champ titre optionnel visible sur tous les blocs dès qu'il y a plusieurs activités
+        container.querySelectorAll('.activite-titre').forEach(el => el.classList.remove('hidden'));
+
+        const index = container.querySelectorAll('.activite-block').length + 1;
+        const block = document.createElement('div');
+        block.className = 'activite-block border border-gray-200 bg-gray-50 p-2.5 rounded-lg';
+        block.innerHTML = `
+            <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-gray-600 activite-badge">Activité ${index}</span>
+                <button type="button" onclick="removeActiviteBlock(this)" title="Supprimer cette activité" class="text-red-600 hover:bg-red-100 font-bold px-2 py-0.5 bg-red-50 rounded text-xs transition-colors">✕ Supprimer</button>
+            </div>
+            <input type="text" placeholder="Intitulé de l'activité ${index} (optionnel)" class="w-full border p-2 rounded mb-1.5 text-sm bg-white activite-titre" oninput="updateCR()">
+            <textarea placeholder="Décrire les actions réalisées pour l'activité ${index}..." class="w-full border p-2 rounded h-20 bg-white activite-texte" oninput="updateCR()"></textarea>
+        `;
+        container.appendChild(block);
+        block.querySelector('textarea').focus();
+        updateCR();
+    }
+
+    // Supprime un bloc d'activité et renumérote les blocs restants
+    function removeActiviteBlock(btn) {
+        btn.closest('.activite-block').remove();
+        const blocks = document.querySelectorAll('#activitesContainer .activite-block');
+        blocks.forEach((blk, idx) => {
+            const badge = blk.querySelector('.activite-badge');
+            if (badge) badge.innerText = `Activité ${idx + 1}`;
+            const titre = blk.querySelector('.activite-titre');
+            if (titre) {
+                titre.placeholder = idx === 0 ? "Intitulé de l'activité (optionnel)" : `Intitulé de l'activité ${idx + 1} (optionnel)`;
+                if (blocks.length === 1 && !titre.value.trim()) {
+                    titre.classList.add('hidden');
+                }
+            }
+        });
+        updateCR();
+    }
+
+    // Échappe les caractères HTML pour un rendu sécurisé dans le tableau
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.innerText = text;
+        return div.innerHTML;
+    }
+
     // Ajoute une ligne de saisie dans la section Mesures
     function addMesureRow() {
         const container = document.getElementById('mesuresContainer');
@@ -483,8 +572,7 @@
             const fields = [
                 {id: 'travaux', out: 'outTravaux', row: 'rowTravaux'},
                 {id: 'zone', out: 'outZone', row: 'rowZone'},
-                {id: 'ratp', out: 'outRatp', row: 'rowRatp'},
-                {id: 'industriel', out: 'outIndustriel', row: 'rowIndustriel'}
+                {id: 'ratp', out: 'outRatp', row: 'rowRatp'}
             ];
 
             fields.forEach(f => {
@@ -492,6 +580,14 @@
                 document.getElementById(f.out).innerText = val;
                 document.getElementById(f.row).style.display = val ? '' : 'none';
             });
+
+            // Gestion multi-industriels
+            const industrielsVals = Array.from(document.querySelectorAll('#industrielsContainer .industriel-input'))
+                .map(input => input.value.trim())
+                .filter(v => v.length > 0);
+            document.getElementById('labelIndustriel').innerText = industrielsVals.length > 1 ? 'Industriels' : 'Industriel';
+            document.getElementById('outIndustriel').innerHTML = industrielsVals.map(v => escapeHtml(v)).join('<br>');
+            document.getElementById('rowIndustriel').style.display = industrielsVals.length > 0 ? '' : 'none';
 
             const otDonne = document.getElementById('otDonne').value;
             const couvPosee = document.getElementById('couvPosee').value;
@@ -555,9 +651,45 @@
             document.getElementById('outHeureFin').innerHTML = heureFinHtml;
             document.getElementById('rowHeureFin').style.display = heureFinHtml ? '' : 'none';
 
-            const actions = document.getElementById('actions').value.trim();
-            document.getElementById('outActions').innerText = actions;
-            document.getElementById('rowActions').style.display = actions ? '' : 'none';
+            // Gestion des activités multiples (séparées dans le tableau CR)
+            const activiteBlocks = Array.from(document.querySelectorAll('#activitesContainer .activite-block'));
+            const activitesRemplies = activiteBlocks
+                .map((blk, idx) => ({
+                    index: idx + 1,
+                    titre: blk.querySelector('.activite-titre').value.trim(),
+                    texte: blk.querySelector('.activite-texte').value.trim()
+                }))
+                .filter(a => a.titre || a.texte);
+
+            // Nettoie les anciennes lignes dynamiques d'activités supplémentaires
+            document.querySelectorAll('#crMainTable tr.dynamic-activite-row').forEach(r => r.remove());
+
+            const rowActions = document.getElementById('rowActions');
+            const outActions = document.getElementById('outActions');
+            const rowMesuresRef = document.getElementById('rowMesures');
+
+            if (activitesRemplies.length === 0) {
+                outActions.innerText = '';
+                rowActions.style.display = 'none';
+            } else if (activitesRemplies.length === 1 && !activitesRemplies[0].titre) {
+                // Cas standard : une seule activité sans intitulé personnalisé
+                outActions.innerText = activitesRemplies[0].texte;
+                rowActions.style.display = '';
+            } else {
+                // Plusieurs activités ou activité avec intitulé : chacune dans sa propre ligne bien séparée
+                rowActions.style.display = 'none';
+                activitesRemplies.forEach((act, idx) => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'dynamic-activite-row';
+                    const enteteAct = act.titre ? `Activité ${idx + 1} - ${escapeHtml(act.titre)}` : `Activité ${idx + 1}`;
+                    tr.innerHTML = `
+                        <td class="cr-value" colspan="2" bgcolor="${palette.valueBg}" style="background-color: ${palette.valueBg}; color: ${palette.bodyText}; border: 1px solid ${palette.border}; padding: 6px;">
+                            <font face="Calibri, sans-serif" color="${palette.bodyText}"><strong>${enteteAct} :</strong><br><span style="white-space: pre-wrap;">${escapeHtml(act.texte)}</span></font>
+                        </td>
+                    `;
+                    rowMesuresRef.parentNode.insertBefore(tr, rowMesuresRef);
+                });
+            }
 
             const mesureRows = document.querySelectorAll('.mesure-row');
             let mesuresHtml = '';
