@@ -107,7 +107,7 @@
     <h3 class="font-bold border-b pb-1 mb-3 mt-6">Chronologie</h3>
     <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-4 items-start">
         <div>
-            <label class="block text-sm mb-1">OT donné</label>
+            <label id="labelOtDonne" class="block text-sm mb-1">OT donné</label>
             <input type="time" id="otDonne" class="w-full border p-2 rounded" oninput="updateCR()">
         </div>
         <div>
@@ -119,7 +119,7 @@
             <input type="time" id="couvRendue" class="w-full border p-2 rounded transition-colors" oninput="updateCR()" placeholder="Défaut: OT rendu">
         </div>
         <div>
-            <label class="block text-sm mb-1">OT rendu</label>
+            <label id="labelOtRendu" class="block text-sm mb-1">OT rendu</label>
             <input type="time" id="otRendu" class="w-full border p-2 rounded" oninput="updateCR()">
         </div>
         <div class="col-span-2 sm:col-span-1">
@@ -746,6 +746,12 @@
             const reseauVal = document.getElementById('reseau').value;
             const ligneVal = document.getElementById('ligne').value;
             const systemeVal = document.getElementById('systeme').value;
+            const isMetro = (reseauVal === 'Metro');
+
+            // Mise à jour dynamique des libellés Chronologie (OT pour RER / TX / C pour Métro)
+            document.getElementById('labelOtDonne').innerText = isMetro ? 'TX / C donné' : 'OT donné';
+            document.getElementById('labelOtRendu').innerText = isMetro ? 'TX / C rendu' : 'OT rendu';
+            document.getElementById('couvRendue').placeholder = isMetro ? 'Défaut: TX / C rendu' : 'Défaut: OT rendu';
             
             // Sélection de la palette complète selon la ligne choisie
             const palette = getLinePalette(reseauVal, ligneVal);
@@ -835,7 +841,7 @@
             }
 
             let heureDebutHtml = "";
-            if (otDonne) heureDebutHtml += `${otDonne} Obtention de l'OT<br>`;
+            if (otDonne) heureDebutHtml += isMetro ? `${otDonne} TX / C donné<br>` : `${otDonne} Obtention de l'OT<br>`;
             if (couvPosee) heureDebutHtml += `${couvPosee} Couvertures posées`;
             document.getElementById('outHeureDebut').innerHTML = heureDebutHtml;
             document.getElementById('rowHeureDebut').style.display = heureDebutHtml ? '' : 'none';
@@ -848,7 +854,7 @@
 
             if (finActivite) heureFinHtml += `${finActivite} Fin d'activité<br>`;
             if (couvRendue) heureFinHtml += `${couvRendue} Couvertures rendues<br>`;
-            if (otRendu) heureFinHtml += `${otRendu} OT rendu<br>`;
+            if (otRendu) heureFinHtml += isMetro ? `${otRendu} TX / C rendu<br>` : `${otRendu} OT rendu<br>`;
 
             const heurePcc = document.getElementById('heurePcc').value;
             const bilanPcc = document.getElementById('bilanPcc').value;
@@ -872,7 +878,7 @@
             document.getElementById('outHeureFin').innerHTML = heureFinHtml;
             document.getElementById('rowHeureFin').style.display = heureFinHtml ? '' : 'none';
 
-            // Gestion des activités multiples + tableaux personnalisés
+            // Gestion des activités multiples et de leurs tableaux personnalisés
             const activiteBlocks = Array.from(document.querySelectorAll('#activitesContainer .activite-block'));
             const activitesRemplies = activiteBlocks
                 .map((blk, idx) => ({
@@ -887,8 +893,8 @@
             document.querySelectorAll('#crMainTable tr.dynamic-activite-row').forEach(r => r.remove());
 
             const rowActions = document.getElementById('rowActions');
-            const outActions = document.getElementById('outActions');
             const outActionsWrap = document.getElementById('outActionsWrap');
+            const outActions = document.getElementById('outActions');
             const outActionsTables = document.getElementById('outActionsTables');
             const rowMesuresRef = document.getElementById('rowMesures');
 
@@ -898,14 +904,19 @@
                 rowActions.style.display = 'none';
             } else if (activitesRemplies.length === 1 && !activitesRemplies[0].titre) {
                 // Cas standard : une seule activité sans intitulé personnalisé
-                outActions.innerText = activitesRemplies[0].texte;
-                outActionsWrap.style.display = activitesRemplies[0].texte ? '' : 'none';
-                outActionsTables.innerHTML = activitesRemplies[0].tablesHtml;
+                const act = activitesRemplies[0];
+                if (act.texte) {
+                    outActions.innerText = act.texte;
+                    outActionsWrap.style.display = '';
+                } else {
+                    outActions.innerText = '';
+                    outActionsWrap.style.display = 'none';
+                }
+                outActionsTables.innerHTML = act.tablesHtml;
                 rowActions.style.display = '';
             } else {
                 // Plusieurs activités ou activité avec intitulé : chacune dans sa propre ligne bien séparée
                 rowActions.style.display = 'none';
-                outActionsTables.innerHTML = '';
                 activitesRemplies.forEach((act, idx) => {
                     const tr = document.createElement('tr');
                     tr.className = 'dynamic-activite-row';
@@ -949,7 +960,7 @@
             const incidents = document.getElementById('incidents').value.trim();
             document.getElementById('outIncidents').innerText = incidents || 'RAS';
 
-            // Affichage de la nouvelle ligne Anomalie PCC
+            // Affichage de la ligne Anomalie PCC
             const rowPccDetail = document.getElementById('rowPccDetail');
             if (bilanPcc === 'Anomalie' && detailPcc) {
                 document.getElementById('outPccDetail').innerText = detailPcc;
@@ -973,7 +984,7 @@
                 });
             });
 
-            // Application dynamique sur les cellules d'intitulés (colonne gauche + en-têtes tableaux)
+            // Application dynamique sur les cellules d'intitulés (colonne gauche et en-têtes)
             document.querySelectorAll('#apercuHtml td.cr-label').forEach(td => {
                 td.setAttribute('bgcolor', palette.labelBg);
                 td.style.backgroundColor = palette.labelBg;
