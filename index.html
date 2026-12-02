@@ -10,6 +10,10 @@
     input, select, textarea {
         font-size: 16px !important;
     }
+    /* Champs compacts dans les tableaux personnalisés tout en restant lisibles */
+    .custom-table-input {
+        font-size: 14px !important;
+    }
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0066cc">
@@ -149,9 +153,38 @@
             </button>
         </div>
         <div id="activitesContainer" class="space-y-3">
-            <div class="activite-block">
-                <input type="text" placeholder="Intitulé de l'activité (optionnel)" class="w-full border p-2 rounded mb-1.5 text-sm bg-gray-50 activite-titre hidden" oninput="updateCR()">
-                <textarea id="actions" placeholder="Décrire les actions réalisées..." class="w-full border p-2 rounded h-24 activite-texte" oninput="updateCR()"></textarea>
+            <!-- Bloc d'activité initial -->
+            <div class="activite-block border border-gray-200 bg-gray-50/50 p-2.5 rounded-lg">
+                <input type="text" placeholder="Intitulé de l'activité (optionnel)" class="w-full border p-2 rounded mb-1.5 text-sm bg-white activite-titre hidden" oninput="updateCR()">
+                <textarea id="actions" placeholder="Décrire les actions réalisées..." class="w-full border p-2 rounded h-24 bg-white activite-texte" oninput="updateCR()"></textarea>
+                
+                <!-- Barre d'outils pour insérer un tableau dans cette activité -->
+                <div class="mt-2 flex items-center justify-between">
+                    <button type="button" onclick="toggleTableConfig(this)" class="bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-700 border border-indigo-200 font-semibold px-2.5 py-1 rounded text-xs flex items-center gap-1 transition-colors">
+                        <span class="text-sm leading-none">+</span> Tableau
+                    </button>
+                </div>
+
+                <!-- Panneau de configuration du tableau (masqué par défaut) -->
+                <div class="table-config-panel hidden mt-2 p-2.5 bg-indigo-50/70 border border-indigo-200 rounded-lg">
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                        <div class="flex items-center gap-1.5">
+                            <label class="text-xs font-bold text-gray-700">Colonnes :</label>
+                            <input type="number" min="1" max="10" value="3" class="table-cols-input w-14 border border-gray-300 rounded px-2 py-1 bg-white text-center">
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <label class="text-xs font-bold text-gray-700">Lignes :</label>
+                            <input type="number" min="1" max="20" value="3" class="table-rows-input w-14 border border-gray-300 rounded px-2 py-1 bg-white text-center">
+                        </div>
+                        <div class="flex items-center gap-1.5 ml-auto">
+                            <button type="button" onclick="generateCustomTable(this)" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-xs shadow-sm transition-colors">Générer</button>
+                            <button type="button" onclick="cancelTableConfig(this)" class="bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 font-semibold px-2.5 py-1 rounded text-xs transition-colors">Annuler</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conteneur des tableaux générés pour cette activité -->
+                <div class="activite-tables-container mt-2 space-y-3"></div>
             </div>
         </div>
     </div>
@@ -258,7 +291,7 @@
                 </tr>
                 <tr id="rowActions" style="display:none;">
                     <td class="cr-value" colspan="2" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
-                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Action(s) réalisée(s) :</strong><br><span id="outActions" style="white-space: pre-wrap;"></span></font>
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Action(s) réalisée(s) :</strong><span id="outActionsWrap"><br><span id="outActions" style="white-space: pre-wrap;"></span></span><div id="outActionsTables"></div></font>
                     </td>
                 </tr>
                 <tr id="rowMesures" style="display:none;">
@@ -344,7 +377,7 @@
         return {
             headerBg: theme.bg,
             headerText: theme.text,
-            labelBg: mixWithWhite(theme.bg, 0.26),  // Colonne gauche : teinte douce marquée
+            labelBg: mixWithWhite(theme.bg, 0.26),  // Colonne gauche / en-têtes : teinte douce marquée
             valueBg: mixWithWhite(theme.bg, 0.11),  // Contenu : teinte légère qui rompt avec le blanc d'Outlook
             border: mixWithWhite(theme.bg, 0.42),   // Bordures assorties
             bodyText: '#1A1A1A'
@@ -422,7 +455,173 @@
         updateCR();
     }
 
-    // Ajoute un bloc d'activité distinct dans Actions réalisées
+    // =========================================================================
+    // GESTION DES TABLEAUX PERSONNALISÉS DANS LES ACTIVITÉS
+    // =========================================================================
+
+    // Affiche ou masque le panneau de configuration de tableau pour un bloc d'activité
+    function toggleTableConfig(btn) {
+        const block = btn.closest('.activite-block');
+        const panel = block.querySelector('.table-config-panel');
+        panel.classList.toggle('hidden');
+    }
+
+    // Masque le panneau de configuration
+    function cancelTableConfig(btn) {
+        const panel = btn.closest('.table-config-panel');
+        panel.classList.add('hidden');
+    }
+
+    // Génère un éditeur de tableau visuel dans le bloc d'activité
+    function generateCustomTable(btn) {
+        const block = btn.closest('.activite-block');
+        const panel = block.querySelector('.table-config-panel');
+        const colsInput = panel.querySelector('.table-cols-input');
+        const rowsInput = panel.querySelector('.table-rows-input');
+
+        let cols = parseInt(colsInput.value, 10) || 3;
+        let rows = parseInt(rowsInput.value, 10) || 3;
+        cols = Math.max(1, Math.min(10, cols));
+        rows = Math.max(1, Math.min(20, rows));
+        colsInput.value = cols;
+        rowsInput.value = rows;
+
+        const tablesContainer = block.querySelector('.activite-tables-container');
+        const wrapper = document.createElement('div');
+        wrapper.className = 'custom-table-wrapper border border-gray-300 rounded-lg bg-white p-2 shadow-sm';
+
+        // Construit les lignes du tableau (1ère ligne = en-tête, suivantes = données)
+        let rowsHtml = '';
+        for (let r = 0; r < rows; r++) {
+            const isHeader = (r === 0);
+            rowsHtml += `<tr class="${isHeader ? 'custom-table-header-row bg-gray-100' : 'custom-table-data-row'}">`;
+            for (let c = 0; c < cols; c++) {
+                if (isHeader) {
+                    rowsHtml += `
+                        <td class="border border-gray-300 p-1 min-w-[90px]">
+                            <input type="text" placeholder="Colonne ${c + 1}" class="custom-table-input w-full bg-transparent font-bold text-gray-800 px-1.5 py-1 focus:outline-none focus:bg-white rounded" oninput="updateCR()">
+                        </td>
+                    `;
+                } else {
+                    rowsHtml += `
+                        <td class="border border-gray-300 p-1 min-w-[90px]">
+                            <input type="text" placeholder="..." class="custom-table-input w-full bg-transparent text-gray-800 px-1.5 py-1 focus:outline-none focus:bg-blue-50/40 rounded" oninput="updateCR()">
+                        </td>
+                    `;
+                }
+            }
+            rowsHtml += '</tr>';
+        }
+
+        wrapper.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="addCustomTableRow(this)" class="bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 font-semibold px-2 py-0.5 rounded text-xs transition-colors">+ Ligne</button>
+                    <button type="button" onclick="addCustomTableCol(this)" class="bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 font-semibold px-2 py-0.5 rounded text-xs transition-colors">+ Colonne</button>
+                </div>
+                <button type="button" onclick="removeCustomTable(this)" class="text-red-600 hover:bg-red-100 bg-red-50 font-bold px-2 py-0.5 rounded text-xs transition-colors">✕ Supprimer le tableau</button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="custom-table-editor w-full border-collapse">
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+            </div>
+        `;
+
+        tablesContainer.appendChild(wrapper);
+        panel.classList.add('hidden');
+        const firstInput = wrapper.querySelector('input');
+        if (firstInput) firstInput.focus();
+        updateCR();
+    }
+
+    // Ajoute une ligne de données en bas d'un tableau personnalisé (max 20 lignes)
+    function addCustomTableRow(btn) {
+        const wrapper = btn.closest('.custom-table-wrapper');
+        const tbody = wrapper.querySelector('tbody');
+        const existingRows = tbody.querySelectorAll('tr');
+        if (existingRows.length >= 20) return;
+
+        const colCount = existingRows[0] ? existingRows[0].querySelectorAll('td').length : 1;
+        const tr = document.createElement('tr');
+        tr.className = 'custom-table-data-row';
+        for (let c = 0; c < colCount; c++) {
+            const td = document.createElement('td');
+            td.className = 'border border-gray-300 p-1 min-w-[90px]';
+            td.innerHTML = `<input type="text" placeholder="..." class="custom-table-input w-full bg-transparent text-gray-800 px-1.5 py-1 focus:outline-none focus:bg-blue-50/40 rounded" oninput="updateCR()">`;
+            tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+        updateCR();
+    }
+
+    // Ajoute une colonne à droite d'un tableau personnalisé (max 10 colonnes)
+    function addCustomTableCol(btn) {
+        const wrapper = btn.closest('.custom-table-wrapper');
+        const rows = wrapper.querySelectorAll('tbody tr');
+        if (!rows.length) return;
+        const currentCols = rows[0].querySelectorAll('td').length;
+        if (currentCols >= 10) return;
+
+        rows.forEach((tr, rIdx) => {
+            const td = document.createElement('td');
+            td.className = 'border border-gray-300 p-1 min-w-[90px]';
+            if (rIdx === 0) {
+                td.innerHTML = `<input type="text" placeholder="Colonne ${currentCols + 1}" class="custom-table-input w-full bg-transparent font-bold text-gray-800 px-1.5 py-1 focus:outline-none focus:bg-white rounded" oninput="updateCR()">`;
+            } else {
+                td.innerHTML = `<input type="text" placeholder="..." class="custom-table-input w-full bg-transparent text-gray-800 px-1.5 py-1 focus:outline-none focus:bg-blue-50/40 rounded" oninput="updateCR()">`;
+            }
+            tr.appendChild(td);
+        });
+        updateCR();
+    }
+
+    // Supprime un tableau personnalisé et actualise le CR
+    function removeCustomTable(btn) {
+        btn.closest('.custom-table-wrapper').remove();
+        updateCR();
+    }
+
+    // Extrait les tableaux remplis d'un bloc d'activité et génère leur HTML compatible Outlook
+    function buildActivityTablesHtml(block, palette) {
+        const tableWrappers = block.querySelectorAll('.custom-table-wrapper');
+        let htmlOutput = '';
+
+        tableWrappers.forEach(wrapper => {
+            const rows = Array.from(wrapper.querySelectorAll('tbody tr'));
+            const matrix = rows.map(tr =>
+                Array.from(tr.querySelectorAll('input')).map(inp => inp.value.trim())
+            );
+
+            // N'affiche le tableau dans le CR que si au moins une cellule est remplie
+            const hasContent = matrix.some(row => row.some(cell => cell.length > 0));
+            if (!hasContent) return;
+
+            let tableHtml = `<table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; margin-top: 6px;">`;
+            matrix.forEach((row, rIdx) => {
+                const isHeader = (rIdx === 0);
+                const bg = isHeader ? palette.labelBg : palette.valueBg;
+                const cellClass = isHeader ? 'cr-label' : 'cr-value';
+                tableHtml += '<tr>';
+                row.forEach(cell => {
+                    const safeText = cell ? escapeHtml(cell) : '&nbsp;';
+                    const formatted = isHeader ? `<strong>${safeText}</strong>` : safeText;
+                    tableHtml += `
+                        <td class="${cellClass}" bgcolor="${bg}" style="background-color: ${bg}; color: ${palette.bodyText}; border: 1px solid ${palette.border}; padding: 5px;">
+                            <font face="Calibri, sans-serif" color="${palette.bodyText}">${formatted}</font>
+                        </td>
+                    `;
+                });
+                tableHtml += '</tr>';
+            });
+            tableHtml += '</table>';
+            htmlOutput += tableHtml;
+        });
+
+        return htmlOutput;
+    }
+
+    // Ajoute un bloc d'activité distinct dans Actions réalisées (avec support + Tableau)
     function addActiviteBlock() {
         const container = document.getElementById('activitesContainer');
         // Rend le champ titre optionnel visible sur tous les blocs dès qu'il y a plusieurs activités
@@ -438,6 +637,28 @@
             </div>
             <input type="text" placeholder="Intitulé de l'activité ${index} (optionnel)" class="w-full border p-2 rounded mb-1.5 text-sm bg-white activite-titre" oninput="updateCR()">
             <textarea placeholder="Décrire les actions réalisées pour l'activité ${index}..." class="w-full border p-2 rounded h-20 bg-white activite-texte" oninput="updateCR()"></textarea>
+            <div class="mt-2 flex items-center justify-between">
+                <button type="button" onclick="toggleTableConfig(this)" class="bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-700 border border-indigo-200 font-semibold px-2.5 py-1 rounded text-xs flex items-center gap-1 transition-colors">
+                    <span class="text-sm leading-none">+</span> Tableau
+                </button>
+            </div>
+            <div class="table-config-panel hidden mt-2 p-2.5 bg-indigo-50/70 border border-indigo-200 rounded-lg">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-xs font-bold text-gray-700">Colonnes :</label>
+                        <input type="number" min="1" max="10" value="3" class="table-cols-input w-14 border border-gray-300 rounded px-2 py-1 bg-white text-center">
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-xs font-bold text-gray-700">Lignes :</label>
+                        <input type="number" min="1" max="20" value="3" class="table-rows-input w-14 border border-gray-300 rounded px-2 py-1 bg-white text-center">
+                    </div>
+                    <div class="flex items-center gap-1.5 ml-auto">
+                        <button type="button" onclick="generateCustomTable(this)" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-xs shadow-sm transition-colors">Générer</button>
+                        <button type="button" onclick="cancelTableConfig(this)" class="bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 font-semibold px-2.5 py-1 rounded text-xs transition-colors">Annuler</button>
+                    </div>
+                </div>
+            </div>
+            <div class="activite-tables-container mt-2 space-y-3"></div>
         `;
         container.appendChild(block);
         block.querySelector('textarea').focus();
@@ -651,40 +872,48 @@
             document.getElementById('outHeureFin').innerHTML = heureFinHtml;
             document.getElementById('rowHeureFin').style.display = heureFinHtml ? '' : 'none';
 
-            // Gestion des activités multiples (séparées dans le tableau CR)
+            // Gestion des activités multiples + tableaux personnalisés
             const activiteBlocks = Array.from(document.querySelectorAll('#activitesContainer .activite-block'));
             const activitesRemplies = activiteBlocks
                 .map((blk, idx) => ({
                     index: idx + 1,
                     titre: blk.querySelector('.activite-titre').value.trim(),
-                    texte: blk.querySelector('.activite-texte').value.trim()
+                    texte: blk.querySelector('.activite-texte').value.trim(),
+                    tablesHtml: buildActivityTablesHtml(blk, palette)
                 }))
-                .filter(a => a.titre || a.texte);
+                .filter(a => a.titre || a.texte || a.tablesHtml);
 
             // Nettoie les anciennes lignes dynamiques d'activités supplémentaires
             document.querySelectorAll('#crMainTable tr.dynamic-activite-row').forEach(r => r.remove());
 
             const rowActions = document.getElementById('rowActions');
             const outActions = document.getElementById('outActions');
+            const outActionsWrap = document.getElementById('outActionsWrap');
+            const outActionsTables = document.getElementById('outActionsTables');
             const rowMesuresRef = document.getElementById('rowMesures');
 
             if (activitesRemplies.length === 0) {
                 outActions.innerText = '';
+                outActionsTables.innerHTML = '';
                 rowActions.style.display = 'none';
             } else if (activitesRemplies.length === 1 && !activitesRemplies[0].titre) {
                 // Cas standard : une seule activité sans intitulé personnalisé
                 outActions.innerText = activitesRemplies[0].texte;
+                outActionsWrap.style.display = activitesRemplies[0].texte ? '' : 'none';
+                outActionsTables.innerHTML = activitesRemplies[0].tablesHtml;
                 rowActions.style.display = '';
             } else {
                 // Plusieurs activités ou activité avec intitulé : chacune dans sa propre ligne bien séparée
                 rowActions.style.display = 'none';
+                outActionsTables.innerHTML = '';
                 activitesRemplies.forEach((act, idx) => {
                     const tr = document.createElement('tr');
                     tr.className = 'dynamic-activite-row';
                     const enteteAct = act.titre ? `Activité ${idx + 1} - ${escapeHtml(act.titre)}` : `Activité ${idx + 1}`;
+                    const texteBloc = act.texte ? `<br><span style="white-space: pre-wrap;">${escapeHtml(act.texte)}</span>` : '';
                     tr.innerHTML = `
                         <td class="cr-value" colspan="2" bgcolor="${palette.valueBg}" style="background-color: ${palette.valueBg}; color: ${palette.bodyText}; border: 1px solid ${palette.border}; padding: 6px;">
-                            <font face="Calibri, sans-serif" color="${palette.bodyText}"><strong>${enteteAct} :</strong><br><span style="white-space: pre-wrap;">${escapeHtml(act.texte)}</span></font>
+                            <font face="Calibri, sans-serif" color="${palette.bodyText}"><strong>${enteteAct} :</strong>${texteBloc}${act.tablesHtml}</font>
                         </td>
                     `;
                     rowMesuresRef.parentNode.insertBefore(tr, rowMesuresRef);
@@ -704,9 +933,9 @@
                     hasMesures = true;
                     mesuresHtml += `
                         <tr>
-                            <td class="cr-label" bgcolor="${palette.labelBg}" style="border: 1px solid ${palette.border}; padding: 5px; width: 40%; background-color: ${palette.labelBg}; color: ${palette.bodyText};"><font face="Calibri, sans-serif" color="${palette.bodyText}"><strong>${eq}</strong></font></td>
-                            <td class="cr-value" bgcolor="${palette.valueBg}" style="border: 1px solid ${palette.border}; padding: 5px; width: 30%; background-color: ${palette.valueBg}; color: ${palette.bodyText};"><font face="Calibri, sans-serif" color="${palette.bodyText}">Avant : ${av}</font></td>
-                            <td class="cr-value" bgcolor="${palette.valueBg}" style="border: 1px solid ${palette.border}; padding: 5px; width: 30%; background-color: ${palette.valueBg}; color: ${palette.bodyText};"><font face="Calibri, sans-serif" color="${palette.bodyText}">Après : ${ap}</font></td>
+                            <td class="cr-label" bgcolor="${palette.labelBg}" style="border: 1px solid ${palette.border}; padding: 5px; width: 40%; background-color: ${palette.labelBg}; color: ${palette.bodyText};"><font face="Calibri, sans-serif" color="${palette.bodyText}"><strong>${escapeHtml(eq)}</strong></font></td>
+                            <td class="cr-value" bgcolor="${palette.valueBg}" style="border: 1px solid ${palette.border}; padding: 5px; width: 30%; background-color: ${palette.valueBg}; color: ${palette.bodyText};"><font face="Calibri, sans-serif" color="${palette.bodyText}">Avant : ${escapeHtml(av)}</font></td>
+                            <td class="cr-value" bgcolor="${palette.valueBg}" style="border: 1px solid ${palette.border}; padding: 5px; width: 30%; background-color: ${palette.valueBg}; color: ${palette.bodyText};"><font face="Calibri, sans-serif" color="${palette.bodyText}">Après : ${escapeHtml(ap)}</font></td>
                         </tr>
                     `;
                 }
@@ -744,7 +973,7 @@
                 });
             });
 
-            // Application dynamique sur les cellules d'intitulés (colonne gauche)
+            // Application dynamique sur les cellules d'intitulés (colonne gauche + en-têtes tableaux)
             document.querySelectorAll('#apercuHtml td.cr-label').forEach(td => {
                 td.setAttribute('bgcolor', palette.labelBg);
                 td.style.backgroundColor = palette.labelBg;
