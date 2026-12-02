@@ -13,7 +13,7 @@
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0066cc">
-    <!-- Support PWA pour iOS / Safari -->
+<!-- Support PWA pour iOS / Safari -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Easy CR">
@@ -164,89 +164,89 @@
         <!-- Ajout de contenteditable="true" pour forcer iOS à autoriser la sélection du contenu -->
         <div id="apercuHtml" contenteditable="true" style="outline: none;">
             <p style="font-family: Calibri, sans-serif; font-size: 14px; margin-bottom: 10px; color: #000000;"><font face="Calibri, sans-serif" color="#000000">Bonjour, ci-joint le CR,</font></p>
-            <table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; font-family: Calibri, sans-serif; font-size: 14px;">
+            <table id="crMainTable" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; font-family: Calibri, sans-serif; font-size: 14px; border: 1px solid #CBD5E1;">
                 <tr>
-                    <th colspan="2" bgcolor="#262626" style="background-color: #262626; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px; text-align: left; font-weight: bold;">
+                    <th class="cr-header" colspan="2" bgcolor="#262626" style="background-color: #262626; color: #FFFFFF; border: 1px solid #CBD5E1; padding: 6px; text-align: left; font-weight: bold;">
                         <font face="Calibri, sans-serif" color="#FFFFFF"><span id="outTitre">Compte Rendu d'Activité</span></font>
                     </th>
                 </tr>
                 <tr>
-                    <td bgcolor="#3F704D" width="30%" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><strong>Date Intervention</strong></font>
+                    <td class="cr-label" bgcolor="#E5E7EB" width="30%" style="background-color: #E5E7EB; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Date Intervention</strong></font>
                     </td>
-                    <td bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><span id="outDate"></span></font>
+                    <td class="cr-value" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outDate"></span></font>
                     </td>
                 </tr>
                 <tr id="rowLigne" style="display:none;">
-                    <td bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><strong>Ligne</strong></font>
+                    <td class="cr-label" bgcolor="#E5E7EB" style="background-color: #E5E7EB; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Ligne</strong></font>
                     </td>
-                    <td bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><span id="outLigne"></span></font>
+                    <td class="cr-value" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outLigne"></span></font>
                     </td>
                 </tr>
                 <tr id="rowTravaux" style="display:none;">
-                    <td bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><strong>Travaux</strong></font>
+                    <td class="cr-label" bgcolor="#E5E7EB" style="background-color: #E5E7EB; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Travaux</strong></font>
                     </td>
-                    <td bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><span id="outTravaux"></span></font>
+                    <td class="cr-value" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outTravaux"></span></font>
                     </td>
                 </tr>
                 <tr id="rowZone" style="display:none;">
-                    <td bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><strong>Zone</strong></font>
+                    <td class="cr-label" bgcolor="#E5E7EB" style="background-color: #E5E7EB; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Zone</strong></font>
                     </td>
-                    <td bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><span id="outZone"></span></font>
+                    <td class="cr-value" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outZone"></span></font>
                     </td>
                 </tr>
                 <tr id="rowRatp" style="display:none;">
-                    <td bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><strong>Intervenant(s) RATP</strong></font>
+                    <td class="cr-label" bgcolor="#E5E7EB" style="background-color: #E5E7EB; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Intervenant(s) RATP</strong></font>
                     </td>
-                    <td bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><span id="outRatp"></span></font>
+                    <td class="cr-value" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outRatp"></span></font>
                     </td>
                 </tr>
                 <tr id="rowIndustriel" style="display:none;">
-                    <td bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><strong>Industriel</strong></font>
+                    <td class="cr-label" bgcolor="#E5E7EB" style="background-color: #E5E7EB; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Industriel</strong></font>
                     </td>
-                    <td bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><span id="outIndustriel"></span></font>
+                    <td class="cr-value" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outIndustriel"></span></font>
                     </td>
                 </tr>
                 <tr id="rowHeureDebut" style="display:none;">
-                    <td bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><strong>Heure début activité</strong></font>
+                    <td class="cr-label" bgcolor="#E5E7EB" style="background-color: #E5E7EB; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Heure début activité</strong></font>
                     </td>
-                    <td bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><span id="outHeureDebut"></span></font>
+                    <td class="cr-value" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outHeureDebut"></span></font>
                     </td>
                 </tr>
                 <tr id="rowHeureFin" style="display:none;">
-                    <td bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><strong>Heure fin activité</strong></font>
+                    <td class="cr-label" bgcolor="#E5E7EB" style="background-color: #E5E7EB; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Heure fin activité</strong></font>
                     </td>
-                    <td bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><span id="outHeureFin"></span></font>
+                    <td class="cr-value" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outHeureFin"></span></font>
                     </td>
                 </tr>
                 <tr>
-                    <th colspan="2" bgcolor="#262626" style="background-color: #262626; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px; text-align: left; font-weight: bold;">
+                    <th class="cr-header" colspan="2" bgcolor="#262626" style="background-color: #262626; color: #FFFFFF; border: 1px solid #CBD5E1; padding: 6px; text-align: left; font-weight: bold;">
                         <font face="Calibri, sans-serif" color="#FFFFFF">Activités</font>
                     </th>
                 </tr>
                 <tr id="rowActions" style="display:none;">
-                    <td colspan="2" bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><strong>Action(s) réalisée(s) :</strong><br><span id="outActions" style="white-space: pre-wrap;"></span></font>
+                    <td class="cr-value" colspan="2" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Action(s) réalisée(s) :</strong><br><span id="outActions" style="white-space: pre-wrap;"></span></font>
                     </td>
                 </tr>
                 <tr id="rowMesures" style="display:none;">
-                    <td colspan="2" bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF">
+                    <td class="cr-value" colspan="2" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A">
                             <strong>MESURES :</strong><br>
                             <table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; margin-top: 5px;" id="outMesuresTable">
                             </table>
@@ -254,17 +254,17 @@
                     </td>
                 </tr>
                 <tr>
-                    <th colspan="2" bgcolor="#262626" style="background-color: #262626; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px; text-align: left; font-weight: bold;">
+                    <th class="cr-header" colspan="2" bgcolor="#262626" style="background-color: #262626; color: #FFFFFF; border: 1px solid #CBD5E1; padding: 6px; text-align: left; font-weight: bold;">
                         <font face="Calibri, sans-serif" color="#FFFFFF">Incident et/ou commentaires</font>
                     </th>
                 </tr>
                 <tr id="rowIncidents">
-                    <td colspan="2" bgcolor="#3F704D" style="background-color: #3F704D; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><span id="outIncidents" style="white-space: pre-wrap;">RAS</span></font>
+                    <td class="cr-value" colspan="2" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outIncidents" style="white-space: pre-wrap;">RAS</span></font>
                     </td>
                 </tr>
                 <tr id="rowPccDetail" style="display:none;">
-                    <td colspan="2" bgcolor="#DC2626" style="background-color: #DC2626; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 5px;">
+                    <td colspan="2" bgcolor="#DC2626" style="background-color: #DC2626; color: #FFFFFF; border: 1px solid #CBD5E1; padding: 6px;">
                         <font face="Calibri, sans-serif" color="#FFFFFF"><strong>Détail Anomalie PCC :</strong><br><span id="outPccDetail" style="white-space: pre-wrap;"></span></font>
                     </td>
                 </tr>
@@ -281,6 +281,60 @@
 </div>
 
 <script>
+    // Charte couleurs RATP (Norme RATP_INFO_16.03.16 - Support vidéo et web)
+    const COULEURS_LIGNES = {
+        'RER_A':    { bg: '#E2231A', text: '#FFFFFF' }, // Coquelicot
+        'RER_B':    { bg: '#7BA3DC', text: '#000000' }, // Cobalt
+        'Metro_1':  { bg: '#FFCD00', text: '#000000' }, // Bouton d'Or
+        'Metro_2':  { bg: '#003CA6', text: '#FFFFFF' }, // Azur
+        'Metro_3':  { bg: '#837902', text: '#FFFFFF' }, // Olive
+        'Metro_4':  { bg: '#CF009E', text: '#FFFFFF' }, // Parme
+        'Metro_5':  { bg: '#FF7E2E', text: '#000000' }, // Orange
+        'Metro_6':  { bg: '#6ECA97', text: '#000000' }, // Menthe
+        'Metro_7':  { bg: '#FA9ABA', text: '#000000' }, // Rose
+        'Metro_8':  { bg: '#E19BDF', text: '#000000' }, // Lilas
+        'Metro_9':  { bg: '#B6BD00', text: '#000000' }, // Acacia
+        'Metro_10': { bg: '#C9910D', text: '#000000' }, // Ocre
+        'Metro_11': { bg: '#704B1C', text: '#FFFFFF' }, // Marron
+        'Metro_12': { bg: '#007852', text: '#FFFFFF' }, // Sapin
+        'Metro_13': { bg: '#6EC4E8', text: '#000000' }, // Pervenche
+        'Metro_14': { bg: '#62259D', text: '#FFFFFF' }  // Iris
+    };
+    const COULEUR_BANDEAU_DEFAUT = { bg: '#262626', text: '#FFFFFF' };
+
+    // Mélange une couleur hexadécimale avec du blanc pour créer une teinte harmonisée lisible
+    function mixWithWhite(hex, ratio) {
+        const clean = hex.replace('#', '');
+        const r = Math.round(parseInt(clean.substring(0, 2), 16) * ratio + 255 * (1 - ratio));
+        const g = Math.round(parseInt(clean.substring(2, 4), 16) * ratio + 255 * (1 - ratio));
+        const b = Math.round(parseInt(clean.substring(4, 6), 16) * ratio + 255 * (1 - ratio));
+        return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+
+    // Calcule la palette complète (bandeaux, libellés, valeurs, bordures) selon la ligne sélectionnée
+    function getLinePalette(reseauVal, ligneVal) {
+        const theme = COULEURS_LIGNES[`${reseauVal}_${ligneVal}`];
+        if (!theme) {
+            return {
+                headerBg: COULEUR_BANDEAU_DEFAUT.bg,
+                headerText: COULEUR_BANDEAU_DEFAUT.text,
+                labelBg: '#E5E7EB',
+                valueBg: '#F3F4F6',
+                border: '#CBD5E1',
+                bodyText: '#1A1A1A'
+            };
+        }
+        return {
+            headerBg: theme.bg,
+            headerText: theme.text,
+            labelBg: mixWithWhite(theme.bg, 0.26),  // Colonne gauche : teinte douce marquée
+            valueBg: mixWithWhite(theme.bg, 0.11),  // Contenu : teinte légère qui rompt avec le blanc d'Outlook
+            border: mixWithWhite(theme.bg, 0.42),   // Bordures assorties
+            bodyText: '#1A1A1A'
+        };
+    }
+
+    // Met à jour la liste des lignes selon le réseau sélectionné
     function updateLigneOptions() {
         const reseau = document.getElementById('reseau').value;
         const ligneSelect = document.getElementById('ligne');
@@ -297,6 +351,7 @@
         }
     }
 
+    // Met à jour la liste des systèmes selon le réseau et la ligne
     function updateSystemeOptions() {
         const reseau = document.getElementById('reseau').value;
         const ligne = document.getElementById('ligne').value;
@@ -319,11 +374,13 @@
         }
     }
 
+    // Affiche ou masque le champ de détail d'anomalie PCC
     function togglePccDetail() {
         const bilan = document.getElementById('bilanPcc').value;
         document.getElementById('pccDetailContainer').style.display = (bilan === 'Anomalie') ? 'block' : 'none';
     }
 
+    // Ajoute une ligne de saisie dans la section Mesures
     function addMesureRow() {
         const container = document.getElementById('mesuresContainer');
         const row = document.createElement('div');
@@ -338,6 +395,7 @@
         updateCR();
     }
 
+    // Convertit un horaire de nuit en minutes (heures < 12 considérées après minuit)
     function parseNightTime(t) {
         if (!t) return null;
         let [h, m] = t.split(':').map(Number);
@@ -345,6 +403,7 @@
         return h * 60 + m;
     }
 
+    // Formate les chaînes de date pour le corps et l'en-tête du CR
     function getDateStrings(dateStr, periode) {
         if (!dateStr) return { affichage: "", entete: "" };
         
@@ -369,6 +428,7 @@
         }
     }
 
+    // Met à jour l'aperçu du compte rendu en temps réel
     function updateCR() {
         try {
             const dateStr = document.getElementById('dateSaisie').value;
@@ -377,6 +437,9 @@
             const ligneVal = document.getElementById('ligne').value;
             const systemeVal = document.getElementById('systeme').value;
             
+            // Sélection de la palette complète selon la ligne choisie
+            const palette = getLinePalette(reseauVal, ligneVal);
+
             const periodeContainer = document.getElementById('periodeContainer');
             const dateInput = document.getElementById('dateSaisie');
             if (periode === 'Jour') {
@@ -474,11 +537,11 @@
             const bilanPcc = document.getElementById('bilanPcc').value;
             const detailPcc = document.getElementById('detailPcc').value.trim();
             
-            // Formatage de la ligne PCC avec Anomalie en rouge
+            // Formatage de la ligne PCC avec Anomalie en rouge vif sur le fond pastel clair
             if (heurePcc) {
                 let pccTexte = `${heurePcc} Appel PCC : `;
                 if (bilanPcc === 'Anomalie') {
-                    pccTexte += `<font color="#FF0000"><b>Anomalie</b></font>`;
+                    pccTexte += `<font class="keep-color" color="#DC2626"><b>Anomalie</b></font>`;
                 } else {
                     pccTexte += `RAS`;
                 }
@@ -509,9 +572,9 @@
                     hasMesures = true;
                     mesuresHtml += `
                         <tr>
-                            <td bgcolor="#3F704D" style="border: 1px solid #FFFFFF; padding: 3px; width: 40%; background-color: #3F704D; color: #FFFFFF;"><font face="Calibri, sans-serif" color="#FFFFFF">${eq}</font></td>
-                            <td bgcolor="#3F704D" style="border: 1px solid #FFFFFF; padding: 3px; width: 30%; background-color: #3F704D; color: #FFFFFF;"><font face="Calibri, sans-serif" color="#FFFFFF">Avant : ${av}</font></td>
-                            <td bgcolor="#3F704D" style="border: 1px solid #FFFFFF; padding: 3px; width: 30%; background-color: #3F704D; color: #FFFFFF;"><font face="Calibri, sans-serif" color="#FFFFFF">Après : ${ap}</font></td>
+                            <td class="cr-label" bgcolor="${palette.labelBg}" style="border: 1px solid ${palette.border}; padding: 5px; width: 40%; background-color: ${palette.labelBg}; color: ${palette.bodyText};"><font face="Calibri, sans-serif" color="${palette.bodyText}"><strong>${eq}</strong></font></td>
+                            <td class="cr-value" bgcolor="${palette.valueBg}" style="border: 1px solid ${palette.border}; padding: 5px; width: 30%; background-color: ${palette.valueBg}; color: ${palette.bodyText};"><font face="Calibri, sans-serif" color="${palette.bodyText}">Avant : ${av}</font></td>
+                            <td class="cr-value" bgcolor="${palette.valueBg}" style="border: 1px solid ${palette.border}; padding: 5px; width: 30%; background-color: ${palette.valueBg}; color: ${palette.bodyText};"><font face="Calibri, sans-serif" color="${palette.bodyText}">Après : ${ap}</font></td>
                         </tr>
                     `;
                 }
@@ -533,56 +596,111 @@
             } else {
                 rowPccDetail.style.display = 'none';
             }
+
+            // Application dynamique de la bordure principale du tableau
+            const mainTable = document.getElementById('crMainTable');
+            if (mainTable) mainTable.style.border = `1px solid ${palette.border}`;
+
+            // Application dynamique sur les 3 bandeaux d'en-tête
+            document.querySelectorAll('#apercuHtml th.cr-header').forEach(th => {
+                th.setAttribute('bgcolor', palette.headerBg);
+                th.style.backgroundColor = palette.headerBg;
+                th.style.color = palette.headerText;
+                th.style.borderColor = palette.border;
+                th.querySelectorAll('font').forEach(f => {
+                    f.setAttribute('color', palette.headerText);
+                });
+            });
+
+            // Application dynamique sur les cellules d'intitulés (colonne gauche)
+            document.querySelectorAll('#apercuHtml td.cr-label').forEach(td => {
+                td.setAttribute('bgcolor', palette.labelBg);
+                td.style.backgroundColor = palette.labelBg;
+                td.style.color = palette.bodyText;
+                td.style.borderColor = palette.border;
+                td.querySelectorAll('font').forEach(f => {
+                    if (!f.classList.contains('keep-color')) {
+                        f.setAttribute('color', palette.bodyText);
+                    }
+                });
+            });
+
+            // Application dynamique sur les cellules de valeurs / contenu
+            document.querySelectorAll('#apercuHtml td.cr-value').forEach(td => {
+                td.setAttribute('bgcolor', palette.valueBg);
+                td.style.backgroundColor = palette.valueBg;
+                td.style.color = palette.bodyText;
+                td.style.borderColor = palette.border;
+                td.querySelectorAll('font').forEach(f => {
+                    if (!f.classList.contains('keep-color')) {
+                        f.setAttribute('color', palette.bodyText);
+                    }
+                });
+            });
             
         } catch (error) {
             console.error("Erreur lors de la mise à jour du CR :", error);
         }
     }
 
-    function showCopyFeedback() {
+    // Affiche le retour visuel sur le bouton de copie
+    function showCopyFeedback(isError = false) {
         const btn = document.getElementById('btnCopy');
-        const originalText = btn.innerText;
-        btn.innerText = "✓ Copié avec succès !";
-        btn.classList.replace('bg-green-600', 'bg-blue-600');
+        const originalText = "Copier avec mise en forme";
+        btn.classList.remove('bg-green-600', 'bg-blue-600', 'bg-red-600');
+        
+        if (isError) {
+            btn.innerText = "✕ Échec de la copie (sélectionnez manuellement)";
+            btn.classList.add('bg-red-600');
+        } else {
+            btn.innerText = "✓ Copié avec succès !";
+            btn.classList.add('bg-blue-600');
+        }
+        
         setTimeout(() => {
             btn.innerText = originalText;
-            btn.classList.replace('bg-blue-600', 'bg-green-600');
+            btn.classList.remove('bg-blue-600', 'bg-red-600');
+            btn.classList.add('bg-green-600');
         }, 2500);
     }
 
+    // Copie le tableau mis en forme via un clone hors écran pour ne jamais altérer le DOM réel
     function copyToClipboard() {
-        // Préparation : masquer les lignes vides temporairement pour ne pas les copier
-        document.querySelectorAll('#apercuHtml tr').forEach(row => {
+        const element = document.getElementById('apercuHtml');
+        const clone = element.cloneNode(true);
+
+        // Supprime uniquement les lignes masquées dans le clone
+        clone.querySelectorAll('tr').forEach(row => {
             if (row.style.display === 'none') {
-                row.setAttribute('data-hidden', 'true');
                 row.remove();
             }
         });
 
-        const element = document.getElementById('apercuHtml');
+        // Conteneur temporaire hors écran pour la sélection et la copie
+        const tempContainer = document.createElement('div');
+        tempContainer.style.position = 'fixed';
+        tempContainer.style.left = '-9999px';
+        tempContainer.style.top = '0';
+        tempContainer.appendChild(clone);
+        document.body.appendChild(tempContainer);
+
         const selection = window.getSelection();
         const range = document.createRange();
-        
-        // Sélectionne le contenu visible
-        range.selectNodeContents(element);
+        range.selectNodeContents(clone);
         selection.removeAllRanges();
         selection.addRange(range);
 
         let success = false;
         try {
-            // Exécute la copie sur la sélection actuelle (fonctionne sur iOS)
             success = document.execCommand('copy');
-            if (success) showCopyFeedback();
+            showCopyFeedback(!success);
         } catch (err) {
             console.error('Échec de la copie:', err);
-            alert("Échec de la copie. Sélectionnez manuellement le texte.");
+            showCopyFeedback(true);
+        } finally {
+            selection.removeAllRanges();
+            document.body.removeChild(tempContainer);
         }
-
-        // Nettoyage : retirer la sélection
-        selection.removeAllRanges();
-
-        // Restauration : forcer un updateCR pour remettre les lignes cachées si besoin
-        updateCR();
     }
     
     window.addEventListener('DOMContentLoaded', () => {
@@ -590,10 +708,10 @@
     });
 </script>
 
-    <!-- Bannière d'installation automatique -->
+<!-- Bannière d'installation automatique -->
 <div id="installBanner" class="hidden fixed top-0 left-0 right-0 bg-blue-700 text-white p-3 shadow-lg z-50 flex items-center justify-between gap-3">
     <div class="flex items-center gap-3">
-        <img src="icon-192.png" alt="Logo" class="w-10 h-10 rounded bg-white p-1">
+        <img src="icon-192.png" onerror="this.src='https://placehold.co/40x40/0066cc/ffffff?text=CR'" alt="Logo" class="w-10 h-10 rounded bg-white p-1">
         <div>
             <p class="font-bold text-sm">Installer Easy CR</p>
             <p id="installInstructions" class="text-xs text-blue-100">Accès rapide hors-ligne depuis votre écran d'accueil.</p>
@@ -611,8 +729,8 @@
 
 <script>
 // 1. Enregistrement du Service Worker
-if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js');
+if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
 // 2. Gestion de l'invitation d'installation multi-supports
