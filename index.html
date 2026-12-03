@@ -27,12 +27,7 @@
 
 <!-- Formulaire de saisie -->
 <div class="w-full lg:w-1/2 bg-white p-4 sm:p-6 rounded-xl shadow">
-    <div class="flex items-center justify-between mb-4">
-        <h2 class="text-xl font-bold text-gray-900">Compte Rendu d'Activité</h2>
-        <button type="button" onclick="resetDemoData()" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-2.5 py-1 rounded-lg border border-gray-300 transition-colors">
-            Vider le formulaire
-        </button>
-    </div>
+    <h2 class="text-xl font-bold text-gray-900 mb-4">Compte Rendu d'Activité</h2>
     
     <!-- Période, Date et Réseau -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
@@ -50,32 +45,28 @@
                     </label>
                 </div>
             </div>
-            <input type="date" id="dateSaisie" value="2026-12-03" class="w-full border p-2 rounded-lg shadow-inner transition-colors duration-300" style="background-color: #EFF6FF;" oninput="updateCR()">
+            <input type="date" id="dateSaisie" class="w-full border p-2 rounded-lg shadow-inner transition-colors duration-300" style="background-color: #EFF6FF;" oninput="updateCR()">
         </div>
         
         <div class="grid grid-cols-3 gap-2 items-end">
             <div>
                 <label class="block text-sm font-bold mb-1">Réseau</label>
                 <select id="reseau" class="w-full border p-2 rounded-lg bg-white" onchange="updateLigneOptions(); updateSystemeOptions(); updateCR();">
-                    <option value="">Choix</option>
-                    <option value="RER" selected>RER</option>
+                    <option value="" selected>Choix</option>
+                    <option value="RER">RER</option>
                     <option value="Metro">Métro</option>
                 </select>
             </div>
             <div>
                 <label class="block text-sm font-bold mb-1">Ligne</label>
                 <select id="ligne" class="w-full border p-2 rounded-lg bg-white" onchange="updateSystemeOptions(); updateCR();">
-                    <option value="">-</option>
-                    <option value="A" selected>A</option>
-                    <option value="B">B</option>
+                    <option value="" selected>-</option>
                 </select>
             </div>
             <div>
                 <label class="block text-sm font-bold mb-1">Système</label>
                 <select id="systeme" class="w-full border p-2 rounded-lg bg-white" onchange="updateCR();">
-                    <option value="">-</option>
-                    <option value="SACEM" selected>SACEM</option>
-                    <option value="KCVB">KCVB</option>
+                    <option value="" selected>-</option>
                 </select>
             </div>
         </div>
@@ -85,11 +76,11 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
         <div>
             <label class="block text-sm font-bold mb-1">Zone d'activité</label>
-            <input type="text" id="zone" value="Gare de Lyon - Voie 1" class="w-full border p-2 rounded-lg" oninput="updateCR()">
+            <input type="text" id="zone" class="w-full border p-2 rounded-lg" oninput="updateCR()">
         </div>
         <div>
             <label class="block text-sm font-bold mb-1">Type de travaux</label>
-            <input type="text" id="travaux" value="Maintenance préventive balises SACEM" class="w-full border p-2 rounded-lg" oninput="updateCR()">
+            <input type="text" id="travaux" class="w-full border p-2 rounded-lg" oninput="updateCR()">
         </div>
     </div>
 
@@ -97,7 +88,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 items-start">
         <div>
             <label class="block text-sm font-bold mb-1">Intervenants RATP</label>
-            <input type="text" id="ratp" value="F. Roux / M. Dupont" class="w-full border p-2 rounded-lg" oninput="updateCR()">
+            <input type="text" id="ratp" class="w-full border p-2 rounded-lg" oninput="updateCR()">
         </div>
         <div>
             <div class="flex items-center justify-between mb-1">
@@ -106,7 +97,7 @@
             </div>
             <div id="industrielsContainer" class="space-y-2">
                 <div class="flex items-center gap-2 industriel-row">
-                    <input type="text" id="industriel" value="Siemens Mobility" placeholder="Industriel 1" class="w-full border p-2 rounded-lg industriel-input" oninput="updateCR()">
+                    <input type="text" id="industriel" placeholder="Industriel 1" class="w-full border p-2 rounded-lg industriel-input" oninput="updateCR()">
                 </div>
             </div>
         </div>
@@ -118,41 +109,41 @@
         <div class="col-span-2 sm:col-span-1">
             <div class="flex flex-wrap items-center gap-1.5 mb-1">
                 <span id="prefixOtDonne" class="text-sm font-semibold text-gray-800">OT</span>
-                <input type="text" id="numeroOtTx" value="2649RA-60367M1" placeholder="ex: 60367M1 ou 2649RA-60367M1" class="border border-gray-300 px-2 py-0.5 rounded-lg bg-white text-sm flex-1 min-w-[130px]" oninput="updateCR()">
+                <input type="text" id="numeroOtTx" placeholder="ex: 60367M1 ou 2649RA-60367M1" class="border border-gray-300 px-2 py-0.5 rounded-lg bg-white text-sm flex-1 min-w-[130px]" oninput="updateCR()">
                 <span class="text-sm font-semibold text-gray-800">donné</span>
             </div>
-            <input type="time" id="otDonne" value="01:15" class="w-full border p-2 rounded-lg" oninput="updateCR()">
+            <input type="time" id="otDonne" class="w-full border p-2 rounded-lg" oninput="updateCR()">
         </div>
         <div class="col-span-2 sm:col-span-1">
             <label class="block text-sm mb-1">Couverture posée</label>
-            <input type="time" id="couvPosee" value="01:30" class="w-full border p-2 rounded-lg transition-colors" oninput="updateCR()">
+            <input type="time" id="couvPosee" class="w-full border p-2 rounded-lg transition-colors" oninput="updateCR()">
         </div>
         <div>
             <label class="block text-sm mb-1">Couverture rendue</label>
-            <input type="time" id="couvRendue" value="04:10" class="w-full border p-2 rounded-lg transition-colors" oninput="updateCR()" placeholder="Défaut: OT rendu">
+            <input type="time" id="couvRendue" class="w-full border p-2 rounded-lg transition-colors" oninput="updateCR()" placeholder="Défaut: OT rendu">
         </div>
         <div>
             <label id="labelOtRendu" class="block text-sm mb-1">OT rendu</label>
-            <input type="time" id="otRendu" value="04:20" class="w-full border p-2 rounded-lg" oninput="updateCR()">
+            <input type="time" id="otRendu" class="w-full border p-2 rounded-lg" oninput="updateCR()">
         </div>
         <div class="col-span-2 sm:col-span-1">
             <label class="block text-sm mb-1">Fin activité</label>
-            <input type="time" id="finActivite" value="04:00" class="w-full border p-2 rounded-lg" oninput="updateCR()">
+            <input type="time" id="finActivite" class="w-full border p-2 rounded-lg" oninput="updateCR()">
         </div>
         
         <div class="col-span-2 sm:col-span-1 bg-gray-50 border border-gray-300 p-2 rounded-lg">
             <label class="block text-sm mb-1 font-bold text-gray-700">Appel PCC - horaire</label>
             <div class="flex gap-2">
-                <input type="time" id="heurePcc" value="04:25" class="w-1/2 border p-1.5 rounded-lg bg-white" oninput="updateCR()">
+                <input type="time" id="heurePcc" class="w-1/2 border p-1.5 rounded-lg bg-white" oninput="updateCR()">
                 <select id="bilanPcc" class="w-1/2 border p-1.5 rounded-lg bg-white" onchange="togglePccDetail(); updateCR()">
-                    <option value="RAS">RAS</option>
-                    <option value="Anomalie" selected>Anomalie</option>
+                    <option value="RAS" selected>RAS</option>
+                    <option value="Anomalie">Anomalie</option>
                 </select>
             </div>
         </div>
-        <div id="pccDetailContainer" class="col-span-2 mt-1">
-            <label id="labelPccDetail" class="block text-sm text-amber-700 font-bold mb-1">Détail du problème signalé au PCC :</label>
-            <textarea id="detailPcc" class="w-full border border-amber-400 p-2 rounded-lg h-16" oninput="updateCR()">Défaut d'isolement détecté sur le joint inductif JI-14, consignation temporaire transmise au PCC.</textarea>
+        <div id="pccDetailContainer" class="col-span-2 hidden mt-1">
+            <label id="labelPccDetail" class="block text-sm text-red-600 font-bold mb-1">Détail du problème signalé au PCC :</label>
+            <textarea id="detailPcc" class="w-full border border-red-400 p-2 rounded-lg h-16" oninput="updateCR()"></textarea>
         </div>
     </div>
 
@@ -166,10 +157,10 @@
             </button>
         </div>
         <div id="activitesContainer" class="space-y-3">
-            <!-- Bloc d'activité initial -->
+            <!-- Bloc d'activité initial vierge -->
             <div class="activite-block border border-gray-200 bg-gray-50/50 p-2.5 rounded-lg">
                 <input type="text" placeholder="Intitulé de l'activité (optionnel)" class="w-full border p-2 rounded-lg mb-1.5 text-sm bg-white activite-titre hidden" oninput="updateCR()">
-                <textarea id="actions" placeholder="Décrire les actions réalisées..." class="w-full border p-2 rounded-lg h-24 bg-white activite-texte" oninput="updateCR()">Contrôle visuel et mécanique des boucles SACEM sur l'interstation Gare de Lyon - Châtelet. Remplacement du boîtier de raccordement n°3.</textarea>
+                <textarea id="actions" placeholder="Décrire les actions réalisées..." class="w-full border p-2 rounded-lg h-24 bg-white activite-texte" oninput="updateCR()"></textarea>
                 
                 <!-- Barre d'outils : Tableau + Observations -->
                 <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
@@ -187,23 +178,8 @@
                     </div>
                 </div>
 
-                <!-- Conteneur des observations pré-remplies pour validation visuelle -->
-                <div class="activite-observations-container mt-2 space-y-2">
-                    <div class="observation-row p-2 rounded-lg border bg-white border-gray-200" data-type="technique">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-bold text-gray-700">Observation technique</span>
-                            <button type="button" onclick="removeObservationField(this)" title="Supprimer cette observation" class="text-red-600 hover:bg-red-100 font-bold px-2 py-0.5 rounded text-xs transition-colors">✕</button>
-                        </div>
-                        <textarea class="w-full border border-gray-300 text-gray-800 p-2 rounded-lg h-16 bg-white observation-input text-sm" oninput="updateCR()">Niveau d'émission mesuré conforme aux seuils de tolérance après serrage au couple.</textarea>
-                    </div>
-                    <div class="observation-row p-2 rounded-lg border bg-red-50/70 border-red-200" data-type="securitaire">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-bold text-red-700">Observation sécuritaire</span>
-                            <button type="button" onclick="removeObservationField(this)" title="Supprimer cette observation" class="text-red-600 hover:bg-red-100 font-bold px-2 py-0.5 rounded text-xs transition-colors">✕</button>
-                        </div>
-                        <textarea class="w-full border border-red-300 text-red-700 p-2 rounded-lg h-16 bg-white observation-input text-sm" oninput="updateCR()">Présence d'une gaine de protection endommagée en bordure de piste au PK 12+400 à sécuriser rapidement.</textarea>
-                    </div>
-                </div>
+                <!-- Conteneur des observations de cette activité -->
+                <div class="activite-observations-container mt-2 space-y-2"></div>
 
                 <!-- Panneau de configuration du tableau (masqué par défaut) -->
                 <div class="table-config-panel hidden mt-2 p-2.5 bg-indigo-50/70 border border-indigo-200 rounded-lg">
@@ -233,9 +209,9 @@
         <label class="block text-sm font-bold mb-1">Mesures</label>
         <div id="mesuresContainer">
             <div class="flex flex-wrap sm:flex-nowrap gap-2 mb-3 sm:mb-2 mesure-row bg-gray-50 sm:bg-transparent p-2 sm:p-0 rounded-lg border sm:border-0">
-                <input type="text" value="Boucle B12" placeholder="Équipement" class="w-full sm:w-2/5 border p-2 rounded-lg equipement bg-white" oninput="updateCR()">
-                <input type="text" value="185 mA" placeholder="Avant" class="w-[48%] sm:w-1/4 border p-2 rounded-lg mesure-avant bg-white" oninput="updateCR()">
-                <input type="text" value="240 mA" placeholder="Après" class="w-[48%] sm:w-1/4 border p-2 rounded-lg mesure-apres bg-white" oninput="updateCR()">
+                <input type="text" placeholder="Équipement" class="w-full sm:w-2/5 border p-2 rounded-lg equipement bg-white" oninput="updateCR()">
+                <input type="text" placeholder="Avant" class="w-[48%] sm:w-1/4 border p-2 rounded-lg mesure-avant bg-white" oninput="updateCR()">
+                <input type="text" placeholder="Après" class="w-[48%] sm:w-1/4 border p-2 rounded-lg mesure-apres bg-white" oninput="updateCR()">
             </div>
         </div>
         <button type="button" onclick="addMesureRow()" class="bg-gray-200 hover:bg-gray-300 active:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg text-sm w-full sm:w-auto">+ Ajouter une mesure</button>
@@ -245,10 +221,10 @@
     <div class="mb-2 border-t pt-3">
         <div class="flex items-center justify-between mb-2">
             <label class="block text-sm font-bold text-gray-800">Modification du programme de la nuit prochaine ?</label>
-            <button type="button" id="btnToggleModifProgramme" onclick="toggleModifProgramme()" title="Retirer la modification du programme" class="bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center text-sm leading-none shadow-sm transition-colors">−</button>
+            <button type="button" id="btnToggleModifProgramme" onclick="toggleModifProgramme()" title="Ajouter une modification du programme" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center text-sm leading-none shadow-sm transition-colors">+</button>
         </div>
-        <div id="modifProgrammeContainer">
-            <textarea id="modifProgramme" placeholder="Préciser la modification du programme pour la nuit prochaine..." class="w-full border p-2 rounded-lg h-16 bg-white" oninput="updateCR()">Prévoir remplacement du joint inductif JI-14 et reprise de la gaine au PK 12+400 dès la prise d'OT.</textarea>
+        <div id="modifProgrammeContainer" class="hidden">
+            <textarea id="modifProgramme" placeholder="Préciser la modification du programme pour la nuit prochaine..." class="w-full border p-2 rounded-lg h-16 bg-white" oninput="updateCR()"></textarea>
         </div>
     </div>
 </div>
@@ -256,7 +232,7 @@
 <!-- Zone d'aperçu et de copie -->
 <div class="w-full lg:w-1/2 flex flex-col">
     <div class="bg-white p-4 sm:p-6 rounded-xl shadow flex-grow overflow-x-auto" id="apercuContainer">
-        <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3">Aperçu du rendu (Outlook / Mail)</h3>
+        <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3 lg:hidden">Aperçu du rendu</h3>
         <!-- Ajout de contenteditable="true" pour forcer iOS à autoriser la sélection du contenu -->
         <div id="apercuHtml" contenteditable="true" style="outline: none;">
             <p style="font-family: Calibri, sans-serif; font-size: 14px; margin-bottom: 12px; color: #000000;"><font face="Calibri, sans-serif" color="#000000">Bonjour à tous,<br><br>Veuillez trouver ci-dessous le compte rendu d'activité :</font></p>
@@ -337,7 +313,7 @@
                 </tr>
                 <tr id="rowActions" style="display:none;">
                     <td class="cr-value" colspan="2" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
-                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Action(s) réalisée(s) :</strong><span id="outActionsWrap"><br><span id="outActions" style="white-space: pre-wrap;"></span></span><div id="outActionsObs"></div><div id="outActionsTables"></div></font>
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Action(s) réalisée(s) :</strong><span id="outActionsWrap"><br><span id="outActions" style="white-space: pre-wrap;"></span></span><div id="outActionsTables"></div><div id="outActionsObs"></div></font>
                     </td>
                 </tr>
                 <tr id="rowMesures" style="display:none;">
@@ -397,7 +373,7 @@
         'Metro_14': { bg: '#62259D', text: '#FFFFFF' }  // Iris
     };
     const COULEUR_BANDEAU_DEFAUT = { bg: '#262626', text: '#FFFFFF' };
-    let isModifProgrammeOpen = true;
+    let isModifProgrammeOpen = false;
 
     // Mélange une couleur hexadécimale avec du blanc pour créer une teinte harmonisée lisible
     function mixWithWhite(hex, ratio) {
@@ -429,24 +405,6 @@
             border: mixWithWhite(theme.bg, 0.42),   // Bordures assorties
             bodyText: '#1A1A1A'
         };
-    }
-
-    // Réinitialise tous les champs pour une saisie vierge
-    function resetDemoData() {
-        document.getElementById('reseau').value = '';
-        updateLigneOptions();
-        updateSystemeOptions();
-        ['zone', 'travaux', 'ratp', 'industriel', 'numeroOtTx', 'otDonne', 'couvPosee', 'couvRendue', 'otRendu', 'finActivite', 'heurePcc', 'detailPcc', 'actions', 'modifProgramme'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.value = '';
-        });
-        document.getElementById('bilanPcc').value = 'RAS';
-        togglePccDetail();
-        document.querySelectorAll('.activite-observations-container').forEach(c => c.innerHTML = '');
-        document.querySelectorAll('.activite-tables-container').forEach(c => c.innerHTML = '');
-        document.querySelectorAll('#mesuresContainer .mesure-row input').forEach(i => i.value = '');
-        if (isModifProgrammeOpen) toggleModifProgramme();
-        updateCR();
     }
 
     // Met à jour la liste des lignes selon le réseau sélectionné
@@ -1073,7 +1031,7 @@
                     const texteBloc = act.texte ? `<br><span style="white-space: pre-wrap;">${escapeHtml(act.texte)}</span>` : '';
                     tr.innerHTML = `
                         <td class="cr-value" colspan="2" bgcolor="${palette.valueBg}" style="background-color: ${palette.valueBg}; color: ${palette.bodyText}; border: 1px solid ${palette.border}; padding: 6px;">
-                            <font face="Calibri, sans-serif" color="${palette.bodyText}"><strong>${enteteAct} :</strong>${texteBloc}${act.obsHtml}${act.tablesHtml}</font>
+                            <font face="Calibri, sans-serif" color="${palette.bodyText}"><strong>${enteteAct} :</strong>${texteBloc}${act.tablesHtml}${act.obsHtml}</font>
                         </td>
                     `;
                     rowMesuresRef.parentNode.insertBefore(tr, rowMesuresRef);
@@ -1256,6 +1214,70 @@
     window.addEventListener('DOMContentLoaded', () => {
         updateCR();
     });
+</script>
+
+<!-- Bannière d'installation automatique -->
+<div id="installBanner" class="hidden fixed top-0 left-0 right-0 bg-blue-700 text-white p-3 shadow-lg z-50 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+        <img src="icon-192.png" onerror="this.src='https://placehold.co/40x40/0066cc/ffffff?text=CR'" alt="Logo" class="w-10 h-10 rounded bg-white p-1">
+        <div>
+            <p class="font-bold text-sm">Installer Easy CR</p>
+            <p id="installInstructions" class="text-xs text-blue-100">Accès rapide hors-ligne depuis votre écran d'accueil.</p>
+        </div>
+    </div>
+    <div class="flex items-center gap-2">
+        <button id="btnInstallAction" class="hidden bg-white text-blue-700 font-bold text-sm px-3 py-1.5 rounded shadow">
+            Installer
+        </button>
+        <button onclick="document.getElementById('installBanner').classList.add('hidden')" class="text-blue-200 hover:text-white px-2 py-1 text-lg font-bold">
+            ✕
+        </button>
+    </div>
+</div>
+
+<script>
+// 1. Enregistrement du Service Worker
+if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// 2. Gestion de l'invitation d'installation multi-supports
+let deferredPrompt;
+const installBanner = document.getElementById('installBanner');
+const btnInstallAction = document.getElementById('btnInstallAction');
+const installInstructions = document.getElementById('installInstructions');
+
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+if (!isStandalone) {
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBanner.classList.remove('hidden');
+        btnInstallAction.classList.remove('hidden');
+    });
+
+    btnInstallAction.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+            installBanner.classList.add('hidden');
+        }
+        deferredPrompt = null;
+    });
+
+    const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+    if (isIos) {
+        installInstructions.innerHTML = 'Appuyez sur <b>Partager</b> (icône carré avec flèche) puis <b>"Sur l\'écran d\'accueil"</b>.';
+        installBanner.classList.remove('hidden');
+    }
+}
+
+window.addEventListener('appinstalled', () => {
+    installBanner.classList.add('hidden');
+    deferredPrompt = null;
+});
 </script>
 </body>
 </html>
