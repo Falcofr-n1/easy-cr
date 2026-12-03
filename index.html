@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Générateur de CR</title>
+<title>Générateur de CR RATP - Chronologie</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
     /* Empêche le zoom automatique sur Safari iOS lors du focus sur un champ */
@@ -15,20 +15,13 @@
         font-size: 14px !important;
     }
 </style>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0066cc">
-<!-- Support PWA pour iOS / Safari -->
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Easy CR">
-<link rel="apple-touch-icon" href="icon-192.png">
 </head>
-<body class="bg-gray-100 p-2 sm:p-4 font-sans flex flex-col lg:flex-row gap-4 lg:gap-6 pb-20 lg:pb-4">
+<body class="bg-gray-100 p-2 sm:p-4 font-sans flex flex-col lg:flex-row gap-4 lg:gap-6 pb-24 lg:pb-6">
 
-<!-- Formulaire de saisie -->
+<!-- Formulaire de saisie (Gauche) -->
 <div class="w-full lg:w-1/2 bg-white p-4 sm:p-6 rounded-xl shadow">
     <h2 class="text-xl font-bold text-gray-900 mb-4">Compte Rendu d'Activité</h2>
-    
+
     <!-- Période, Date et Réseau -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
         <div id="periodeContainer" class="p-3 rounded-lg transition-colors duration-300" style="background-color: #DBEAFE;">
@@ -36,18 +29,18 @@
                 <label class="block text-sm font-bold text-gray-800">Période et Date</label>
                 <div class="flex gap-3 text-sm bg-white px-2.5 py-1.5 rounded-lg shadow-sm">
                     <label class="cursor-pointer flex items-center gap-1 font-semibold text-gray-700">
-                        <input type="radio" name="periode" value="Jour" onchange="updateCR()" class="w-4 h-4"> 
+                        <input type="radio" name="periode" value="Jour" onchange="updateCR()" class="w-4 h-4">
                         <span class="text-yellow-500 text-lg leading-none">☀️</span> Jour
                     </label>
                     <label class="cursor-pointer flex items-center gap-1 font-semibold text-gray-700">
-                        <input type="radio" name="periode" value="Nuit" checked onchange="updateCR()" class="w-4 h-4"> 
+                        <input type="radio" name="periode" value="Nuit" checked onchange="updateCR()" class="w-4 h-4">
                         <span class="text-lg leading-none">🌙</span> Nuit
                     </label>
                 </div>
             </div>
             <input type="date" id="dateSaisie" class="w-full border p-2 rounded-lg shadow-inner transition-colors duration-300" style="background-color: #EFF6FF;" oninput="updateCR()">
         </div>
-        
+
         <div class="grid grid-cols-3 gap-2 items-end">
             <div>
                 <label class="block text-sm font-bold mb-1">Réseau</label>
@@ -76,11 +69,11 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
         <div>
             <label class="block text-sm font-bold mb-1">Zone d'activité</label>
-            <input type="text" id="zone" class="w-full border p-2 rounded-lg" oninput="updateCR()">
+            <input type="text" id="zone" placeholder="Ex: CHLH - SMND" class="w-full border p-2 rounded-lg" oninput="updateCR()">
         </div>
         <div>
             <label class="block text-sm font-bold mb-1">Type de travaux</label>
-            <input type="text" id="travaux" class="w-full border p-2 rounded-lg" oninput="updateCR()">
+            <input type="text" id="travaux" placeholder="Ex: Contrôle balises et équipements" class="w-full border p-2 rounded-lg" oninput="updateCR()">
         </div>
     </div>
 
@@ -88,7 +81,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 items-start">
         <div>
             <label class="block text-sm font-bold mb-1">Intervenants RATP</label>
-            <input type="text" id="ratp" class="w-full border p-2 rounded-lg" oninput="updateCR()">
+            <input type="text" id="ratp" placeholder="Ex: ROUX" class="w-full border p-2 rounded-lg" oninput="updateCR()">
         </div>
         <div>
             <div class="flex items-center justify-between mb-1">
@@ -103,62 +96,74 @@
         </div>
     </div>
 
-    <!-- Chronologie -->
-    <h3 class="font-bold border-b pb-1 mb-3 mt-6">Chronologie</h3>
-    <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 mb-4 space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-                <label class="block text-sm font-semibold text-gray-800 mb-1">Réf. OT</label>
-                <input type="text" id="numeroOtTx" placeholder="ex: 2649RA-60367M1" class="w-full border border-gray-300 p-2 rounded-lg bg-white text-sm" oninput="updateCR()">
-            </div>
-            <div>
-                <label class="block text-sm font-semibold text-gray-800 mb-1">Fin Exploitation</label>
-                <input type="time" id="finExploitation" class="w-full border border-gray-300 p-2 rounded-lg bg-white" oninput="updateCR()">
+    <!-- Section Chronologie (disposition optimisée et calcul automatique) -->
+    <div class="mt-6 border-t pt-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2 mb-3">
+            <h3 class="font-bold text-gray-900 text-base">Chronologie</h3>
+            <div class="flex items-center gap-1.5 bg-gray-100 px-2.5 py-1 rounded-lg border border-gray-200">
+                <span class="text-xs font-bold text-gray-700">Réf. OT</span>
+                <input type="text" id="numeroOtTx" placeholder="ex: 2649RA-60367M1" class="border border-gray-300 px-2 py-0.5 rounded bg-white text-xs w-36 sm:w-44" oninput="updateCR()">
             </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-                <label id="labelObtentionChrono" class="block text-sm font-semibold text-gray-800 mb-1">Obtention OT</label>
-                <input type="time" id="obtentionChrono" class="w-full border border-gray-300 p-2 rounded-lg bg-white" oninput="updateCR()">
+        <!-- Jalons horaires regroupés en 3 phases logiques : Prise en compte / Production / Restitution -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3">
+            <!-- Phase 1 : Prise en compte -->
+            <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 pb-1">1. Prise en compte</div>
+                <div>
+                    <label for="finExploitation" class="block text-xs font-semibold text-gray-800 mb-0.5">Fin Exploitation</label>
+                    <input type="time" id="finExploitation" class="w-full border border-gray-300 px-2 py-1 rounded-lg bg-white text-sm" oninput="updateCR()">
+                </div>
+                <div>
+                    <label id="labelObtentionRef" for="obtentionRef" class="block text-xs font-semibold text-gray-800 mb-0.5">Obtention OT</label>
+                    <input type="time" id="obtentionRef" class="w-full border border-gray-300 px-2 py-1 rounded-lg bg-white text-sm" oninput="updateCR()">
+                </div>
             </div>
-            <div>
-                <label class="block text-sm font-semibold text-gray-800 mb-1">Début Prod</label>
-                <input type="time" id="debutProd" class="w-full border border-gray-300 p-2 rounded-lg bg-white" oninput="updateCR()">
+
+            <!-- Phase 2 : Production -->
+            <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 pb-1">2. Production</div>
+                <div>
+                    <label for="debutProd" class="block text-xs font-semibold text-gray-800 mb-0.5">Début Prod</label>
+                    <input type="time" id="debutProd" class="w-full border border-gray-300 px-2 py-1 rounded-lg bg-white text-sm" oninput="updateCR()">
+                </div>
+                <div>
+                    <label for="arretProd" class="block text-xs font-semibold text-gray-800 mb-0.5">Arrêt Prod</label>
+                    <input type="time" id="arretProd" class="w-full border border-gray-300 px-2 py-1 rounded-lg bg-white text-sm" oninput="updateCR()">
+                </div>
+            </div>
+
+            <!-- Phase 3 : Restitution -->
+            <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 pb-1">3. Restitution</div>
+                <div>
+                    <label id="labelRestitutionRef" for="restitutionRef" class="block text-xs font-semibold text-gray-800 mb-0.5">Restitution OT</label>
+                    <input type="time" id="restitutionRef" class="w-full border border-gray-300 px-2 py-1 rounded-lg bg-white text-sm" oninput="updateCR()">
+                </div>
+                <div>
+                    <label for="heureLimite" class="block text-xs font-semibold text-gray-800 mb-0.5">Heure Limite</label>
+                    <input type="time" id="heureLimite" class="w-full border border-gray-300 px-2 py-1 rounded-lg bg-white text-sm" oninput="updateCR()">
+                </div>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-                <label class="block text-sm font-semibold text-gray-800 mb-1">Arrêt Prod</label>
-                <input type="time" id="arretProd" class="w-full border border-gray-300 p-2 rounded-lg bg-white" oninput="updateCR()">
-            </div>
-            <div>
-                <label id="labelRestitutionChrono" class="block text-sm font-semibold text-gray-800 mb-1">Restitution OT</label>
-                <input type="time" id="restitutionChrono" class="w-full border border-gray-300 p-2 rounded-lg bg-white" oninput="updateCR()">
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
-            <div>
-                <label class="block text-sm font-semibold text-gray-800 mb-1">Heure Limite</label>
-                <input type="time" id="heureLimite" class="w-full border border-gray-300 p-2 rounded-lg bg-white" oninput="updateCR()">
-            </div>
-            <div class="bg-white border border-gray-300 p-2 rounded-lg">
-                <label class="block text-sm mb-1 font-bold text-gray-700">Appel PCC - horaire</label>
-                <div class="flex gap-2">
+        <!-- Appel PCC -->
+        <div class="bg-gray-50 border border-gray-300 p-2.5 rounded-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <label class="text-sm font-bold text-gray-700">Appel PCC - horaire &amp; bilan</label>
+                <div class="flex gap-2 sm:w-1/2">
                     <input type="time" id="heurePcc" class="w-1/2 border p-1.5 rounded-lg bg-white" oninput="updateCR()">
-                    <select id="bilanPcc" class="w-1/2 border p-1.5 rounded-lg bg-white" onchange="togglePccDetail(); updateCR()">
+                    <select id="bilanPcc" class="w-1/2 border p-1.5 rounded-lg bg-white font-semibold" onchange="togglePccDetail(); updateCR()">
                         <option value="RAS" selected>RAS</option>
                         <option value="Anomalie">Anomalie</option>
                     </select>
                 </div>
             </div>
-        </div>
-
-        <div id="pccDetailContainer" class="hidden mt-1">
-            <label id="labelPccDetail" class="block text-sm text-red-600 font-bold mb-1">Détail du problème signalé au PCC :</label>
-            <textarea id="detailPcc" class="w-full border border-red-400 p-2 rounded-lg h-16 bg-white" oninput="updateCR()"></textarea>
+            <div id="pccDetailContainer" class="hidden mt-2">
+                <label id="labelPccDetail" class="block text-xs text-red-600 font-bold mb-1">Détail du problème signalé au PCC :</label>
+                <textarea id="detailPcc" placeholder="Décrire l'anomalie signalée au PCC..." class="w-full border border-red-400 p-2 rounded-lg h-16 bg-white" oninput="updateCR()"></textarea>
+            </div>
         </div>
     </div>
 
@@ -172,12 +177,9 @@
             </button>
         </div>
         <div id="activitesContainer" class="space-y-3">
-            <!-- Bloc d'activité initial vierge -->
             <div class="activite-block border border-gray-200 bg-gray-50/50 p-2.5 rounded-lg">
                 <input type="text" placeholder="Intitulé de l'activité (optionnel)" class="w-full border p-2 rounded-lg mb-1.5 text-sm bg-white activite-titre hidden" oninput="updateCR()">
-                <textarea id="actions" placeholder="Décrire les actions réalisées..." class="w-full border p-2 rounded-lg h-24 bg-white activite-texte" oninput="updateCR()"></textarea>
-                
-                <!-- Barre d'outils : Tableau + Observations -->
+                <textarea id="actions" placeholder="Décrire les actions réalisées..." class="w-full border p-2 rounded-lg h-20 bg-white activite-texte" oninput="updateCR()"></textarea>
                 <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
                     <button type="button" onclick="toggleTableConfig(this)" class="bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-700 border border-indigo-200 font-semibold px-2.5 py-1 rounded-lg text-xs flex items-center gap-1 transition-colors">
                         <span class="text-sm leading-none">+</span> Tableau
@@ -192,11 +194,7 @@
                         </button>
                     </div>
                 </div>
-
-                <!-- Conteneur des observations de cette activité -->
                 <div class="activite-observations-container mt-2 space-y-2"></div>
-
-                <!-- Panneau de configuration du tableau (masqué par défaut) -->
                 <div class="table-config-panel hidden mt-2 p-2.5 bg-indigo-50/70 border border-indigo-200 rounded-lg">
                     <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                         <div class="flex items-center gap-1.5">
@@ -213,23 +211,9 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- Conteneur des tableaux générés pour cette activité -->
                 <div class="activite-tables-container mt-2 space-y-3"></div>
             </div>
         </div>
-    </div>
-
-    <div class="mb-4">
-        <label class="block text-sm font-bold mb-1">Mesures</label>
-        <div id="mesuresContainer">
-            <div class="flex flex-wrap sm:flex-nowrap gap-2 mb-3 sm:mb-2 mesure-row bg-gray-50 sm:bg-transparent p-2 sm:p-0 rounded-lg border sm:border-0">
-                <input type="text" placeholder="Équipement" class="w-full sm:w-2/5 border p-2 rounded-lg equipement bg-white" oninput="updateCR()">
-                <input type="text" placeholder="Avant" class="w-[48%] sm:w-1/4 border p-2 rounded-lg mesure-avant bg-white" oninput="updateCR()">
-                <input type="text" placeholder="Après" class="w-[48%] sm:w-1/4 border p-2 rounded-lg mesure-apres bg-white" oninput="updateCR()">
-            </div>
-        </div>
-        <button type="button" onclick="addMesureRow()" class="bg-gray-200 hover:bg-gray-300 active:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg text-sm w-full sm:w-auto">+ Ajouter une mesure</button>
     </div>
 
     <!-- Modification du programme de la nuit prochaine -->
@@ -244,11 +228,14 @@
     </div>
 </div>
 
-<!-- Zone d'aperçu et de copie -->
+<!-- Zone d'aperçu et de copie (Droite) -->
 <div class="w-full lg:w-1/2 flex flex-col">
     <div class="bg-white p-4 sm:p-6 rounded-xl shadow flex-grow overflow-x-auto" id="apercuContainer">
-        <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3 lg:hidden">Aperçu du rendu</h3>
-        <!-- Ajout de contenteditable="true" pour forcer iOS à autoriser la sélection du contenu -->
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider">Aperçu du rapport (Outlook / Mail)</h3>
+            <span id="paletteBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-gray-800 text-white">RER B</span>
+        </div>
+
         <div id="apercuHtml" contenteditable="true" style="outline: none;">
             <p style="font-family: Calibri, sans-serif; font-size: 14px; margin-bottom: 12px; color: #000000;"><font face="Calibri, sans-serif" color="#000000">Bonjour à tous,<br><br>Veuillez trouver ci-dessous le compte rendu d'activité :</font></p>
             <table id="crMainTable" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; font-family: Calibri, sans-serif; font-size: 14px; border: 1px solid #CBD5E1;">
@@ -258,7 +245,7 @@
                     </th>
                 </tr>
                 <tr>
-                    <td class="cr-label" bgcolor="#E5E7EB" width="30%" style="background-color: #E5E7EB; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                    <td class="cr-label" bgcolor="#E5E7EB" width="32%" style="background-color: #E5E7EB; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
                         <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Date Intervention</strong></font>
                     </td>
                     <td class="cr-value" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
@@ -305,21 +292,31 @@
                         <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outIndustriel"></span></font>
                     </td>
                 </tr>
-                <tr id="rowChronologieHeader" style="display:none;">
+
+                <!-- Bandeau Chronologie OT XXXX dans le rapport -->
+                <tr>
                     <th class="cr-header" colspan="2" bgcolor="#262626" style="background-color: #262626; color: #FFFFFF; border: 1px solid #CBD5E1; padding: 6px; text-align: left; font-weight: bold;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><span id="outChronologieHeader">Chronologie</span></font>
+                        <font face="Calibri, sans-serif" color="#FFFFFF"><span id="outChronoHeader">Chronologie OT</span></font>
                     </th>
                 </tr>
-                <tr id="rowChronologieJalons" style="display:none;">
-                    <td class="cr-value" colspan="2" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
-                        <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outChronologieJalons"></span></font>
+                <tr id="rowMetroChrono" style="display:none;">
+                    <td class="cr-value" colspan="2" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 10px 8px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A">
+                            <div id="outMetroTimeline" style="overflow-x: auto; padding-bottom: 4px;"></div>
+                            <div id="outDureesUnderMetro" style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #CBD5E1;"></div>
+                        </font>
                     </td>
                 </tr>
-                <tr id="rowChronologieDurees" style="display:none;">
-                    <td class="cr-value" colspan="2" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
-                        <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outChronologieDurees"></span></font>
+                <tr id="rowAppelPcc" style="display:none;">
+                    <td class="cr-label" bgcolor="#E5E7EB" style="background-color: #E5E7EB; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Appel PCC</strong></font>
+                    </td>
+                    <td class="cr-value" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outAppelPcc"></span></font>
                     </td>
                 </tr>
+
+                <!-- Section Activités -->
                 <tr id="rowActionsHeader">
                     <th class="cr-header" colspan="2" bgcolor="#262626" style="background-color: #262626; color: #FFFFFF; border: 1px solid #CBD5E1; padding: 6px; text-align: left; font-weight: bold;">
                         <font face="Calibri, sans-serif" color="#FFFFFF">Activités</font>
@@ -328,15 +325,6 @@
                 <tr id="rowActions" style="display:none;">
                     <td class="cr-value" colspan="2" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
                         <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Action(s) réalisée(s) :</strong><span id="outActionsWrap"><br><span id="outActions" style="white-space: pre-wrap;"></span></span><div id="outActionsTables"></div><div id="outActionsObs"></div></font>
-                    </td>
-                </tr>
-                <tr id="rowMesures" style="display:none;">
-                    <td class="cr-value" colspan="2" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
-                        <font face="Calibri, sans-serif" color="#1A1A1A">
-                            <strong>MESURES :</strong><br>
-                            <table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; margin-top: 5px;" id="outMesuresTable">
-                            </table>
-                        </font>
                     </td>
                 </tr>
                 <tr id="rowModifProgrammeHeader" style="display:none;">
@@ -367,29 +355,28 @@
 </div>
 
 <script>
-    // Charte couleurs RATP (Norme RATP_INFO_16.03.16 - Support vidéo et web)
+    // Charte couleurs RATP (RER A/B et Métro 1 à 14)
     const COULEURS_LIGNES = {
-        'RER_A':    { bg: '#E2231A', text: '#FFFFFF' }, // Coquelicot
-        'RER_B':    { bg: '#7BA3DC', text: '#000000' }, // Cobalt
-        'Metro_1':  { bg: '#FFCD00', text: '#000000' }, // Bouton d'Or
-        'Metro_2':  { bg: '#003CA6', text: '#FFFFFF' }, // Azur
-        'Metro_3':  { bg: '#837902', text: '#FFFFFF' }, // Olive
-        'Metro_4':  { bg: '#CF009E', text: '#FFFFFF' }, // Parme
-        'Metro_5':  { bg: '#FF7E2E', text: '#000000' }, // Orange
-        'Metro_6':  { bg: '#6ECA97', text: '#000000' }, // Menthe
-        'Metro_7':  { bg: '#FA9ABA', text: '#000000' }, // Rose
-        'Metro_8':  { bg: '#E19BDF', text: '#000000' }, // Lilas
-        'Metro_9':  { bg: '#B6BD00', text: '#000000' }, // Acacia
-        'Metro_10': { bg: '#C9910D', text: '#000000' }, // Ocre
-        'Metro_11': { bg: '#704B1C', text: '#FFFFFF' }, // Marron
-        'Metro_12': { bg: '#007852', text: '#FFFFFF' }, // Sapin
-        'Metro_13': { bg: '#6EC4E8', text: '#000000' }, // Pervenche
-        'Metro_14': { bg: '#62259D', text: '#FFFFFF' }  // Iris
+        'RER_A':    { bg: '#E2231A', text: '#FFFFFF', label: 'RER A' },
+        'RER_B':    { bg: '#7BA3DC', text: '#000000', label: 'RER B' },
+        'Metro_1':  { bg: '#FFCD00', text: '#000000', label: 'Métro 1' },
+        'Metro_2':  { bg: '#003CA6', text: '#FFFFFF', label: 'Métro 2' },
+        'Metro_3':  { bg: '#837902', text: '#FFFFFF', label: 'Métro 3' },
+        'Metro_4':  { bg: '#CF009E', text: '#FFFFFF', label: 'Métro 4' },
+        'Metro_5':  { bg: '#FF7E2E', text: '#000000', label: 'Métro 5' },
+        'Metro_6':  { bg: '#6ECA97', text: '#000000', label: 'Métro 6' },
+        'Metro_7':  { bg: '#FA9ABA', text: '#000000', label: 'Métro 7' },
+        'Metro_8':  { bg: '#E19BDF', text: '#000000', label: 'Métro 8' },
+        'Metro_9':  { bg: '#B6BD00', text: '#000000', label: 'Métro 9' },
+        'Metro_10': { bg: '#C9910D', text: '#000000', label: 'Métro 10' },
+        'Metro_11': { bg: '#704B1C', text: '#FFFFFF', label: 'Métro 11' },
+        'Metro_12': { bg: '#007852', text: '#FFFFFF', label: 'Métro 12' },
+        'Metro_13': { bg: '#6EC4E8', text: '#000000', label: 'Métro 13' },
+        'Metro_14': { bg: '#62259D', text: '#FFFFFF', label: 'Métro 14' }
     };
-    const COULEUR_BANDEAU_DEFAUT = { bg: '#262626', text: '#FFFFFF' };
+    const COULEUR_BANDEAU_DEFAUT = { bg: '#262626', text: '#FFFFFF', label: 'Défaut' };
     let isModifProgrammeOpen = false;
 
-    // Mélange une couleur hexadécimale avec du blanc pour créer une teinte harmonisée lisible
     function mixWithWhite(hex, ratio) {
         const clean = hex.replace('#', '');
         const r = Math.round(parseInt(clean.substring(0, 2), 16) * ratio + 255 * (1 - ratio));
@@ -398,7 +385,14 @@
         return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
     }
 
-    // Calcule la palette complète (bandeaux, libellés, valeurs, bordures) selon la ligne sélectionnée
+    function darkenHex(hex, factor = 0.85) {
+        const clean = hex.replace('#', '');
+        const r = Math.max(0, Math.round(parseInt(clean.substring(0, 2), 16) * factor));
+        const g = Math.max(0, Math.round(parseInt(clean.substring(2, 4), 16) * factor));
+        const b = Math.max(0, Math.round(parseInt(clean.substring(4, 6), 16) * factor));
+        return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+
     function getLinePalette(reseauVal, ligneVal) {
         const theme = COULEURS_LIGNES[`${reseauVal}_${ligneVal}`];
         if (!theme) {
@@ -408,16 +402,142 @@
                 labelBg: '#E5E7EB',
                 valueBg: '#F3F4F6',
                 border: '#CBD5E1',
-                bodyText: '#1A1A1A'
+                bodyText: '#1A1A1A',
+                badgeLabel: COULEUR_BANDEAU_DEFAUT.label
             };
         }
         return {
             headerBg: theme.bg,
             headerText: theme.text,
-            labelBg: mixWithWhite(theme.bg, 0.26),  // Colonne gauche / en-têtes : teinte douce marquée
-            valueBg: mixWithWhite(theme.bg, 0.11),  // Contenu : teinte légère qui rompt avec le blanc d'Outlook
-            border: mixWithWhite(theme.bg, 0.42),   // Bordures assorties
-            bodyText: '#1A1A1A'
+            labelBg: mixWithWhite(theme.bg, 0.26),
+            valueBg: mixWithWhite(theme.bg, 0.11),
+            border: mixWithWhite(theme.bg, 0.42),
+            bodyText: '#1A1A1A',
+            badgeLabel: theme.label
+        };
+    }
+
+    // Génère la chronologie horizontale style plan de ligne de métro parisien RATP avec libellés inclinés à -45°
+    function buildHorizontalMetroTimelineHtml(stations, palette) {
+        if (!stations.length) return '';
+
+        const lineColor = palette.headerBg === '#262626' ? '#003CA6' : palette.headerBg;
+        const railColor = palette.headerBg === '#262626' ? '#003CA6' : darkenHex(palette.headerBg, 0.92);
+
+        let labelsRow = '<tr>';
+        let trackRow = '<tr>';
+        let timesRow = '<tr>';
+
+        stations.forEach((st, idx) => {
+            const isFirst = (idx === 0);
+            const isLast = (idx === stations.length - 1);
+            const isKeyStation = (isFirst || isLast) && st.kind !== 'anomalie';
+
+            // 1. Ligne supérieure : noms des stations inclinés à -45° (sans gras)
+            const textColor = st.kind === 'anomalie' ? '#DC2626' : palette.bodyText;
+            labelsRow += `
+                <td valign="bottom" align="center" style="height: 88px; min-width: 86px; padding: 0 4px 8px 4px; vertical-align: bottom;">
+                    <div style="display: inline-block; width: 28px; height: 22px; position: relative; overflow: visible;">
+                        <div style="
+                            position: absolute;
+                            bottom: 2px;
+                            left: 11px;
+                            transform: rotate(-45deg);
+                            -webkit-transform: rotate(-45deg);
+                            transform-origin: bottom left;
+                            -webkit-transform-origin: bottom left;
+                            white-space: nowrap;
+                            font-size: 12px;
+                            font-weight: normal;
+                            color: ${textColor};
+                        ">
+                            <font class="${st.kind === 'anomalie' ? 'keep-color' : ''}" face="Calibri, sans-serif" color="${textColor}">${escapeHtml(st.label)}</font>
+                        </div>
+                    </div>
+                </td>
+            `;
+            // 2. Ligne centrale : rail fin RATP (6px) centré verticalement + grandes pastilles (18px) style plan de métro parisien
+            const leftBarHtml = isFirst
+                ? `&nbsp;`
+                : `<div style="height: 6px; max-height: 6px; overflow: hidden; font-size: 1px; line-height: 6px; background-color: ${railColor};">&nbsp;</div>`;
+            const rightBarHtml = isLast
+                ? `&nbsp;`
+                : `<div style="height: 6px; max-height: 6px; overflow: hidden; font-size: 1px; line-height: 6px; background-color: ${railColor};">&nbsp;</div>`;
+
+            let dotHtml = '';
+            if (st.kind === 'anomalie') {
+                const alertBg = st.isRerA ? '#FACC15' : '#DC2626';
+                const alertBorder = st.isRerA ? '#713F12' : '#7F1D1D';
+                dotHtml = `<span style="display: inline-block; width: 18px; height: 18px; border-radius: 50%; background-color: ${alertBg}; border: 3px solid ${alertBorder}; font-size: 1px; line-height: 18px; vertical-align: middle;">&nbsp;</span>`;
+            } else if (isKeyStation) {
+                dotHtml = `<span style="display: inline-block; width: 18px; height: 18px; border-radius: 50%; background-color: #FFFFFF; border: 3px solid #1E293B; font-size: 1px; line-height: 18px; vertical-align: middle;">&nbsp;</span>`;
+            } else {
+                dotHtml = `<span style="display: inline-block; width: 18px; height: 18px; border-radius: 50%; background-color: ${lineColor}; border: 2px solid ${railColor}; font-size: 1px; line-height: 18px; vertical-align: middle;">&nbsp;</span>`;
+            }
+
+            trackRow += `
+                <td valign="middle" align="center" style="padding: 0; height: 24px;">
+                    <table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; table-layout: fixed;">
+                        <tr>
+                            <td valign="middle" style="padding: 0; height: 24px;">${leftBarHtml}</td>
+                            <td width="18" align="center" valign="middle" style="padding: 0; width: 18px; height: 24px;">${dotHtml}</td>
+                            <td valign="middle" style="padding: 0; height: 24px;">${rightBarHtml}</td>
+                        </tr>
+                    </table>
+                </td>
+            `;
+
+            // 3. Ligne inférieure : horaire sous chaque station (sans gras)
+            timesRow += `
+                <td valign="top" align="center" style="padding: 5px 4px 0 4px; white-space: nowrap; font-size: 12px; font-weight: normal;">
+                    <font class="${st.kind === 'anomalie' ? 'keep-color' : ''}" face="Calibri, sans-serif" color="${textColor}">${escapeHtml(st.time)}</font>
+                </td>
+            `;
+        });
+
+        labelsRow += '</tr>';
+        trackRow += '</tr>';
+        timesRow += '</tr>';
+
+        return `
+            <table cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; margin: 0 auto; padding-right: 54px;">
+                ${labelsRow}
+                ${trackRow}
+                ${timesRow}
+            </table>
+        `;
+    }
+
+    // Convertit une heure "HH:MM" en minutes en ajoutant +24h si < 12h (fenêtre de nuit)
+    function parseNightTime(t) {
+        if (!t || !t.includes(':')) return null;
+        const parts = t.split(':').map(Number);
+        if (Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return null;
+        let h = parts[0];
+        const m = parts[1];
+        if (h < 12) h += 24;
+        return h * 60 + m;
+    }
+
+    // Calcule la différence en minutes entre deux jalons horaires
+    function computeDurationMinutes(startId, endId) {
+        const startEl = document.getElementById(startId);
+        const endEl = document.getElementById(endId);
+        if (!startEl || !endEl) return null;
+        const s = parseNightTime(startEl.value);
+        const e = parseNightTime(endEl.value);
+        if (s === null || e === null) return null;
+        return e - s;
+    }
+
+    // Calcule silencieusement toutes les durées incrémentales en minutes
+    function computeAllDurations() {
+        return {
+            miseDispo: computeDurationMinutes('finExploitation', 'obtentionRef'),
+            prepaIndus: computeDurationMinutes('obtentionRef', 'debutProd'),
+            production: computeDurationMinutes('debutProd', 'arretProd'),
+            remiseConf: computeDurationMinutes('arretProd', 'restitutionRef'),
+            marge: computeDurationMinutes('restitutionRef', 'heureLimite')
         };
     }
 
@@ -425,10 +545,9 @@
     function updateLigneOptions() {
         const reseau = document.getElementById('reseau').value;
         const ligneSelect = document.getElementById('ligne');
-        
         ligneSelect.options.length = 0;
         ligneSelect.options.add(new Option("-", ""));
-        
+
         if (reseau === 'RER') {
             ['A', 'B'].forEach(l => ligneSelect.options.add(new Option(l, l)));
         } else if (reseau === 'Metro') {
@@ -443,10 +562,9 @@
         const reseau = document.getElementById('reseau').value;
         const ligne = document.getElementById('ligne').value;
         const systemeSelect = document.getElementById('systeme');
-        
         systemeSelect.options.length = 0;
         systemeSelect.options.add(new Option("-", ""));
-        
+
         if (reseau === 'Metro') {
             systemeSelect.options.add(new Option("SAET", "SAET"));
             systemeSelect.options.add(new Option("OCTYS", "OCTYS"));
@@ -461,13 +579,11 @@
         }
     }
 
-    // Affiche ou masque le champ de détail d'anomalie PCC
     function togglePccDetail() {
         const bilan = document.getElementById('bilanPcc').value;
         document.getElementById('pccDetailContainer').style.display = (bilan === 'Anomalie') ? 'block' : 'none';
     }
 
-    // Affiche ou masque l'encart "Modification du programme de la nuit prochaine ?"
     function toggleModifProgramme() {
         isModifProgrammeOpen = !isModifProgrammeOpen;
         const container = document.getElementById('modifProgrammeContainer');
@@ -492,7 +608,6 @@
         updateCR();
     }
 
-    // Ajoute un champ Industriel supplémentaire (Industriel 2, 3, etc.)
     function addIndustrielField() {
         const container = document.getElementById('industrielsContainer');
         const index = container.querySelectorAll('.industriel-row').length + 1;
@@ -507,19 +622,13 @@
         updateCR();
     }
 
-    // Supprime un champ Industriel et renumérote les placeholders
     function removeIndustrielField(btn) {
         btn.parentElement.remove();
-        const inputs = document.querySelectorAll('#industrielsContainer .industriel-input');
-        inputs.forEach((input, idx) => {
+        document.querySelectorAll('#industrielsContainer .industriel-input').forEach((input, idx) => {
             input.placeholder = `Industriel ${idx + 1}`;
         });
         updateCR();
     }
-
-    // =========================================================================
-    // GESTION DES OBSERVATIONS (TECHNIQUE / SÉCURITAIRE) DANS LES ACTIVITÉS
-    // =========================================================================
 
     function addObservationField(btn, type) {
         const block = btn.closest('.activite-block');
@@ -537,7 +646,7 @@
                 </span>
                 <button type="button" onclick="removeObservationField(this)" title="Supprimer cette observation" class="text-red-600 hover:bg-red-100 font-bold px-2 py-0.5 rounded text-xs transition-colors">✕</button>
             </div>
-            <textarea placeholder="${isSecuritaire ? 'Saisir l\'observation sécuritaire (affichée en rouge)...' : 'Saisir l\'observation technique...'}" class="w-full border ${isSecuritaire ? 'border-red-300 text-red-700' : 'border-gray-300 text-gray-800'} p-2 rounded-lg h-16 bg-white observation-input text-sm" oninput="updateCR()"></textarea>
+            <textarea placeholder="${isSecuritaire ? 'Saisir l\'observation sécuritaire...' : 'Saisir l\'observation technique...'}" class="w-full border ${isSecuritaire ? 'border-red-300 text-red-700' : 'border-gray-300 text-gray-800'} p-2 rounded-lg h-16 bg-white observation-input text-sm" oninput="updateCR()"></textarea>
         `;
 
         container.appendChild(row);
@@ -570,19 +679,12 @@
         return htmlOutput;
     }
 
-    // =========================================================================
-    // GESTION DES TABLEAUX PERSONNALISÉS DANS LES ACTIVITÉS
-    // =========================================================================
-
     function toggleTableConfig(btn) {
-        const block = btn.closest('.activite-block');
-        const panel = block.querySelector('.table-config-panel');
-        panel.classList.toggle('hidden');
+        btn.closest('.activite-block').querySelector('.table-config-panel').classList.toggle('hidden');
     }
 
     function cancelTableConfig(btn) {
-        const panel = btn.closest('.table-config-panel');
-        panel.classList.add('hidden');
+        btn.closest('.table-config-panel').classList.add('hidden');
     }
 
     function generateCustomTable(btn) {
@@ -591,10 +693,8 @@
         const colsInput = panel.querySelector('.table-cols-input');
         const rowsInput = panel.querySelector('.table-rows-input');
 
-        let cols = parseInt(colsInput.value, 10) || 3;
-        let rows = parseInt(rowsInput.value, 10) || 3;
-        cols = Math.max(1, Math.min(10, cols));
-        rows = Math.max(1, Math.min(20, rows));
+        let cols = Math.max(1, Math.min(10, parseInt(colsInput.value, 10) || 3));
+        let rows = Math.max(1, Math.min(20, parseInt(rowsInput.value, 10) || 3));
         colsInput.value = cols;
         rowsInput.value = rows;
 
@@ -607,19 +707,11 @@
             const isHeader = (r === 0);
             rowsHtml += `<tr class="${isHeader ? 'custom-table-header-row bg-gray-100' : 'custom-table-data-row'}">`;
             for (let c = 0; c < cols; c++) {
-                if (isHeader) {
-                    rowsHtml += `
-                        <td class="border border-gray-300 p-1 min-w-[90px]">
-                            <input type="text" placeholder="Colonne ${c + 1}" class="custom-table-input w-full bg-transparent font-bold text-gray-800 px-1.5 py-1 focus:outline-none focus:bg-white rounded" oninput="updateCR()">
-                        </td>
-                    `;
-                } else {
-                    rowsHtml += `
-                        <td class="border border-gray-300 p-1 min-w-[90px]">
-                            <input type="text" placeholder="..." class="custom-table-input w-full bg-transparent text-gray-800 px-1.5 py-1 focus:outline-none focus:bg-blue-50/40 rounded" oninput="updateCR()">
-                        </td>
-                    `;
-                }
+                rowsHtml += `
+                    <td class="border border-gray-300 p-1 min-w-[90px]">
+                        <input type="text" placeholder="${isHeader ? `Colonne ${c + 1}` : '...'}" class="custom-table-input w-full bg-transparent ${isHeader ? 'font-bold' : ''} text-gray-800 px-1.5 py-1 focus:outline-none rounded" oninput="updateCR()">
+                    </td>
+                `;
             }
             rowsHtml += '</tr>';
         }
@@ -641,45 +733,32 @@
 
         tablesContainer.appendChild(wrapper);
         panel.classList.add('hidden');
-        const firstInput = wrapper.querySelector('input');
-        if (firstInput) firstInput.focus();
         updateCR();
     }
 
     function addCustomTableRow(btn) {
-        const wrapper = btn.closest('.custom-table-wrapper');
-        const tbody = wrapper.querySelector('tbody');
-        const existingRows = tbody.querySelectorAll('tr');
-        if (existingRows.length >= 20) return;
-
-        const colCount = existingRows[0] ? existingRows[0].querySelectorAll('td').length : 1;
+        const tbody = btn.closest('.custom-table-wrapper').querySelector('tbody');
+        const rows = tbody.querySelectorAll('tr');
+        if (rows.length >= 20) return;
+        const colCount = rows[0] ? rows[0].querySelectorAll('td').length : 1;
         const tr = document.createElement('tr');
         tr.className = 'custom-table-data-row';
         for (let c = 0; c < colCount; c++) {
-            const td = document.createElement('td');
-            td.className = 'border border-gray-300 p-1 min-w-[90px]';
-            td.innerHTML = `<input type="text" placeholder="..." class="custom-table-input w-full bg-transparent text-gray-800 px-1.5 py-1 focus:outline-none focus:bg-blue-50/40 rounded" oninput="updateCR()">`;
-            tr.appendChild(td);
+            tr.innerHTML += `<td class="border border-gray-300 p-1 min-w-[90px]"><input type="text" placeholder="..." class="custom-table-input w-full bg-transparent text-gray-800 px-1.5 py-1 focus:outline-none rounded" oninput="updateCR()"></td>`;
         }
         tbody.appendChild(tr);
         updateCR();
     }
 
     function addCustomTableCol(btn) {
-        const wrapper = btn.closest('.custom-table-wrapper');
-        const rows = wrapper.querySelectorAll('tbody tr');
+        const rows = btn.closest('.custom-table-wrapper').querySelectorAll('tbody tr');
         if (!rows.length) return;
         const currentCols = rows[0].querySelectorAll('td').length;
         if (currentCols >= 10) return;
-
         rows.forEach((tr, rIdx) => {
             const td = document.createElement('td');
             td.className = 'border border-gray-300 p-1 min-w-[90px]';
-            if (rIdx === 0) {
-                td.innerHTML = `<input type="text" placeholder="Colonne ${currentCols + 1}" class="custom-table-input w-full bg-transparent font-bold text-gray-800 px-1.5 py-1 focus:outline-none focus:bg-white rounded" oninput="updateCR()">`;
-            } else {
-                td.innerHTML = `<input type="text" placeholder="..." class="custom-table-input w-full bg-transparent text-gray-800 px-1.5 py-1 focus:outline-none focus:bg-blue-50/40 rounded" oninput="updateCR()">`;
-            }
+            td.innerHTML = `<input type="text" placeholder="${rIdx === 0 ? `Colonne ${currentCols + 1}` : '...'}" class="custom-table-input w-full bg-transparent ${rIdx === 0 ? 'font-bold' : ''} text-gray-800 px-1.5 py-1 focus:outline-none rounded" oninput="updateCR()">`;
             tr.appendChild(td);
         });
         updateCR();
@@ -695,28 +774,20 @@
         let htmlOutput = '';
 
         tableWrappers.forEach(wrapper => {
-            const rows = Array.from(wrapper.querySelectorAll('tbody tr'));
-            const matrix = rows.map(tr =>
+            const matrix = Array.from(wrapper.querySelectorAll('tbody tr')).map(tr =>
                 Array.from(tr.querySelectorAll('input')).map(inp => inp.value.trim())
             );
-
-            const hasContent = matrix.some(row => row.some(cell => cell.length > 0));
-            if (!hasContent) return;
+            if (!matrix.some(row => row.some(cell => cell.length > 0))) return;
 
             let tableHtml = `<table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; margin-top: 6px;">`;
             matrix.forEach((row, rIdx) => {
                 const isHeader = (rIdx === 0);
                 const bg = isHeader ? palette.labelBg : palette.valueBg;
-                const cellClass = isHeader ? 'cr-label' : 'cr-value';
                 tableHtml += '<tr>';
                 row.forEach(cell => {
                     const safeText = cell ? escapeHtml(cell) : '&nbsp;';
                     const formatted = isHeader ? `<strong>${safeText}</strong>` : safeText;
-                    tableHtml += `
-                        <td class="${cellClass}" bgcolor="${bg}" style="background-color: ${bg}; color: ${palette.bodyText}; border: 1px solid ${palette.border}; padding: 5px;">
-                            <font face="Calibri, sans-serif" color="${palette.bodyText}">${formatted}</font>
-                        </td>
-                    `;
+                    tableHtml += `<td class="${isHeader ? 'cr-label' : 'cr-value'}" bgcolor="${bg}" style="background-color: ${bg}; color: ${palette.bodyText}; border: 1px solid ${palette.border}; padding: 5px;"><font face="Calibri, sans-serif" color="${palette.bodyText}">${formatted}</font></td>`;
                 });
                 tableHtml += '</tr>';
             });
@@ -727,11 +798,9 @@
         return htmlOutput;
     }
 
-    // Ajoute un bloc d'activité distinct dans Actions réalisées (avec support + Tableau et Observations)
     function addActiviteBlock() {
         const container = document.getElementById('activitesContainer');
         container.querySelectorAll('.activite-titre').forEach(el => el.classList.remove('hidden'));
-
         const index = container.querySelectorAll('.activite-block').length + 1;
         const block = document.createElement('div');
         block.className = 'activite-block border border-gray-200 bg-gray-50 p-2.5 rounded-lg';
@@ -743,17 +812,11 @@
             <input type="text" placeholder="Intitulé de l'activité ${index} (optionnel)" class="w-full border p-2 rounded-lg mb-1.5 text-sm bg-white activite-titre" oninput="updateCR()">
             <textarea placeholder="Décrire les actions réalisées pour l'activité ${index}..." class="w-full border p-2 rounded-lg h-20 bg-white activite-texte" oninput="updateCR()"></textarea>
             <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
-                <button type="button" onclick="toggleTableConfig(this)" class="bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-700 border border-indigo-200 font-semibold px-2.5 py-1 rounded-lg text-xs flex items-center gap-1 transition-colors">
-                    <span class="text-sm leading-none">+</span> Tableau
-                </button>
+                <button type="button" onclick="toggleTableConfig(this)" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold px-2.5 py-1 rounded-lg text-xs flex items-center gap-1 transition-colors"><span class="text-sm leading-none">+</span> Tableau</button>
                 <div class="flex flex-wrap items-center gap-1.5">
                     <span class="text-xs font-bold text-gray-700">Observation :</span>
-                    <button type="button" onclick="addObservationField(this, 'technique')" class="bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-800 border border-gray-300 font-semibold px-2.5 py-1 rounded-lg text-xs flex items-center gap-1 transition-colors">
-                        <span class="text-sm leading-none">+</span> Technique
-                    </button>
-                    <button type="button" onclick="addObservationField(this, 'securitaire')" class="bg-red-50 hover:bg-red-100 active:bg-red-200 text-red-700 border border-red-200 font-semibold px-2.5 py-1 rounded-lg text-xs flex items-center gap-1 transition-colors">
-                        <span class="text-sm leading-none">+</span> Sécuritaire
-                    </button>
+                    <button type="button" onclick="addObservationField(this, 'technique')" class="bg-gray-100 hover:bg-gray-200 text-gray-800 border border-gray-300 font-semibold px-2.5 py-1 rounded-lg text-xs flex items-center gap-1 transition-colors"><span class="text-sm leading-none">+</span> Technique</button>
+                    <button type="button" onclick="addObservationField(this, 'securitaire')" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold px-2.5 py-1 rounded-lg text-xs flex items-center gap-1 transition-colors"><span class="text-sm leading-none">+</span> Sécuritaire</button>
                 </div>
             </div>
             <div class="activite-observations-container mt-2 space-y-2"></div>
@@ -776,7 +839,6 @@
             <div class="activite-tables-container mt-2 space-y-3"></div>
         `;
         container.appendChild(block);
-        block.querySelector('textarea').focus();
         updateCR();
     }
 
@@ -787,12 +849,7 @@
             const badge = blk.querySelector('.activite-badge');
             if (badge) badge.innerText = `Activité ${idx + 1}`;
             const titre = blk.querySelector('.activite-titre');
-            if (titre) {
-                titre.placeholder = idx === 0 ? "Intitulé de l'activité (optionnel)" : `Intitulé de l'activité ${idx + 1} (optionnel)`;
-                if (blocks.length === 1 && !titre.value.trim()) {
-                    titre.classList.add('hidden');
-                }
-            }
+            if (titre && blocks.length === 1 && !titre.value.trim()) titre.classList.add('hidden');
         });
         updateCR();
     }
@@ -803,206 +860,190 @@
         return div.innerHTML;
     }
 
-    function addMesureRow() {
-        const container = document.getElementById('mesuresContainer');
-        const row = document.createElement('div');
-        row.className = 'flex flex-wrap sm:flex-nowrap gap-2 mb-3 sm:mb-2 mesure-row bg-gray-50 sm:bg-transparent p-2 sm:p-0 rounded-lg border sm:border-0 relative';
-        row.innerHTML = `
-            <input type="text" placeholder="Équipement" class="w-full sm:w-2/5 border p-2 rounded-lg equipement bg-white" oninput="updateCR()">
-            <input type="text" placeholder="Avant" class="w-[42%] sm:w-1/4 border p-2 rounded-lg mesure-avant bg-white" oninput="updateCR()">
-            <input type="text" placeholder="Après" class="w-[42%] sm:w-1/4 border p-2 rounded-lg mesure-apres bg-white" oninput="updateCR()">
-            <button type="button" onclick="this.parentElement.remove(); updateCR()" class="text-red-600 font-bold px-3 py-2 bg-red-50 sm:bg-transparent rounded-lg">✕</button>
-        `;
-        container.appendChild(row);
-        updateCR();
-    }
-
-    function parseNightTime(t) {
-        if (!t) return null;
-        let [h, m] = t.split(':').map(Number);
-        if (h < 12) h += 24; 
-        return h * 60 + m;
-    }
-
-    function computeDurationMinutes(startTime, endTime) {
-        const startMin = parseNightTime(startTime);
-        const endMin = parseNightTime(endTime);
-        if (startMin === null || endMin === null) return null;
-        const diff = endMin - startMin;
-        return diff >= 0 ? diff : null;
-    }
-
     function getDateStrings(dateStr, periode) {
         if (!dateStr) return { affichage: "", entete: "" };
-        
         const [y, m, d] = dateStr.split('-');
         const d1 = new Date(y, m - 1, d);
-        
-        const fmtAffichage = (dateObj) => dateObj.toLocaleDateString('fr-FR', {day: '2-digit', month: '2-digit', year: 'numeric'});
-        const fmtEntete = (dateObj) => dateObj.toLocaleDateString('fr-FR', {day: '2-digit', month: '2-digit', year: '2-digit'});
-        
+        const fmtAffichage = (dt) => dt.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const fmtEntete = (dt) => dt.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' });
+
         if (periode === 'Jour') {
-            return {
-                affichage: `Jour du ${fmtAffichage(d1)}`,
-                entete: `CR Jour du ${fmtEntete(d1)}`
-            };
-        } else {
-            const d2 = new Date(y, m - 1, d);
-            d2.setDate(d2.getDate() + 1);
-            return {
-                affichage: `Nuit du ${fmtAffichage(d1)} au ${fmtAffichage(d2)}`,
-                entete: `CR Nuit du ${fmtEntete(d1)} au ${fmtEntete(d2)}`
-            };
+            return { affichage: `Jour du ${fmtAffichage(d1)}`, entete: `CR Jour du ${fmtEntete(d1)}` };
         }
+        const d2 = new Date(y, m - 1, d);
+        d2.setDate(d2.getDate() + 1);
+        return {
+            affichage: `Nuit du ${fmtAffichage(d1)} au ${fmtAffichage(d2)}`,
+            entete: `CR Nuit du ${fmtEntete(d1)} au ${fmtEntete(d2)}`
+        };
     }
 
-    // Met à jour l'aperçu du compte rendu en temps réel
     function updateCR() {
         try {
-            const dateStr = document.getElementById('dateSaisie').value;
-            const periode = document.querySelector('input[name="periode"]:checked').value;
-            const reseauVal = document.getElementById('reseau').value;
-            const ligneVal = document.getElementById('ligne').value;
-            const systemeVal = document.getElementById('systeme').value;
+            const dateStr = document.getElementById('dateSaisie')?.value || '';
+            const periodeChecked = document.querySelector('input[name="periode"]:checked');
+            const periode = periodeChecked ? periodeChecked.value : 'Nuit';
+            const reseauVal = document.getElementById('reseau')?.value || '';
+            const ligneVal = document.getElementById('ligne')?.value || '';
+            const systemeVal = document.getElementById('systeme')?.value || '';
             const isMetro = (reseauVal === 'Metro');
             const isRerA = (reseauVal === 'RER' && ligneVal === 'A');
 
-            // Adaptation des libellés selon Réseau : RER => Obtention / Restitution OT, Métro => Obtention / Restitution C/CX/X/TX
-            const obtentionLabel = isMetro ? 'Obtention C/CX/X/TX' : 'Obtention OT';
-            const restitutionLabel = isMetro ? 'Restitution C/CX/X/TX' : 'Restitution OT';
-            document.getElementById('labelObtentionChrono').innerText = obtentionLabel;
-            document.getElementById('labelRestitutionChrono').innerText = restitutionLabel;
-            
-            // Sélection de la palette complète selon la ligne choisie
+            // Libellés dynamiques Obtention / Restitution selon Réseau (RER vs Métro)
+            const obtLabel = isMetro ? 'Obtention C/CX/X/TX' : 'Obtention OT';
+            const restLabel = isMetro ? 'Restitution C/CX/X/TX' : 'Restitution OT';
+            document.getElementById('labelObtentionRef').innerText = obtLabel;
+            document.getElementById('labelRestitutionRef').innerText = restLabel;
+
+            // Bandeau renommé "Chronologie OT <référence OT>"
+            const refNum = document.getElementById('numeroOtTx').value.trim();
+            document.getElementById('outChronoHeader').innerText = refNum ? `Chronologie OT ${refNum}` : 'Chronologie OT';
+
             const palette = getLinePalette(reseauVal, ligneVal);
+            const badgeEl = document.getElementById('paletteBadge');
+            badgeEl.innerText = palette.badgeLabel;
+            badgeEl.style.backgroundColor = palette.headerBg;
+            badgeEl.style.color = palette.headerText;
 
             const periodeContainer = document.getElementById('periodeContainer');
             const dateInput = document.getElementById('dateSaisie');
             if (periode === 'Jour') {
-                periodeContainer.style.backgroundColor = '#FEF9C3'; 
+                periodeContainer.style.backgroundColor = '#FEF9C3';
                 dateInput.style.backgroundColor = '#FEFCE8';
             } else {
-                periodeContainer.style.backgroundColor = '#DBEAFE'; 
+                periodeContainer.style.backgroundColor = '#DBEAFE';
                 dateInput.style.backgroundColor = '#EFF6FF';
             }
-            
+
             const dates = getDateStrings(dateStr, periode);
             document.getElementById('outDate').innerText = dates.affichage;
 
             let txtLigne = '';
             let enteteReseauLigne = '';
-            
             if (reseauVal && ligneVal) {
                 const reseauTxt = reseauVal === 'Metro' ? 'Métro' : 'RER';
                 txtLigne = `${reseauTxt} ${ligneVal}`;
                 enteteReseauLigne = reseauVal === 'Metro' ? `[Ligne ${ligneVal}]` : `[RER ${ligneVal}]`;
             }
-            
             document.getElementById('outLigne').innerText = txtLigne;
             document.getElementById('rowLigne').style.display = txtLigne ? '' : 'none';
 
             let texteTitre = "Compte Rendu d'Activité";
             if (enteteReseauLigne || systemeVal || dates.entete) {
-                let elements = [];
+                const elements = [];
                 if (enteteReseauLigne) elements.push(enteteReseauLigne);
                 if (systemeVal) elements.push(systemeVal);
-                
-                let prefixeStr = elements.join(' ');
+                const prefixeStr = elements.join(' ');
                 if (prefixeStr && dates.entete) {
                     texteTitre += ` - ${prefixeStr} - ${dates.entete}`;
-                } else if (prefixeStr || dates.entete) {
+                } else {
                     texteTitre += ` - ${prefixeStr}${dates.entete}`;
                 }
             }
             document.getElementById('outTitre').innerText = texteTitre;
 
-            const fields = [
-                {id: 'travaux', out: 'outTravaux', row: 'rowTravaux'},
-                {id: 'zone', out: 'outZone', row: 'rowZone'},
-                {id: 'ratp', out: 'outRatp', row: 'rowRatp'}
-            ];
-
-            fields.forEach(f => {
-                const val = document.getElementById(f.id).value.trim();
+            [
+                { id: 'travaux', out: 'outTravaux', row: 'rowTravaux' },
+                { id: 'zone', out: 'outZone', row: 'rowZone' },
+                { id: 'ratp', out: 'outRatp', row: 'rowRatp' }
+            ].forEach(f => {
+                const inputEl = document.getElementById(f.id);
+                const val = inputEl ? inputEl.value.trim() : '';
                 document.getElementById(f.out).innerText = val;
                 document.getElementById(f.row).style.display = val ? '' : 'none';
             });
 
-            // Gestion multi-industriels
             const industrielsVals = Array.from(document.querySelectorAll('#industrielsContainer .industriel-input'))
-                .map(input => input.value.trim())
-                .filter(v => v.length > 0);
+                .map(i => i.value.trim())
+                .filter(Boolean);
             document.getElementById('labelIndustriel').innerText = industrielsVals.length > 1 ? 'Industriels' : 'Industriel';
             document.getElementById('outIndustriel').innerHTML = industrielsVals.map(v => escapeHtml(v)).join('<br>');
             document.getElementById('rowIndustriel').style.display = industrielsVals.length > 0 ? '' : 'none';
 
-            // Chronologie : jalons horaires + calcul automatique en minutes + appel PCC
-            const refOt = document.getElementById('numeroOtTx').value.trim();
-            const finExploitation = document.getElementById('finExploitation').value;
-            const obtentionChrono = document.getElementById('obtentionChrono').value;
+            // Jalons horaires sur la ligne de métro horizontale (avec libellés à 45°)
+            const finExpl = document.getElementById('finExploitation').value;
+            const obtRef = document.getElementById('obtentionRef').value;
             const debutProd = document.getElementById('debutProd').value;
             const arretProd = document.getElementById('arretProd').value;
-            const restitutionChrono = document.getElementById('restitutionChrono').value;
-            const heureLimite = document.getElementById('heureLimite').value;
+            const restRef = document.getElementById('restitutionRef').value;
+            const heureLim = document.getElementById('heureLimite').value;
             const heurePcc = document.getElementById('heurePcc').value;
             const bilanPcc = document.getElementById('bilanPcc').value;
             const detailPcc = document.getElementById('detailPcc').value.trim();
 
-            const jalons = [
-                { time: finExploitation, label: 'Fin Exploitation' },
-                { time: obtentionChrono, label: obtentionLabel },
-                { time: debutProd, label: 'Début Prod' },
-                { time: arretProd, label: 'Arrêt Prod' },
-                { time: restitutionChrono, label: restitutionLabel },
-                { time: heureLimite, label: 'Heure Limite' }
-            ].filter(item => item.time);
+            const stations = [];
+            if (finExpl) stations.push({ time: finExpl, label: 'Fin Exploitation', kind: 'station' });
+            if (obtRef) stations.push({ time: obtRef, label: obtLabel, kind: 'station' });
+            if (debutProd) stations.push({ time: debutProd, label: 'Début Prod', kind: 'station' });
+            if (arretProd) stations.push({ time: arretProd, label: 'Arrêt Prod', kind: 'station' });
+            if (restRef) stations.push({ time: restRef, label: restLabel, kind: 'station' });
+            if (heureLim) stations.push({ time: heureLim, label: 'Heure Limite', kind: 'station' });
 
-            let jalonsLines = jalons.map(item => `<strong>${escapeHtml(item.time)}</strong> — ${escapeHtml(item.label)}`);
+            // Ajout d'une pastille dédiée sur la ligne en cas d'Anomalie PCC
+            if (bilanPcc === 'Anomalie' && (heurePcc || detailPcc)) {
+                stations.push({
+                    time: heurePcc || 'PCC',
+                    label: 'Anomalie PCC',
+                    kind: 'anomalie',
+                    isRerA: isRerA
+                });
+            }
 
+            document.getElementById('outMetroTimeline').innerHTML = buildHorizontalMetroTimelineHtml(stations, palette);
+
+            // Calcul automatique silencieux des durées affichées sous la ligne de métro dans le compte rendu
+            const durs = computeAllDurations();
+
+            const dureeItems = [
+                { label: 'Mise à dispo RATP', val: durs.miseDispo },
+                { label: 'Préparation Industriel', val: durs.prepaIndus },
+                { label: 'Production', val: durs.production },
+                { label: 'Remise en conf Exploitation', val: durs.remiseConf },
+                { label: 'Marge', val: durs.marge }
+            ].filter(item => item.val !== null);
+
+            let dureesHtml = '';
+            if (dureeItems.length > 0) {
+                dureesHtml = `<table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse;"><tr>`;
+                dureeItems.forEach(item => {
+                    const isNeg = item.val < 0;
+                    const valTxt = `${item.val} min`;
+                    const valColor = isNeg ? '#DC2626' : palette.bodyText;
+                    dureesHtml += `
+                        <td align="center" valign="middle" bgcolor="${palette.labelBg}" style="background-color: ${palette.labelBg}; border: 1px solid ${palette.border}; padding: 5px 4px; text-align: center;">
+                            <div style="font-size: 11px; color: ${palette.bodyText};"><font face="Calibri, sans-serif" color="${palette.bodyText}">${escapeHtml(item.label)}</font></div>
+                            <div style="font-size: 13px; font-weight: bold; color: ${valColor}; margin-top: 2px;"><font class="${isNeg ? 'keep-color' : ''}" face="Calibri, sans-serif" color="${valColor}">${escapeHtml(valTxt)}</font></div>
+                        </td>
+                    `;
+                });
+                dureesHtml += `</tr></table>`;
+            }
+
+            const outDureesUnderMetro = document.getElementById('outDureesUnderMetro');
+            outDureesUnderMetro.innerHTML = dureesHtml;
+            outDureesUnderMetro.style.display = dureeItems.length > 0 ? 'block' : 'none';
+            outDureesUnderMetro.style.borderTopColor = palette.border;
+
+            document.getElementById('rowMetroChrono').style.display = (stations.length > 0 || dureeItems.length > 0) ? '' : 'none';
+
+            // Appel PCC
             if (heurePcc) {
-                let pccTexte = `<strong>${escapeHtml(heurePcc)}</strong> — Appel PCC : `;
+                let pccHtml = `${heurePcc} — `;
                 if (bilanPcc === 'Anomalie') {
-                    if (isRerA) {
-                        pccTexte += `<span style="background-color: #FACC15; padding: 1px 4px;"><font class="keep-color" color="#1A1A1A"><b>Anomalie</b></font></span>`;
-                    } else {
-                        pccTexte += `<font class="keep-color" color="#DC2626"><b>Anomalie</b></font>`;
-                    }
+                    pccHtml += isRerA
+                        ? `<span style="background-color: #FACC15; padding: 1px 4px;"><font class="keep-color" color="#1A1A1A"><b>Anomalie</b></font></span>`
+                        : `<font class="keep-color" color="#DC2626"><b>Anomalie</b></font>`;
                 } else {
-                    pccTexte += `RAS`;
+                    pccHtml += `RAS`;
                 }
-                jalonsLines.push(pccTexte);
-            }
-
-            // Calcul automatique incrémenté des 5 durées en minutes
-            const dureesCalculees = [
-                { label: 'Mise à dispo RATP', minutes: computeDurationMinutes(finExploitation, obtentionChrono) },
-                { label: 'Préparation Industriel', minutes: computeDurationMinutes(obtentionChrono, debutProd) },
-                { label: 'Production', minutes: computeDurationMinutes(debutProd, arretProd) },
-                { label: 'Remise en conf Exploitation', minutes: computeDurationMinutes(arretProd, restitutionChrono) },
-                { label: 'Marge', minutes: computeDurationMinutes(restitutionChrono, heureLimite) }
-            ].filter(d => d.minutes !== null);
-
-            const hasChronologieData = Boolean(refOt || jalonsLines.length > 0 || dureesCalculees.length > 0);
-            const chronoHeaderTitle = refOt ? `Chronologie OT ${escapeHtml(refOt)}` : 'Chronologie OT';
-
-            document.getElementById('outChronologieHeader').innerHTML = chronoHeaderTitle;
-            document.getElementById('rowChronologieHeader').style.display = hasChronologieData ? '' : 'none';
-
-            document.getElementById('outChronologieJalons').innerHTML = jalonsLines.join('<br>');
-            document.getElementById('rowChronologieJalons').style.display = jalonsLines.length > 0 ? '' : 'none';
-
-            if (dureesCalculees.length > 0) {
-                const dureesListHtml = dureesCalculees
-                    .map(d => `• <strong>${escapeHtml(d.label)} :</strong> ${d.minutes} min`)
-                    .join('<br>');
-                document.getElementById('outChronologieDurees').innerHTML = `<strong>Durées :</strong><br>${dureesListHtml}`;
-                document.getElementById('rowChronologieDurees').style.display = '';
+                document.getElementById('outAppelPcc').innerHTML = pccHtml;
+                document.getElementById('rowAppelPcc').style.display = '';
             } else {
-                document.getElementById('outChronologieDurees').innerHTML = '';
-                document.getElementById('rowChronologieDurees').style.display = 'none';
+                document.getElementById('outAppelPcc').innerHTML = '';
+                document.getElementById('rowAppelPcc').style.display = 'none';
             }
 
-            // Gestion des activités multiples, observations et tableaux personnalisés
+            // Activités
             const activiteBlocks = Array.from(document.querySelectorAll('#activitesContainer .activite-block'));
             const activitesRemplies = activiteBlocks
                 .map((blk, idx) => ({
@@ -1021,7 +1062,7 @@
             const outActions = document.getElementById('outActions');
             const outActionsObs = document.getElementById('outActionsObs');
             const outActionsTables = document.getElementById('outActionsTables');
-            const rowMesuresRef = document.getElementById('rowMesures');
+            const rowModifHeaderRef = document.getElementById('rowModifProgrammeHeader');
 
             if (activitesRemplies.length === 0) {
                 outActions.innerText = '';
@@ -1037,8 +1078,8 @@
                     outActions.innerText = '';
                     outActionsWrap.style.display = 'none';
                 }
-                outActionsObs.innerHTML = act.obsHtml;
                 outActionsTables.innerHTML = act.tablesHtml;
+                outActionsObs.innerHTML = act.obsHtml;
                 rowActions.style.display = '';
             } else {
                 rowActions.style.display = 'none';
@@ -1052,37 +1093,11 @@
                             <font face="Calibri, sans-serif" color="${palette.bodyText}"><strong>${enteteAct} :</strong>${texteBloc}${act.tablesHtml}${act.obsHtml}</font>
                         </td>
                     `;
-                    rowMesuresRef.parentNode.insertBefore(tr, rowMesuresRef);
+                    rowModifHeaderRef.parentNode.insertBefore(tr, rowModifHeaderRef);
                 });
             }
 
-            const mesureRows = document.querySelectorAll('.mesure-row');
-            let mesuresHtml = '';
-            let hasMesures = false;
-            
-            mesureRows.forEach(row => {
-                const eq = row.querySelector('.equipement').value.trim();
-                const av = row.querySelector('.mesure-avant').value.trim();
-                const ap = row.querySelector('.mesure-apres').value.trim();
-                
-                if (eq || av || ap) {
-                    hasMesures = true;
-                    mesuresHtml += `
-                        <tr>
-                            <td class="cr-label" bgcolor="${palette.labelBg}" style="border: 1px solid ${palette.border}; padding: 5px; width: 40%; background-color: ${palette.labelBg}; color: ${palette.bodyText};"><font face="Calibri, sans-serif" color="${palette.bodyText}"><strong>${escapeHtml(eq)}</strong></font></td>
-                            <td class="cr-value" bgcolor="${palette.valueBg}" style="border: 1px solid ${palette.border}; padding: 5px; width: 30%; background-color: ${palette.valueBg}; color: ${palette.bodyText};"><font face="Calibri, sans-serif" color="${palette.bodyText}">Avant : ${escapeHtml(av)}</font></td>
-                            <td class="cr-value" bgcolor="${palette.valueBg}" style="border: 1px solid ${palette.border}; padding: 5px; width: 30%; background-color: ${palette.valueBg}; color: ${palette.bodyText};"><font face="Calibri, sans-serif" color="${palette.bodyText}">Après : ${escapeHtml(ap)}</font></td>
-                        </tr>
-                    `;
-                }
-            });
-            
-            document.getElementById('outMesuresTable').innerHTML = mesuresHtml;
-            const rowMesures = document.getElementById('rowMesures');
-            rowMesures.hidden = !hasMesures;
-            rowMesures.style.display = hasMesures ? 'table-row' : 'none';
-
-            // Gestion de l'encart "Modification du programme de la nuit prochaine"
+            // Modification du programme
             const modifProgText = document.getElementById('modifProgramme').value.trim();
             const rowModifHeader = document.getElementById('rowModifProgrammeHeader');
             const rowModifBody = document.getElementById('rowModifProgramme');
@@ -1095,25 +1110,10 @@
                 rowModifBody.style.display = 'none';
             }
 
-            // Affichage et contraste de la ligne Anomalie PCC (jaune sur RER A, rouge sinon)
+            // Détail anomalie PCC
             const rowPccDetail = document.getElementById('rowPccDetail');
             const cellPccDetail = document.getElementById('cellPccDetail');
             const fontPccDetail = document.getElementById('fontPccDetail');
-            const labelPccDetail = document.getElementById('labelPccDetail');
-            const detailPccInput = document.getElementById('detailPcc');
-
-            if (isRerA) {
-                labelPccDetail.classList.remove('text-red-600');
-                labelPccDetail.classList.add('text-amber-700');
-                detailPccInput.classList.remove('border-red-400');
-                detailPccInput.classList.add('border-amber-400');
-            } else {
-                labelPccDetail.classList.remove('text-amber-700');
-                labelPccDetail.classList.add('text-red-600');
-                detailPccInput.classList.remove('border-amber-400');
-                detailPccInput.classList.add('border-red-400');
-            }
-
             if (bilanPcc === 'Anomalie' && detailPcc) {
                 const pccBg = isRerA ? '#FACC15' : '#DC2626';
                 const pccFg = isRerA ? '#1A1A1A' : '#FFFFFF';
@@ -1127,49 +1127,39 @@
                 rowPccDetail.style.display = 'none';
             }
 
-            // Application dynamique de la bordure principale du tableau
+            // Couleurs dynamiques de la palette
             const mainTable = document.getElementById('crMainTable');
             if (mainTable) mainTable.style.border = `1px solid ${palette.border}`;
 
-            // Application dynamique sur tous les bandeaux d'en-tête
             document.querySelectorAll('#apercuHtml th.cr-header').forEach(th => {
                 th.setAttribute('bgcolor', palette.headerBg);
                 th.style.backgroundColor = palette.headerBg;
                 th.style.color = palette.headerText;
                 th.style.borderColor = palette.border;
-                th.querySelectorAll('font').forEach(f => {
-                    f.setAttribute('color', palette.headerText);
-                });
+                th.querySelectorAll('font').forEach(f => f.setAttribute('color', palette.headerText));
             });
 
-            // Application dynamique sur les cellules d'intitulés (colonne gauche et en-têtes)
             document.querySelectorAll('#apercuHtml td.cr-label').forEach(td => {
                 td.setAttribute('bgcolor', palette.labelBg);
                 td.style.backgroundColor = palette.labelBg;
                 td.style.color = palette.bodyText;
                 td.style.borderColor = palette.border;
                 td.querySelectorAll('font').forEach(f => {
-                    if (!f.classList.contains('keep-color')) {
-                        f.setAttribute('color', palette.bodyText);
-                    }
+                    if (!f.classList.contains('keep-color')) f.setAttribute('color', palette.bodyText);
                 });
             });
 
-            // Application dynamique sur les cellules de valeurs / contenu
             document.querySelectorAll('#apercuHtml td.cr-value').forEach(td => {
                 td.setAttribute('bgcolor', palette.valueBg);
                 td.style.backgroundColor = palette.valueBg;
                 td.style.color = palette.bodyText;
                 td.style.borderColor = palette.border;
                 td.querySelectorAll('font').forEach(f => {
-                    if (!f.classList.contains('keep-color')) {
-                        f.setAttribute('color', palette.bodyText);
-                    }
+                    if (!f.classList.contains('keep-color')) f.setAttribute('color', palette.bodyText);
                 });
             });
-            
-        } catch (error) {
-            console.error("Erreur lors de la mise à jour du CR :", error);
+        } catch (err) {
+            console.error('Erreur lors de la mise à jour du CR :', err);
         }
     }
 
@@ -1177,7 +1167,6 @@
         const btn = document.getElementById('btnCopy');
         const originalText = "Copier avec mise en forme";
         btn.classList.remove('bg-green-600', 'bg-blue-600', 'bg-red-600');
-        
         if (isError) {
             btn.innerText = "✕ Échec de la copie (sélectionnez manuellement)";
             btn.classList.add('bg-red-600');
@@ -1185,7 +1174,6 @@
             btn.innerText = "✓ Copié avec succès !";
             btn.classList.add('bg-blue-600');
         }
-        
         setTimeout(() => {
             btn.innerText = originalText;
             btn.classList.remove('bg-blue-600', 'bg-red-600');
@@ -1196,11 +1184,8 @@
     function copyToClipboard() {
         const element = document.getElementById('apercuHtml');
         const clone = element.cloneNode(true);
-
         clone.querySelectorAll('tr').forEach(row => {
-            if (row.style.display === 'none') {
-                row.remove();
-            }
+            if (row.style.display === 'none') row.remove();
         });
 
         const tempContainer = document.createElement('div');
@@ -1228,74 +1213,10 @@
             document.body.removeChild(tempContainer);
         }
     }
-    
+
     window.addEventListener('DOMContentLoaded', () => {
         updateCR();
     });
-</script>
-
-<!-- Bannière d'installation automatique -->
-<div id="installBanner" class="hidden fixed top-0 left-0 right-0 bg-blue-700 text-white p-3 shadow-lg z-50 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-        <img src="icon-192.png" onerror="this.src='https://placehold.co/40x40/0066cc/ffffff?text=CR'" alt="Logo" class="w-10 h-10 rounded bg-white p-1">
-        <div>
-            <p class="font-bold text-sm">Installer Easy CR</p>
-            <p id="installInstructions" class="text-xs text-blue-100">Accès rapide hors-ligne depuis votre écran d'accueil.</p>
-        </div>
-    </div>
-    <div class="flex items-center gap-2">
-        <button id="btnInstallAction" class="hidden bg-white text-blue-700 font-bold text-sm px-3 py-1.5 rounded shadow">
-            Installer
-        </button>
-        <button onclick="document.getElementById('installBanner').classList.add('hidden')" class="text-blue-200 hover:text-white px-2 py-1 text-lg font-bold">
-            ✕
-        </button>
-    </div>
-</div>
-
-<script>
-// 1. Enregistrement du Service Worker
-if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-}
-
-// 2. Gestion de l'invitation d'installation multi-supports
-let deferredPrompt;
-const installBanner = document.getElementById('installBanner');
-const btnInstallAction = document.getElementById('btnInstallAction');
-const installInstructions = document.getElementById('installInstructions');
-
-const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-
-if (!isStandalone) {
-    window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        installBanner.classList.remove('hidden');
-        btnInstallAction.classList.remove('hidden');
-    });
-
-    btnInstallAction.addEventListener('click', async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-            installBanner.classList.add('hidden');
-        }
-        deferredPrompt = null;
-    });
-
-    const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
-    if (isIos) {
-        installInstructions.innerHTML = 'Appuyez sur <b>Partager</b> (icône carré avec flèche) puis <b>"Sur l\'écran d\'accueil"</b>.';
-        installBanner.classList.remove('hidden');
-    }
-}
-
-window.addEventListener('appinstalled', () => {
-    installBanner.classList.add('hidden');
-    deferredPrompt = null;
-});
 </script>
 </body>
 </html>
