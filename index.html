@@ -16,82 +16,92 @@
     }
 </style>
 </head>
-<body class="bg-gray-100 p-2 sm:p-4 font-sans flex flex-col lg:flex-row gap-4 lg:gap-6 pb-24 lg:pb-6">
+<body class="bg-slate-100 p-2.5 sm:p-4 lg:p-6 font-sans flex flex-col lg:flex-row gap-4 lg:gap-6 pb-24 lg:pb-6 text-slate-900">
 
 <!-- Formulaire de saisie (Gauche) -->
 <div class="w-full lg:w-1/2 bg-white p-4 sm:p-6 rounded-xl shadow">
     <h2 class="text-xl font-bold text-gray-900 mb-4">Compte Rendu d'Activité</h2>
 
-    <!-- Période, Date et Réseau -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-        <div id="periodeContainer" class="p-3 rounded-lg transition-colors duration-300" style="background-color: #DBEAFE;">
-            <div class="flex justify-between items-center mb-2">
-                <label class="block text-sm font-bold text-gray-800">Période et Date</label>
-                <div class="flex gap-3 text-sm bg-white px-2.5 py-1.5 rounded-lg shadow-sm">
+    <!-- Période, Date et Périmètre technique sur la même ligne -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mb-4 items-stretch">
+        <!-- Bloc 1 : Période et Date -->
+        <div id="periodeContainer" class="p-3 rounded-xl border border-blue-200/80 flex flex-col justify-between transition-colors duration-300" style="background-color: #DBEAFE;">
+            <div class="flex justify-between items-center gap-2 mb-2 min-h-[30px]">
+                <label for="dateSaisie" class="block text-sm font-bold text-gray-800">Période et Date</label>
+                <div class="flex gap-2.5 text-xs sm:text-sm bg-white px-2.5 py-1 rounded-lg shadow-sm border border-gray-200/70">
                     <label class="cursor-pointer flex items-center gap-1 font-semibold text-gray-700">
                         <input type="radio" name="periode" value="Jour" onchange="updateCR()" class="w-4 h-4">
-                        <span class="text-yellow-500 text-lg leading-none">☀️</span> Jour
+                        <span class="text-yellow-500 text-base leading-none">☀️</span> Jour
                     </label>
                     <label class="cursor-pointer flex items-center gap-1 font-semibold text-gray-700">
                         <input type="radio" name="periode" value="Nuit" checked onchange="updateCR()" class="w-4 h-4">
-                        <span class="text-lg leading-none">🌙</span> Nuit
+                        <span class="text-base leading-none">🌙</span> Nuit
                     </label>
                 </div>
             </div>
-            <input type="date" id="dateSaisie" class="w-full border p-2 rounded-lg shadow-inner transition-colors duration-300" style="background-color: #EFF6FF;" oninput="updateCR()">
+            <div>
+                <span class="block text-[11px] font-semibold uppercase tracking-wider text-gray-600 mb-1">Date</span>
+                <input type="date" id="dateSaisie" class="w-full h-[42px] border border-gray-300 px-2.5 py-2 rounded-lg shadow-inner transition-colors duration-300" style="background-color: #EFF6FF;" oninput="updateCR()">
+            </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 items-end">
-            <div>
-                <label class="block text-sm font-bold mb-1">Réseau</label>
-                <select id="reseau" class="w-full border p-2 rounded-lg bg-white" onchange="onReseauChange()">
-                    <option value="" selected>Choix</option>
-                    <option value="RER">RER</option>
-                    <option value="Metro">Métro</option>
-                </select>
+        <!-- Bloc 2 : Périmètre technique (Réseau, Ligne, Système) -->
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2 min-h-[30px]">
+                <span class="block text-sm font-bold text-gray-800">Périmètre technique</span>
             </div>
-            <div>
-                <label class="block text-sm font-bold mb-1">Ligne</label>
-                <select id="ligne" class="w-full border p-2 rounded-lg bg-white" onchange="onLigneChange()">
-                    <option value="" selected>-</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-sm font-bold mb-1">Système</label>
-                <select id="systeme" class="w-full border p-2 rounded-lg bg-white" onchange="updateCR()">
-                    <option value="" selected>-</option>
-                </select>
+            <div class="grid grid-cols-3 gap-2">
+                <div>
+                    <label for="reseau" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-600 mb-1">Réseau</label>
+                    <select id="reseau" class="w-full h-[42px] border border-gray-300 px-2 py-2 rounded-lg bg-white text-sm" onchange="onReseauChange()">
+                        <option value="" selected>Choix</option>
+                        <option value="RER">RER</option>
+                        <option value="Metro">Métro</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="ligne" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-600 mb-1">Ligne</label>
+                    <select id="ligne" class="w-full h-[42px] border border-gray-300 px-2 py-2 rounded-lg bg-white text-sm" onchange="onLigneChange()">
+                        <option value="" selected>-</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="systeme" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-600 mb-1">Système</label>
+                    <select id="systeme" class="w-full h-[42px] border border-gray-300 px-2 py-2 rounded-lg bg-white text-sm" onchange="updateCR()">
+                        <option value="" selected>-</option>
+                    </select>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- Zones d'activité (Gauche) + Type de travaux, Intervenants RATP & Industriels (Droite) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 items-start">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-5 items-start">
         <!-- Colonne gauche : Zones d'activité (titre et bouton + sur la même ligne) -->
-        <div class="space-y-3">
-            <div class="flex items-center justify-between gap-2">
-                <label class="block text-sm font-bold text-gray-900">
+        <div class="bg-slate-50/80 border border-slate-200 p-3 rounded-xl space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200/80">
+                <label class="block text-sm font-bold text-slate-900 leading-tight">
                     Zone d'activité — <span class="label-lieu-type text-blue-700">Gare / Station</span>
                 </label>
-                <button type="button" onclick="addZoneBlock()" title="Ajouter un nouveau bloc de zone d'activité" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center text-sm leading-none shadow-sm transition-colors">+</button>
+                <button type="button" onclick="addZoneBlock()" title="Ajouter un nouveau bloc de zone d'activité" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-8 h-8 rounded-full flex items-center justify-center text-base leading-none shadow-sm shrink-0 transition-colors">+</button>
             </div>
 
-            <div id="zonesContainer" class="space-y-3">
-                <div class="zone-block bg-gray-50 border border-gray-200 p-3 rounded-xl">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="zone-badge text-xs font-bold uppercase tracking-wider text-gray-600">Zone 1</span>
-                        <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold px-2.5 py-1 rounded-full text-xs leading-none shadow-sm transition-colors">
+            <div id="zonesContainer" class="space-y-2.5">
+                <div class="zone-block bg-white border border-slate-200 p-2.5 rounded-xl shadow-2xs">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="zone-badge text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">Zone 1</span>
+                        <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 font-bold px-2.5 py-1 rounded-full text-xs leading-none transition-colors">
                             + Gare / Station
                         </button>
                     </div>
                     <div class="lieux-list space-y-2">
                         <div class="lieu-row space-y-1.5">
                             <div class="flex items-center gap-2">
-                                <select class="lieu-select w-full border border-gray-300 p-2 rounded-lg bg-white text-sm" onchange="onLieuSelectChange(this)">
+                                <select class="lieu-select w-full h-10 border border-slate-300 px-2.5 rounded-lg bg-white text-sm text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none" onchange="onLieuSelectChange(this)">
                                     <option value="">-- Choisir --</option>
                                 </select>
                             </div>
-                            <input type="text" placeholder="Saisie libre si absent de la liste..." class="lieu-custom hidden w-full border border-blue-300 p-2 rounded-lg bg-white text-sm" oninput="updateCR()">
+                            <input type="text" placeholder="Saisie libre si absent de la liste..." class="lieu-custom hidden w-full h-10 border border-blue-300 px-2.5 rounded-lg bg-blue-50/30 text-sm text-slate-800 focus:border-blue-500 outline-none" oninput="updateCR()">
                         </div>
                     </div>
                 </div>
@@ -99,17 +109,22 @@
         </div>
 
         <!-- Colonne droite : Type de travaux, Intervenants RATP et Industriels -->
-        <div class="space-y-3">
+        <div class="bg-slate-50/80 border border-slate-200 p-3 rounded-xl space-y-2.5">
+            <div class="pb-1.5 border-b border-slate-200/80 flex items-center justify-between">
+                <span class="text-sm font-bold text-slate-900">Objet &amp; Équipes</span>
+                <span class="text-[11px] font-medium text-slate-500">Champs dynamiques</span>
+            </div>
+
             <!-- Type de travaux : titre déplacé à l'intérieur du champ, sans titre au-dessus -->
             <div>
-                <input type="text" id="travaux" placeholder="Type de travaux" aria-label="Type de travaux" class="w-full border p-2 rounded-lg bg-white" oninput="updateCR()">
+                <input type="text" id="travaux" placeholder="Type de travaux" aria-label="Type de travaux" class="w-full h-10 border border-slate-300 px-3 rounded-lg bg-white text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none" oninput="updateCR()">
             </div>
 
             <!-- Intervenant RATP : titre à l'intérieur du champ, cadre + bouton "+" sur la même ligne, croix pour ajouts -->
             <div id="ratpContainer" class="space-y-2">
                 <div class="flex items-center gap-2 ratp-row">
-                    <input type="text" id="ratp" placeholder="Intervenant RATP" aria-label="Intervenant RATP" class="w-full border p-2 rounded-lg bg-white ratp-input" oninput="updateCR()">
-                    <button type="button" onclick="addRatpField()" title="Ajouter un intervenant RATP" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center text-sm leading-none shadow-sm shrink-0 transition-colors">+</button>
+                    <input type="text" id="ratp" placeholder="Intervenant RATP" aria-label="Intervenant RATP" class="w-full h-10 border border-slate-300 px-3 rounded-lg bg-white text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none ratp-input" oninput="updateCR()">
+                    <button type="button" onclick="addRatpField()" title="Ajouter un intervenant RATP" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-8 h-8 rounded-full flex items-center justify-center text-base leading-none shadow-sm shrink-0 transition-colors">+</button>
                 </div>
             </div>
 
@@ -117,8 +132,8 @@
             <div>
                 <div id="industrielsContainer" class="space-y-2">
                     <div class="flex items-center gap-2 industriel-row">
-                        <input type="text" id="industriel" placeholder="Industriel 1" aria-label="Industriel 1" class="w-full border p-2 rounded-lg bg-white industriel-input" oninput="updateCR()">
-                        <button type="button" onclick="addIndustrielField()" title="Ajouter un industriel" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center text-sm leading-none shadow-sm shrink-0 transition-colors">+</button>
+                        <input type="text" id="industriel" placeholder="Industriel 1" aria-label="Industriel 1" class="w-full h-10 border border-slate-300 px-3 rounded-lg bg-white text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none industriel-input" oninput="updateCR()">
+                        <button type="button" onclick="addIndustrielField()" title="Ajouter un industriel" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-8 h-8 rounded-full flex items-center justify-center text-base leading-none shadow-sm shrink-0 transition-colors">+</button>
                     </div>
                 </div>
             </div>
@@ -126,12 +141,12 @@
     </div>
 
     <!-- Section Chronologie -->
-    <div class="mt-6 border-t pt-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2 mb-3">
-            <h3 class="font-bold text-gray-900 text-base">Chronologie</h3>
-            <div class="flex items-center gap-1.5 bg-gray-100 px-2.5 py-1 rounded-lg border border-gray-200">
-                <span class="text-xs font-bold text-gray-700">Réf. OT</span>
-                <input type="text" id="numeroOtTx" placeholder="ex: 2649RA-60367M1" class="border border-gray-300 px-2 py-0.5 rounded bg-white text-xs w-36 sm:w-44" oninput="updateCR()">
+    <div class="mt-5 border-t border-slate-200 pt-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5 mb-3">
+            <h3 class="font-bold text-slate-900 text-base">Chronologie</h3>
+            <div class="flex items-center gap-2 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                <span class="text-xs font-bold text-slate-700 whitespace-nowrap">Réf. OT</span>
+                <input type="text" id="numeroOtTx" placeholder="ex: 2649RA-60367M1" class="border border-slate-300 px-2 py-1 rounded bg-white text-xs w-36 sm:w-44 focus:border-blue-500 outline-none" oninput="updateCR()">
             </div>
         </div>
 
@@ -139,64 +154,64 @@
             <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl space-y-2">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 pb-1">1. Prise en compte</div>
                 <div>
-                    <label for="finExploitation" class="block text-xs font-semibold text-gray-800 mb-0.5">Fin Exploitation</label>
-                    <input type="time" id="finExploitation" class="w-full border border-gray-300 px-2 py-1 rounded-lg bg-white text-sm" oninput="updateCR()">
+                    <label for="finExploitation" class="block text-xs font-semibold text-slate-800 mb-0.5">Fin Exploitation</label>
+                    <input type="time" id="finExploitation" class="w-full h-9 border border-slate-300 px-2 rounded-lg bg-white text-sm focus:border-blue-500 outline-none" oninput="updateCR()">
                 </div>
                 <div>
-                    <label id="labelObtentionRef" for="obtentionRef" class="block text-xs font-semibold text-gray-800 mb-0.5">Obtention OT</label>
-                    <input type="time" id="obtentionRef" class="w-full border border-gray-300 px-2 py-1 rounded-lg bg-white text-sm" oninput="updateCR()">
+                    <label id="labelObtentionRef" for="obtentionRef" class="block text-xs font-semibold text-slate-800 mb-0.5">Obtention OT</label>
+                    <input type="time" id="obtentionRef" class="w-full h-9 border border-slate-300 px-2 rounded-lg bg-white text-sm focus:border-blue-500 outline-none" oninput="updateCR()">
                 </div>
             </div>
 
             <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl space-y-2">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 pb-1">2. Production</div>
                 <div>
-                    <label for="debutProd" class="block text-xs font-semibold text-gray-800 mb-0.5">Début Prod</label>
-                    <input type="time" id="debutProd" class="w-full border border-gray-300 px-2 py-1 rounded-lg bg-white text-sm" oninput="updateCR()">
+                    <label for="debutProd" class="block text-xs font-semibold text-slate-800 mb-0.5">Début Prod</label>
+                    <input type="time" id="debutProd" class="w-full h-9 border border-slate-300 px-2 rounded-lg bg-white text-sm focus:border-blue-500 outline-none" oninput="updateCR()">
                 </div>
                 <div>
-                    <label for="arretProd" class="block text-xs font-semibold text-gray-800 mb-0.5">Arrêt Prod</label>
-                    <input type="time" id="arretProd" class="w-full border border-gray-300 px-2 py-1 rounded-lg bg-white text-sm" oninput="updateCR()">
+                    <label for="arretProd" class="block text-xs font-semibold text-slate-800 mb-0.5">Arrêt Prod</label>
+                    <input type="time" id="arretProd" class="w-full h-9 border border-slate-300 px-2 rounded-lg bg-white text-sm focus:border-blue-500 outline-none" oninput="updateCR()">
                 </div>
             </div>
 
             <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl space-y-2">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 pb-1">3. Restitution</div>
                 <div>
-                    <label id="labelRestitutionRef" for="restitutionRef" class="block text-xs font-semibold text-gray-800 mb-0.5">Restitution OT</label>
-                    <input type="time" id="restitutionRef" class="w-full border border-gray-300 px-2 py-1 rounded-lg bg-white text-sm" oninput="updateCR()">
+                    <label id="labelRestitutionRef" for="restitutionRef" class="block text-xs font-semibold text-slate-800 mb-0.5">Restitution OT</label>
+                    <input type="time" id="restitutionRef" class="w-full h-9 border border-slate-300 px-2 rounded-lg bg-white text-sm focus:border-blue-500 outline-none" oninput="updateCR()">
                 </div>
                 <div>
-                    <label for="heureLimite" class="block text-xs font-semibold text-gray-800 mb-0.5">Heure Limite</label>
-                    <input type="time" id="heureLimite" class="w-full border border-gray-300 px-2 py-1 rounded-lg bg-white text-sm" oninput="updateCR()">
+                    <label for="heureLimite" class="block text-xs font-semibold text-slate-800 mb-0.5">Heure Limite</label>
+                    <input type="time" id="heureLimite" class="w-full h-9 border border-slate-300 px-2 rounded-lg bg-white text-sm focus:border-blue-500 outline-none" oninput="updateCR()">
                 </div>
             </div>
         </div>
 
-        <div class="bg-gray-50 border border-gray-300 p-2.5 rounded-xl">
+        <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <label class="text-sm font-bold text-gray-700">Appel PCC - horaire &amp; bilan</label>
-                <div class="flex gap-2 sm:w-1/2">
-                    <input type="time" id="heurePcc" class="w-1/2 border p-1.5 rounded-lg bg-white" oninput="updateCR()">
-                    <select id="bilanPcc" class="w-1/2 border p-1.5 rounded-lg bg-white font-semibold" onchange="togglePccDetail(); updateCR()">
+                <label class="text-sm font-bold text-slate-800">Appel PCC - horaire &amp; bilan</label>
+                <div class="flex gap-2 w-full sm:w-1/2">
+                    <input type="time" id="heurePcc" class="w-1/2 h-9 border border-slate-300 px-2 rounded-lg bg-white focus:border-blue-500 outline-none" oninput="updateCR()">
+                    <select id="bilanPcc" class="w-1/2 h-9 border border-slate-300 px-2 rounded-lg bg-white font-semibold focus:border-blue-500 outline-none" onchange="togglePccDetail(); updateCR()">
                         <option value="RAS" selected>RAS</option>
                         <option value="Anomalie">Anomalie</option>
                     </select>
                 </div>
             </div>
-            <div id="pccDetailContainer" class="hidden mt-2">
+            <div id="pccDetailContainer" class="hidden mt-2.5">
                 <label id="labelPccDetail" class="block text-xs text-red-600 font-bold mb-1">Détail du problème signalé au PCC :</label>
-                <textarea id="detailPcc" placeholder="Décrire l'anomalie signalée au PCC..." class="w-full border border-red-400 p-2 rounded-lg h-16 bg-white" oninput="updateCR()"></textarea>
+                <textarea id="detailPcc" placeholder="Décrire l'anomalie signalée au PCC..." class="w-full border border-red-400 p-2 rounded-lg h-16 bg-white focus:outline-none" oninput="updateCR()"></textarea>
             </div>
         </div>
     </div>
 
     <!-- Intervention technique -->
-    <h3 class="font-bold border-b pb-1 mb-3 mt-6">Intervention technique</h3>
+    <h3 class="font-bold border-b border-slate-100 pb-2 mb-3 mt-6 text-slate-900">Intervention technique</h3>
     <div class="mb-4">
         <div class="flex items-center justify-between mb-2">
-            <label class="block text-sm font-bold">Actions réalisées</label>
-            <button type="button" onclick="addActiviteBlock()" title="Ajouter une autre activité" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold px-2.5 py-1 rounded-full flex items-center gap-1 text-xs shadow-sm transition-colors">
+            <label class="block text-sm font-bold text-slate-800">Actions réalisées</label>
+            <button type="button" onclick="addActiviteBlock()" title="Ajouter une autre activité" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold px-3 py-1.5 rounded-full flex items-center gap-1 text-xs shadow-sm transition-colors">
                 <span class="text-sm leading-none">+</span> Activité
             </button>
         </div>
@@ -699,25 +714,25 @@
         const labelType = getLieuLabel();
 
         const block = document.createElement('div');
-        block.className = 'zone-block bg-gray-50 border border-gray-200 p-3 rounded-xl';
+        block.className = 'zone-block bg-white border border-slate-200 p-2.5 rounded-xl shadow-2xs';
         block.innerHTML = `
             <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="zone-badge text-xs font-bold uppercase tracking-wider text-blue-700">Zone ${index}</span>
+                <span class="zone-badge text-[11px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">Zone ${index}</span>
                 <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold px-2.5 py-1 rounded-full text-xs leading-none shadow-sm transition-colors">
+                    <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 font-bold px-2.5 py-1 rounded-full text-xs leading-none transition-colors">
                         + ${labelType}
                     </button>
-                    <button type="button" onclick="removeZoneBlock(this)" title="Supprimer cette zone" class="text-red-600 hover:bg-red-100 font-bold px-2 py-0.5 bg-red-50 rounded text-xs transition-colors">✕</button>
+                    <button type="button" onclick="removeZoneBlock(this)" title="Supprimer cette zone" class="text-red-600 hover:bg-red-100 font-bold w-6 h-6 flex items-center justify-center bg-red-50 rounded-lg text-xs transition-colors">✕</button>
                 </div>
             </div>
             <div class="lieux-list space-y-2">
                 <div class="lieu-row space-y-1.5">
                     <div class="flex items-center gap-2">
-                        <select class="lieu-select w-full border border-gray-300 p-2 rounded-lg bg-white text-sm" onchange="onLieuSelectChange(this)">
+                        <select class="lieu-select w-full h-10 border border-slate-300 px-2.5 rounded-lg bg-white text-sm text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none" onchange="onLieuSelectChange(this)">
                             <option value="">-- Choisir --</option>
                         </select>
                     </div>
-                    <input type="text" placeholder="Saisie libre si absent de la liste..." class="lieu-custom hidden w-full border border-blue-300 p-2 rounded-lg bg-white text-sm" oninput="updateCR()">
+                    <input type="text" placeholder="Saisie libre si absent de la liste..." class="lieu-custom hidden w-full h-10 border border-blue-300 px-2.5 rounded-lg bg-blue-50/30 text-sm text-slate-800 focus:border-blue-500 outline-none" oninput="updateCR()">
                 </div>
             </div>
         `;
@@ -739,14 +754,14 @@
         const index = list.querySelectorAll('.lieu-row').length + 1;
         const labelType = getLieuLabel();
         const row = document.createElement('div');
-        row.className = 'lieu-row space-y-1.5 border-t border-gray-200 pt-2';
+        row.className = 'lieu-row space-y-1.5 border-t border-slate-100 pt-2';
         row.innerHTML = `
             <div class="flex items-center gap-2">
-                <span class="lieu-index text-xs font-bold text-gray-500 whitespace-nowrap">${labelType} ${index}</span>
-                <select class="lieu-select w-full border border-gray-300 p-2 rounded-lg bg-white text-sm" onchange="onLieuSelectChange(this)"></select>
-                <button type="button" onclick="removeLieuField(this)" title="Supprimer" class="text-red-600 hover:bg-red-100 font-bold px-2.5 py-2 bg-red-50 rounded-lg transition-colors">✕</button>
+                <span class="lieu-index text-[11px] font-bold text-slate-500 whitespace-nowrap">${labelType} ${index}</span>
+                <select class="lieu-select w-full h-10 border border-slate-300 px-2.5 rounded-lg bg-white text-sm text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none" onchange="onLieuSelectChange(this)"></select>
+                <button type="button" onclick="removeLieuField(this)" title="Supprimer" class="text-red-600 hover:bg-red-100 font-bold w-8 h-8 flex items-center justify-center bg-red-50 rounded-lg shrink-0 transition-colors">✕</button>
             </div>
-            <input type="text" placeholder="Saisie libre si absent de la liste..." class="lieu-custom hidden w-full border border-blue-300 p-2 rounded-lg bg-white text-sm" oninput="updateCR()">
+            <input type="text" placeholder="Saisie libre si absent de la liste..." class="lieu-custom hidden w-full h-10 border border-blue-300 px-2.5 rounded-lg bg-blue-50/30 text-sm text-slate-800 focus:border-blue-500 outline-none" oninput="updateCR()">
         `;
         list.appendChild(row);
         refreshLieuControls();
@@ -806,8 +821,7 @@
         refreshLieuControls();
         updateCR();
     }
-
-    // Chronologie horizontale sans aucun espace blanc entre les traits et les pastilles
+    // Chronologie horizontale avec pastilles de terminus parfaitement centrées entre libellé et horaire
     function buildHorizontalMetroTimelineHtml(stations, palette) {
         if (!stations.length) return '';
 
@@ -825,7 +839,7 @@
 
             const textColor = st.kind === 'anomalie' ? '#DC2626' : palette.bodyText;
             labelsRow += `
-                <td valign="bottom" align="center" style="height: 102px; min-width: 88px; padding: 0 4px 8px 4px; vertical-align: bottom;">
+                <td valign="bottom" align="center" style="height: 112px; min-width: 92px; padding: 0 4px 8px 4px; vertical-align: bottom;">
                     <div style="display: inline-block; width: 28px; height: 22px; position: relative; overflow: visible;">
                         <div style="
                             position: absolute;
@@ -846,12 +860,13 @@
                 </td>
             `;
 
+            // Les deux segments latéraux ont strictement 50% de largeur pour que la pastille de 18px soit centrée au pixel près
             const leftBarHtml = isFirst
-                ? `&nbsp;`
+                ? `<div style="height: 6px; line-height: 6px; font-size: 0px;">&nbsp;</div>`
                 : `<div style="position: relative; z-index: 1; margin-right: -4px; height: 6px; max-height: 6px; min-height: 6px; line-height: 6px; font-size: 0px; overflow: hidden; background-color: ${railColor}; border-top: 6px solid ${railColor}; box-sizing: border-box;"></div>`;
 
             const rightBarHtml = isLast
-                ? `&nbsp;`
+                ? `<div style="height: 6px; line-height: 6px; font-size: 0px;">&nbsp;</div>`
                 : `<div style="position: relative; z-index: 1; margin-left: -4px; height: 6px; max-height: 6px; min-height: 6px; line-height: 6px; font-size: 0px; overflow: hidden; background-color: ${railColor}; border-top: 6px solid ${railColor}; box-sizing: border-box;"></div>`;
 
             let dotHtml = '';
@@ -867,11 +882,11 @@
 
             trackRow += `
                 <td valign="middle" align="center" style="padding: 0; height: 24px;">
-                    <table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse;">
+                    <table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; table-layout: fixed;">
                         <tr>
-                            <td valign="middle" style="padding: 0; height: 24px; vertical-align: middle;">${leftBarHtml}</td>
-                            <td width="18" align="center" valign="middle" style="padding: 0; width: 18px; height: 24px;">${dotHtml}</td>
-                            <td valign="middle" style="padding: 0; height: 24px; vertical-align: middle;">${rightBarHtml}</td>
+                            <td width="50%" valign="middle" style="width: 50%; padding: 0; height: 24px; vertical-align: middle;">${leftBarHtml}</td>
+                            <td width="18" align="center" valign="middle" style="padding: 0; width: 18px; min-width: 18px; max-width: 18px; height: 24px;">${dotHtml}</td>
+                            <td width="50%" valign="middle" style="width: 50%; padding: 0; height: 24px; vertical-align: middle;">${rightBarHtml}</td>
                         </tr>
                     </table>
                 </td>
@@ -889,7 +904,7 @@
         timesRow += '</tr>';
 
         return `
-            <table cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; margin: 0 auto; padding-right: 54px;">
+            <table cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; margin: 0 auto; padding-right: 76px;">
                 ${labelsRow}
                 ${trackRow}
                 ${timesRow}
@@ -998,8 +1013,32 @@
         const row = document.createElement('div');
         row.className = 'flex items-center gap-2 ratp-row';
         row.innerHTML = `
-            <input type="text" placeholder="Intervenant RATP ${index}" aria-label="Intervenant RATP ${index}" class="w-full border p-2 rounded-lg bg-white ratp-input" oninput="updateCR()">
-            <button type="button" onclick="removeRatpField(this)" title="Supprimer cet intervenant RATP" class="text-red-600 hover:bg-red-100 font-bold px-2.5 py-2 bg-red-50 rounded-lg shrink-0 transition-colors">✕</button>
+            <input type="text" placeholder="Intervenant RATP ${index}" aria-label="Intervenant RATP ${index}" class="w-full h-10 border border-slate-300 px-3 rounded-lg bg-white text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none ratp-input" oninput="updateCR()">
+            <button type="button" onclick="removeRatpField(this)" title="Supprimer cet intervenant RATP" class="text-red-600 hover:bg-red-100 font-bold w-8 h-8 flex items-center justify-center bg-red-50 rounded-lg shrink-0 transition-colors">✕</button>
+        `;
+        container.appendChild(row);
+        row.querySelector('input').focus();
+        updateCR();
+    }
+
+    function removeRatpField(btn) {
+        btn.closest('.ratp-row').remove();
+        document.querySelectorAll('#ratpContainer .ratp-input').forEach((input, idx) => {
+            const labelText = idx === 0 ? 'Intervenant RATP' : `Intervenant RATP ${idx + 1}`;
+            input.placeholder = labelText;
+            input.setAttribute('aria-label', labelText);
+        });
+        updateCR();
+    }
+
+    function addIndustrielField() {
+        const container = document.getElementById('industrielsContainer');
+        const index = container.querySelectorAll('.industriel-row').length + 1;
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 industriel-row';
+        row.innerHTML = `
+            <input type="text" placeholder="Industriel ${index}" aria-label="Industriel ${index}" class="w-full h-10 border border-slate-300 px-3 rounded-lg bg-white text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none industriel-input" oninput="updateCR()">
+            <button type="button" onclick="removeIndustrielField(this)" title="Supprimer cet industriel" class="text-red-600 hover:bg-red-100 font-bold w-8 h-8 flex items-center justify-center bg-red-50 rounded-lg shrink-0 transition-colors">✕</button>
         `;
         container.appendChild(row);
         row.querySelector('input').focus();
