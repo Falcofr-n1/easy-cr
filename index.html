@@ -432,7 +432,7 @@
         }
     }
 
-    // Génère la chronologie horizontale style plan de ligne avec traits conservés au copier-coller
+// Génère la chronologie horizontale style plan de ligne avec traits fins conservés au copier-coller
     function buildHorizontalMetroTimelineHtml(stations, palette) {
         if (!stations.length) return '';
 
@@ -472,14 +472,17 @@
                 </td>
             `;
 
-            // 2. Ligne centrale : rail porté directement par des <td> (résiste mieux au copier-coller)
-            const leftBarCell = isFirst
-                ? `<td valign="middle" style="padding: 0; height: 24px; font-size: 1px; line-height: 24px;">&nbsp;</td>`
-                : `<td valign="middle" bgcolor="${railColor}" style="padding: 0; height: 6px; line-height: 6px; font-size: 1px; background-color: ${railColor}; border-top: 2px solid ${railColor}; border-bottom: 2px solid ${railColor};">&nbsp;</td>`;
+            // 2. Ligne centrale : rail fin (6px) porté par un tableau interne centré verticalement
+            const thinRailTable = `
+                <table width="100%" height="6" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; height: 6px;">
+                    <tr>
+                        <td height="6" bgcolor="${railColor}" style="height: 6px; line-height: 6px; font-size: 1px; padding: 0; background-color: ${railColor};">&nbsp;</td>
+                    </tr>
+                </table>
+            `;
 
-            const rightBarCell = isLast
-                ? `<td valign="middle" style="padding: 0; height: 24px; font-size: 1px; line-height: 24px;">&nbsp;</td>`
-                : `<td valign="middle" bgcolor="${railColor}" style="padding: 0; height: 6px; line-height: 6px; font-size: 1px; background-color: ${railColor}; border-top: 2px solid ${railColor}; border-bottom: 2px solid ${railColor};">&nbsp;</td>`;
+            const leftBarCell = `<td valign="middle" style="padding: 0; height: 24px; vertical-align: middle;">${isFirst ? '&nbsp;' : thinRailTable}</td>`;
+            const rightBarCell = `<td valign="middle" style="padding: 0; height: 24px; vertical-align: middle;">${isLast ? '&nbsp;' : thinRailTable}</td>`;
 
             let dotHtml = '';
             if (st.kind === 'anomalie') {
@@ -524,7 +527,7 @@
             </table>
         `;
     }
-
+    
     // Convertit une heure "HH:MM" en minutes en ajoutant +24h si < 12h (fenêtre de nuit)
     function parseNightTime(t) {
         if (!t || !t.includes(':')) return null;
