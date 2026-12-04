@@ -65,26 +65,37 @@
         </div>
     </div>
 
-    <!-- Zone d'activité (Gauche) + Type de travaux & Intervenants (Droite) -->
+    <!-- Zones d'activité (Gauche) + Type de travaux & Intervenants (Droite) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 items-start">
-        <!-- Colonne gauche : Zone d'activité -->
-        <div class="bg-gray-50 border border-gray-200 p-3 rounded-xl">
-            <div class="flex items-center justify-between mb-2">
+        <!-- Colonne gauche : Zones d'activité (multi-blocs via +) -->
+        <div class="space-y-3">
+            <div class="flex items-center justify-between">
                 <label class="block text-sm font-bold text-gray-900">
-                    Zone d'activité — <span id="labelLieuType" class="text-blue-700">Gare / Station</span>
+                    Zone d'activité — <span class="label-lieu-type text-blue-700">Gare / Station</span>
                 </label>
-                <button type="button" id="btnAddLieu" onclick="addLieuField()" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold px-2.5 py-1 rounded-full text-xs leading-none shadow-sm transition-colors">
-                    + Gare / Station
+                <button type="button" onclick="addZoneBlock()" title="Ajouter une autre zone d'activité" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold px-2.5 py-1 rounded-full text-xs leading-none shadow-sm transition-colors">
+                    + Zone
                 </button>
             </div>
-            <div id="lieuxContainer" class="space-y-2">
-                <div class="lieu-row space-y-1.5">
-                    <div class="flex items-center gap-2">
-                        <select class="lieu-select w-full border border-gray-300 p-2 rounded-lg bg-white text-sm" onchange="onLieuSelectChange(this)">
-                            <option value="">-- Choisir --</option>
-                        </select>
+
+            <div id="zonesContainer" class="space-y-3">
+                <div class="zone-block bg-gray-50 border border-gray-200 p-3 rounded-xl">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="zone-badge text-xs font-bold uppercase tracking-wider text-gray-600">Zone 1</span>
+                        <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold px-2.5 py-1 rounded-full text-xs leading-none shadow-sm transition-colors">
+                            + Gare / Station
+                        </button>
                     </div>
-                    <input type="text" placeholder="Saisie libre si absent de la liste..." class="lieu-custom hidden w-full border border-blue-300 p-2 rounded-lg bg-white text-sm" oninput="updateCR()">
+                    <div class="lieux-list space-y-2">
+                        <div class="lieu-row space-y-1.5">
+                            <div class="flex items-center gap-2">
+                                <select class="lieu-select w-full border border-gray-300 p-2 rounded-lg bg-white text-sm" onchange="onLieuSelectChange(this)">
+                                    <option value="">-- Choisir --</option>
+                                </select>
+                            </div>
+                            <input type="text" placeholder="Saisie libre si absent de la liste..." class="lieu-custom hidden w-full border border-blue-300 p-2 rounded-lg bg-white text-sm" oninput="updateCR()">
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -367,22 +378,22 @@
 
 <script>
     const COULEURS_LIGNES = {
-        'RER_A':    { bg: '#E2231A', text: '#FFFFFF', label: 'Ligne' },
-        'RER_B':    { bg: '#7BA3DC', text: '#000000', label: 'Ligne' },
-        'Metro_1':  { bg: '#FFCD00', text: '#000000', label: 'Ligne' },
-        'Metro_2':  { bg: '#003CA6', text: '#FFFFFF', label: 'Ligne' },
-        'Metro_3':  { bg: '#837902', text: '#FFFFFF', label: 'Ligne' },
-        'Metro_4':  { bg: '#CF009E', text: '#FFFFFF', label: 'Ligne' },
-        'Metro_5':  { bg: '#FF7E2E', text: '#000000', label: 'Ligne' },
-        'Metro_6':  { bg: '#6ECA97', text: '#000000', label: 'Ligne' },
-        'Metro_7':  { bg: '#FA9ABA', text: '#000000', label: 'Ligne' },
-        'Metro_8':  { bg: '#E19BDF', text: '#000000', label: 'Ligne' },
-        'Metro_9':  { bg: '#B6BD00', text: '#000000', label: 'Ligne' },
-        'Metro_10': { bg: '#C9910D', text: '#000000', label: 'Ligne' },
-        'Metro_11': { bg: '#704B1C', text: '#FFFFFF', label: 'Ligne' },
-        'Metro_12': { bg: '#007852', text: '#FFFFFF', label: 'Ligne' },
-        'Metro_13': { bg: '#6EC4E8', text: '#000000', label: 'Ligne' },
-        'Metro_14': { bg: '#62259D', text: '#FFFFFF', label: 'Ligne' }
+        'RER_A':    { bg: '#E2231A', text: '#FFFFFF', label: 'RER A' },
+        'RER_B':    { bg: '#7BA3DC', text: '#000000', label: 'RER B' },
+        'Metro_1':  { bg: '#FFCD00', text: '#000000', label: 'Métro 1' },
+        'Metro_2':  { bg: '#003CA6', text: '#FFFFFF', label: 'Métro 2' },
+        'Metro_3':  { bg: '#837902', text: '#FFFFFF', label: 'Métro 3' },
+        'Metro_4':  { bg: '#CF009E', text: '#FFFFFF', label: 'Métro 4' },
+        'Metro_5':  { bg: '#FF7E2E', text: '#000000', label: 'Métro 5' },
+        'Metro_6':  { bg: '#6ECA97', text: '#000000', label: 'Métro 6' },
+        'Metro_7':  { bg: '#FA9ABA', text: '#000000', label: 'Métro 7' },
+        'Metro_8':  { bg: '#E19BDF', text: '#000000', label: 'Métro 8' },
+        'Metro_9':  { bg: '#B6BD00', text: '#000000', label: 'Métro 9' },
+        'Metro_10': { bg: '#C9910D', text: '#000000', label: 'Métro 10' },
+        'Metro_11': { bg: '#704B1C', text: '#FFFFFF', label: 'Métro 11' },
+        'Metro_12': { bg: '#007852', text: '#FFFFFF', label: 'Métro 12' },
+        'Metro_13': { bg: '#6EC4E8', text: '#000000', label: 'Métro 13' },
+        'Metro_14': { bg: '#62259D', text: '#FFFFFF', label: 'Métro 14' }
     };
     const COULEUR_BANDEAU_DEFAUT = { bg: '#262626', text: '#FFFFFF', label: 'Ligne' };
 
@@ -623,49 +634,101 @@
 
     function refreshLieuControls() {
         const labelType = getLieuLabel();
-        document.getElementById('labelLieuType').innerText = labelType;
-        document.getElementById('btnAddLieu').innerText = `+ ${labelType}`;
+        document.querySelectorAll('.label-lieu-type').forEach(el => {
+            el.innerText = labelType;
+        });
 
         const lieux = getAvailableLieux();
         const reseau = document.getElementById('reseau').value;
         const ligne = document.getElementById('ligne').value;
+        const zoneBlocks = Array.from(document.querySelectorAll('#zonesContainer .zone-block'));
 
-        document.querySelectorAll('#lieuxContainer .lieu-row').forEach((row, idx) => {
-            const select = row.querySelector('.lieu-select');
-            const customInput = row.querySelector('.lieu-custom');
-            const prevVal = select.value;
+        zoneBlocks.forEach((zBlock, zIdx) => {
+            const zBadge = zBlock.querySelector('.zone-badge');
+            if (zBadge) zBadge.innerText = zoneBlocks.length > 1 ? `Zone ${zIdx + 1}` : 'Zone 1';
 
-            select.innerHTML = '';
-            const defaultOpt = new Option(
-                reseau ? `-- Choisir une ${labelType.toLowerCase()}${ligne ? ` (${reseau === 'Metro' ? 'M' : 'RER '}${ligne})` : ''} --` : '-- Choisir un réseau d\'abord --',
-                ''
-            );
-            select.options.add(defaultOpt);
+            const btnAdd = zBlock.querySelector('.btn-add-lieu');
+            if (btnAdd) btnAdd.innerText = `+ ${labelType}`;
 
-            lieux.forEach(item => {
-                select.options.add(new Option(item, item));
+            const rows = zBlock.querySelectorAll('.lieux-list .lieu-row');
+            rows.forEach((row, idx) => {
+                const select = row.querySelector('.lieu-select');
+                const customInput = row.querySelector('.lieu-custom');
+                const prevVal = select.value;
+
+                select.innerHTML = '';
+                const defaultOpt = new Option(
+                    reseau ? `-- Choisir une ${labelType.toLowerCase()}${ligne ? ` (${reseau === 'Metro' ? 'M' : 'RER '}${ligne})` : ''} --` : '-- Choisir un réseau d\'abord --',
+                    ''
+                );
+                select.options.add(defaultOpt);
+
+                lieux.forEach(item => {
+                    select.options.add(new Option(item, item));
+                });
+
+                if (reseau) {
+                    select.options.add(new Option('Autre (saisie libre)...', '__CUSTOM__'));
+                }
+
+                if (prevVal && Array.from(select.options).some(o => o.value === prevVal)) {
+                    select.value = prevVal;
+                } else {
+                    select.value = '';
+                    customInput.classList.add('hidden');
+                    customInput.value = '';
+                }
+
+                const badge = row.querySelector('.lieu-index');
+                if (badge) badge.innerText = `${labelType} ${idx + 1}`;
             });
-
-            if (reseau) {
-                select.options.add(new Option('Autre (saisie libre)...', '__CUSTOM__'));
-            }
-
-            if (prevVal && Array.from(select.options).some(o => o.value === prevVal)) {
-                select.value = prevVal;
-            } else {
-                select.value = '';
-                customInput.classList.add('hidden');
-                customInput.value = '';
-            }
-
-            const badge = row.querySelector('.lieu-index');
-            if (badge) badge.innerText = `${labelType} ${idx + 1}`;
         });
     }
 
-    function addLieuField() {
-        const container = document.getElementById('lieuxContainer');
-        const index = container.querySelectorAll('.lieu-row').length + 1;
+    function addZoneBlock() {
+        const container = document.getElementById('zonesContainer');
+        const index = container.querySelectorAll('.zone-block').length + 1;
+        const labelType = getLieuLabel();
+
+        const block = document.createElement('div');
+        block.className = 'zone-block bg-gray-50 border border-gray-200 p-3 rounded-xl';
+        block.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="zone-badge text-xs font-bold uppercase tracking-wider text-blue-700">Zone ${index}</span>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold px-2.5 py-1 rounded-full text-xs leading-none shadow-sm transition-colors">
+                        + ${labelType}
+                    </button>
+                    <button type="button" onclick="removeZoneBlock(this)" title="Supprimer cette zone" class="text-red-600 hover:bg-red-100 font-bold px-2 py-0.5 bg-red-50 rounded text-xs transition-colors">✕</button>
+                </div>
+            </div>
+            <div class="lieux-list space-y-2">
+                <div class="lieu-row space-y-1.5">
+                    <div class="flex items-center gap-2">
+                        <select class="lieu-select w-full border border-gray-300 p-2 rounded-lg bg-white text-sm" onchange="onLieuSelectChange(this)">
+                            <option value="">-- Choisir --</option>
+                        </select>
+                    </div>
+                    <input type="text" placeholder="Saisie libre si absent de la liste..." class="lieu-custom hidden w-full border border-blue-300 p-2 rounded-lg bg-white text-sm" oninput="updateCR()">
+                </div>
+            </div>
+        `;
+        container.appendChild(block);
+        refreshLieuControls();
+        block.querySelector('select').focus();
+        updateCR();
+    }
+
+    function removeZoneBlock(btn) {
+        btn.closest('.zone-block').remove();
+        refreshLieuControls();
+        updateCR();
+    }
+
+    function addLieuField(btn) {
+        const zBlock = btn.closest('.zone-block');
+        const list = zBlock.querySelector('.lieux-list');
+        const index = list.querySelectorAll('.lieu-row').length + 1;
         const labelType = getLieuLabel();
         const row = document.createElement('div');
         row.className = 'lieu-row space-y-1.5 border-t border-gray-200 pt-2';
@@ -677,7 +740,7 @@
             </div>
             <input type="text" placeholder="Saisie libre si absent de la liste..." class="lieu-custom hidden w-full border border-blue-300 p-2 rounded-lg bg-white text-sm" oninput="updateCR()">
         `;
-        container.appendChild(row);
+        list.appendChild(row);
         refreshLieuControls();
         row.querySelector('select').focus();
         updateCR();
@@ -702,15 +765,24 @@
         updateCR();
     }
 
-    function getSelectedLieuxValues() {
-        return Array.from(document.querySelectorAll('#lieuxContainer .lieu-row'))
-            .map(row => {
-                const sel = row.querySelector('.lieu-select').value;
-                const cust = row.querySelector('.lieu-custom').value.trim();
-                if (sel === '__CUSTOM__') return cust;
-                return sel;
+    function getZonesFormattedList() {
+        const zoneBlocks = Array.from(document.querySelectorAll('#zonesContainer .zone-block'));
+        return zoneBlocks
+            .map((zBlock, idx) => {
+                const lieux = Array.from(zBlock.querySelectorAll('.lieux-list .lieu-row'))
+                    .map(row => {
+                        const sel = row.querySelector('.lieu-select').value;
+                        const cust = row.querySelector('.lieu-custom').value.trim();
+                        if (sel === '__CUSTOM__') return cust;
+                        return sel;
+                    })
+                    .filter(Boolean);
+                return {
+                    index: idx + 1,
+                    text: lieux.join(' ↔ ')
+                };
             })
-            .filter(Boolean);
+            .filter(z => z.text.length > 0);
     }
 
     function onReseauChange() {
@@ -741,7 +813,7 @@
         stations.forEach((st, idx) => {
             const isFirst = (idx === 0);
             const isLast = (idx === stations.length - 1);
-            const isKeyStation = (isFirst || isLast) && st.kind !== 'anomalie';
+            const isKeyStation = (isFirst || isLast) && st.kind === 'station';
 
             const textColor = st.kind === 'anomalie' ? '#DC2626' : palette.bodyText;
             labelsRow += `
@@ -766,7 +838,6 @@
                 </td>
             `;
 
-            // Chevauchement de 4px sous la pastille (z-index: 1) pour éliminer tout jour blanc au contact du cercle
             const leftBarHtml = isFirst
                 ? `&nbsp;`
                 : `<div style="position: relative; z-index: 1; margin-right: -4px; height: 6px; max-height: 6px; min-height: 6px; line-height: 6px; font-size: 0px; overflow: hidden; background-color: ${railColor}; border-top: 6px solid ${railColor}; box-sizing: border-box;"></div>`;
@@ -780,7 +851,7 @@
                 const alertBg = st.isRerA ? '#FACC15' : '#DC2626';
                 const alertBorder = st.isRerA ? '#713F12' : '#7F1D1D';
                 dotHtml = `<span style="position: relative; z-index: 2; display: inline-block; width: 18px; height: 18px; border-radius: 50%; background-color: ${alertBg}; border: 3px solid ${alertBorder}; font-size: 1px; line-height: 18px; vertical-align: middle; box-sizing: border-box;">&nbsp;</span>`;
-            } else if (isKeyStation) {
+            } else if (st.kind === 'pcc_ras' || isKeyStation) {
                 dotHtml = `<span style="position: relative; z-index: 2; display: inline-block; width: 18px; height: 18px; border-radius: 50%; background-color: #FFFFFF; border: 3px solid #1E293B; font-size: 1px; line-height: 18px; vertical-align: middle; box-sizing: border-box;">&nbsp;</span>`;
             } else {
                 dotHtml = `<span style="position: relative; z-index: 2; display: inline-block; width: 18px; height: 18px; border-radius: 50%; background-color: ${lineColor}; border: 2px solid ${railColor}; font-size: 1px; line-height: 18px; vertical-align: middle; box-sizing: border-box;">&nbsp;</span>`;
@@ -1283,19 +1354,31 @@
             }
             document.getElementById('outTitre').innerText = texteTitre;
 
-            // Zone d'activité avec flèche double sens ↔ entre les lieux
-            const lieuxVals = getSelectedLieuxValues();
-            const zoneTxt = lieuxVals.join(' ↔ ');
+            // Zones d'activité (un ou plusieurs blocs)
+            const zonesList = getZonesFormattedList();
             const outLabelZone = document.getElementById('outLabelZone');
-            if (reseauVal === 'RER') {
-                outLabelZone.innerText = lieuxVals.length > 1 ? 'Zone (Gares)' : 'Gare';
-            } else if (reseauVal === 'Metro') {
-                outLabelZone.innerText = lieuxVals.length > 1 ? 'Zone (Stations)' : 'Station';
+            const outZone = document.getElementById('outZone');
+            if (zonesList.length === 0) {
+                outZone.innerHTML = '';
+                document.getElementById('rowZone').style.display = 'none';
+            } else if (zonesList.length === 1) {
+                const parts = zonesList[0].text.split(' ↔ ');
+                if (reseauVal === 'RER') {
+                    outLabelZone.innerText = parts.length > 1 ? 'Zone (Gares)' : 'Gare';
+                } else if (reseauVal === 'Metro') {
+                    outLabelZone.innerText = parts.length > 1 ? 'Zone (Stations)' : 'Station';
+                } else {
+                    outLabelZone.innerText = 'Zone';
+                }
+                outZone.innerText = zonesList[0].text;
+                document.getElementById('rowZone').style.display = '';
             } else {
-                outLabelZone.innerText = 'Zone';
+                outLabelZone.innerText = reseauVal === 'RER' ? 'Zones (Gares)' : (reseauVal === 'Metro' ? 'Zones (Stations)' : 'Zones');
+                outZone.innerHTML = zonesList
+                    .map(z => `<strong>Zone ${z.index} :</strong> ${escapeHtml(z.text)}`)
+                    .join('<br>');
+                document.getElementById('rowZone').style.display = '';
             }
-            document.getElementById('outZone').innerText = zoneTxt;
-            document.getElementById('rowZone').style.display = zoneTxt ? '' : 'none';
 
             [
                 { id: 'travaux', out: 'outTravaux', row: 'rowTravaux' },
@@ -1332,13 +1415,22 @@
             if (restRef) stations.push({ time: restRef, label: restLabel, kind: 'station' });
             if (heureLim) stations.push({ time: heureLim, label: 'Heure Limite', kind: 'station' });
 
-            if (bilanPcc === 'Anomalie' && (heurePcc || detailPcc)) {
-                stations.push({
-                    time: heurePcc || 'PCC',
-                    label: 'Anomalie PCC',
-                    kind: 'anomalie',
-                    isRerA: isRerA
-                });
+            // Appel PCC génère une pastille de terminus (RAS ou Anomalie) dès qu'un horaire est saisi ou qu'une anomalie est renseignée
+            if (heurePcc || (bilanPcc === 'Anomalie' && detailPcc)) {
+                if (bilanPcc === 'Anomalie') {
+                    stations.push({
+                        time: heurePcc || 'PCC',
+                        label: 'Appel PCC (Anomalie)',
+                        kind: 'anomalie',
+                        isRerA: isRerA
+                    });
+                } else {
+                    stations.push({
+                        time: heurePcc,
+                        label: 'Appel PCC (RAS)',
+                        kind: 'pcc_ras'
+                    });
+                }
             }
 
             document.getElementById('outMetroTimeline').innerHTML = buildHorizontalMetroTimelineHtml(stations, palette);
