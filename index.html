@@ -7,38 +7,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="CR RATP">
-<title>Générateur de CR RATP - Chronologie</title>
+<meta name="apple-mobile-web-app-title" content="Easy CR">
+<title>Easy CR</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
-    // Génère dynamiquement un manifeste PWA + icône SVG pour permettre l'ajout à l'écran d'accueil sur mobile
-    (function setupPwaManifest() {
-        try {
-            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0F172A"/><circle cx="256" cy="256" r="170" fill="none" stroke="#38BDF8" stroke-width="34"/><path d="M170 265l58 58 118-126" fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-            const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-            const appleIcon = document.createElement('link');
-            appleIcon.rel = 'apple-touch-icon';
-            appleIcon.href = iconUrl;
-            document.head.appendChild(appleIcon);
-
-            if (window.location.protocol.startsWith('http')) {
-                const manifest = {
-                    name: 'Compte Rendu RATP',
-                    short_name: 'CR RATP',
-                    start_url: window.location.href,
-                    display: 'standalone',
-                    background_color: '#F1F5F9',
-                    theme_color: '#0F172A',
-                    icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
-                };
-                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-                const link = document.createElement('link');
-                link.rel = 'manifest';
-                link.href = URL.createObjectURL(blob);
-                document.head.appendChild(link);
-            }
-        } catch (e) {}
-    })();
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+    }
 </script>
 <style>
     html, body {
@@ -65,20 +46,17 @@
         <span>✏️</span> Saisie CR
     </button>
     <button type="button" id="tabBtnPreview" onclick="switchMobileTab('preview')" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all flex items-center justify-center gap-1.5 min-h-[44px]">
-        <span>👁️</span> Aperçu Mail
+        <span>✉️</span> Aperçu Mail
     </button>
 </div>
 
 <!-- Formulaire de saisie (Gauche) -->
 <div id="mobileFormSection" class="w-full lg:w-1/2 bg-white p-3.5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
-    <div class="border-b border-slate-100 pb-3 flex items-center justify-between gap-2">
-        <div>
-            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Compte Rendu d'Activité</h2>
-            <p class="text-xs text-slate-500">Saisie rapide &amp; génération mise en forme Outlook</p>
+    <div class="border-b border-slate-100 pb-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-baseline gap-2.5">
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">Easy CR</h2>
+            <span class="text-xs text-slate-500">Saisie rapide &amp; Outlook</span>
         </div>
-        <button type="button" onclick="resetFormConfirm()" title="Vider le formulaire" class="text-xs font-bold text-slate-600 hover:text-red-600 hover:bg-red-50 border border-slate-200 px-3 py-2 rounded-xl transition-colors min-h-[38px] shrink-0">
-            Réinitialiser
-        </button>
     </div>
 
     <!-- Période/Date & Périmètre technique sur la même ligne -->
@@ -199,64 +177,78 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl space-y-2.5">
+            <!-- 1. Prise en compte -->
+            <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl space-y-2">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 pb-1">1. Prise en compte</div>
-                <div>
-                    <label for="finExploitation" class="block text-xs font-semibold text-slate-800 mb-1">Fin Exploitation</label>
-                    <input type="time" id="finExploitation" class="w-full border border-slate-300 px-2.5 py-2 rounded-lg bg-white text-sm min-h-[44px]" oninput="updateCR()">
+                <div class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 min-h-[44px]">
+                    <label for="finExploitation" class="text-xs font-semibold text-slate-700 leading-tight">Fin Exploitation</label>
+                    <input type="time" id="finExploitation" class="border-0 bg-transparent text-sm font-semibold text-right text-slate-900 focus:outline-none shrink-0" oninput="updateCR()">
                 </div>
-                <div>
-                    <div class="flex items-center justify-between gap-1 mb-1">
-                        <label id="labelObtentionRef" for="obtentionRef" class="block text-xs font-semibold text-slate-800">Obtention OT</label>
-                        <button type="button" onclick="setNowTime('obtentionRef')" class="text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 active:bg-blue-200 border border-blue-200 px-2 py-0.5 rounded-md transition-colors">Maintenant</button>
+                <div class="flex items-center gap-1.5">
+                    <div class="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-1.5 min-h-[44px] min-w-0">
+                        <label id="labelObtentionRef" for="obtentionRef" class="text-xs font-semibold text-slate-700 leading-tight truncate">Obtention OT</label>
+                        <input type="time" id="obtentionRef" class="border-0 bg-transparent text-sm font-semibold text-right text-slate-900 focus:outline-none shrink-0" oninput="updateCR()">
                     </div>
-                    <input type="time" id="obtentionRef" class="w-full border border-slate-300 px-2.5 py-2 rounded-lg bg-white text-sm min-h-[44px]" oninput="updateCR()">
+                    <button type="button" onclick="setNowTime('obtentionRef')" title="Heure actuelle" aria-label="Heure actuelle Obtention OT" class="w-11 h-11 rounded-lg bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 flex items-center justify-center shrink-0 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                    </button>
                 </div>
             </div>
 
-            <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl space-y-2.5">
+            <!-- 2. Production -->
+            <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl space-y-2">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 pb-1">2. Production</div>
-                <div>
-                    <div class="flex items-center justify-between gap-1 mb-1">
-                        <label for="debutProd" class="block text-xs font-semibold text-slate-800">Début Prod</label>
-                        <button type="button" onclick="setNowTime('debutProd')" class="text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 active:bg-blue-200 border border-blue-200 px-2 py-0.5 rounded-md transition-colors">Maintenant</button>
+                <div class="flex items-center gap-1.5">
+                    <div class="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-1.5 min-h-[44px] min-w-0">
+                        <label for="debutProd" class="text-xs font-semibold text-slate-700 leading-tight truncate">Début Prod</label>
+                        <input type="time" id="debutProd" class="border-0 bg-transparent text-sm font-semibold text-right text-slate-900 focus:outline-none shrink-0" oninput="updateCR()">
                     </div>
-                    <input type="time" id="debutProd" class="w-full border border-slate-300 px-2.5 py-2 rounded-lg bg-white text-sm min-h-[44px]" oninput="updateCR()">
+                    <button type="button" onclick="setNowTime('debutProd')" title="Heure actuelle" aria-label="Heure actuelle Début Prod" class="w-11 h-11 rounded-lg bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 flex items-center justify-center shrink-0 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                    </button>
                 </div>
-                <div>
-                    <div class="flex items-center justify-between gap-1 mb-1">
-                        <label for="arretProd" class="block text-xs font-semibold text-slate-800">Arrêt Prod</label>
-                        <button type="button" onclick="setNowTime('arretProd')" class="text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 active:bg-blue-200 border border-blue-200 px-2 py-0.5 rounded-md transition-colors">Maintenant</button>
+                <div class="flex items-center gap-1.5">
+                    <div class="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-1.5 min-h-[44px] min-w-0">
+                        <label for="arretProd" class="text-xs font-semibold text-slate-700 leading-tight truncate">Arrêt Prod</label>
+                        <input type="time" id="arretProd" class="border-0 bg-transparent text-sm font-semibold text-right text-slate-900 focus:outline-none shrink-0" oninput="updateCR()">
                     </div>
-                    <input type="time" id="arretProd" class="w-full border border-slate-300 px-2.5 py-2 rounded-lg bg-white text-sm min-h-[44px]" oninput="updateCR()">
+                    <button type="button" onclick="setNowTime('arretProd')" title="Heure actuelle" aria-label="Heure actuelle Arrêt Prod" class="w-11 h-11 rounded-lg bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 flex items-center justify-center shrink-0 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                    </button>
                 </div>
             </div>
 
-            <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl space-y-2.5">
+            <!-- 3. Restitution -->
+            <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl space-y-2">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 pb-1">3. Restitution</div>
-                <div>
-                    <div class="flex items-center justify-between gap-1 mb-1">
-                        <label id="labelRestitutionRef" for="restitutionRef" class="block text-xs font-semibold text-slate-800">Restitution OT</label>
-                        <button type="button" onclick="setNowTime('restitutionRef')" class="text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 active:bg-blue-200 border border-blue-200 px-2 py-0.5 rounded-md transition-colors">Maintenant</button>
+                <div class="flex items-center gap-1.5">
+                    <div class="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-1.5 min-h-[44px] min-w-0">
+                        <label id="labelRestitutionRef" for="restitutionRef" class="text-xs font-semibold text-slate-700 leading-tight truncate">Restitution OT</label>
+                        <input type="time" id="restitutionRef" class="border-0 bg-transparent text-sm font-semibold text-right text-slate-900 focus:outline-none shrink-0" oninput="updateCR()">
                     </div>
-                    <input type="time" id="restitutionRef" class="w-full border border-slate-300 px-2.5 py-2 rounded-lg bg-white text-sm min-h-[44px]" oninput="updateCR()">
+                    <button type="button" onclick="setNowTime('restitutionRef')" title="Heure actuelle" aria-label="Heure actuelle Restitution OT" class="w-11 h-11 rounded-lg bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 flex items-center justify-center shrink-0 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                    </button>
                 </div>
-                <div>
-                    <label for="heureLimite" class="block text-xs font-semibold text-slate-800 mb-1">Heure Limite</label>
-                    <input type="time" id="heureLimite" class="w-full border border-slate-300 px-2.5 py-2 rounded-lg bg-white text-sm min-h-[44px]" oninput="updateCR()">
+                <div class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 min-h-[44px]">
+                    <label for="heureLimite" class="text-xs font-semibold text-slate-700 leading-tight">Heure Limite</label>
+                    <input type="time" id="heureLimite" class="border-0 bg-transparent text-sm font-semibold text-right text-slate-900 focus:outline-none shrink-0" oninput="updateCR()">
                 </div>
             </div>
         </div>
 
-        <div class="bg-slate-50 border border-slate-300 p-3 rounded-xl">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div class="flex items-center justify-between sm:justify-start gap-2">
-                    <label class="text-sm font-bold text-slate-800">Appel PCC - horaire &amp; bilan</label>
-                    <button type="button" onclick="setNowTime('heurePcc')" class="text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 active:bg-blue-200 border border-blue-200 px-2 py-0.5 rounded-md transition-colors">Maintenant</button>
-                </div>
-                <div class="flex gap-2 w-full sm:w-1/2">
-                    <input type="time" id="heurePcc" class="w-1/2 border border-slate-300 p-2 rounded-lg bg-white min-h-[44px]" oninput="updateCR()">
-                    <select id="bilanPcc" class="w-1/2 border border-slate-300 p-2 rounded-lg bg-white font-semibold min-h-[44px]" onchange="togglePccDetail(); updateCR()">
+        <div class="bg-slate-50 border border-slate-300 p-2.5 rounded-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <label class="text-xs sm:text-sm font-bold text-slate-800">Appel PCC — horaire &amp; bilan</label>
+                <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                    <div class="flex-1 sm:w-36 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-1 min-h-[44px]">
+                        <span class="text-[11px] font-semibold text-slate-500">Heure</span>
+                        <input type="time" id="heurePcc" class="border-0 bg-transparent text-sm font-semibold text-right text-slate-900 focus:outline-none shrink-0" oninput="updateCR()">
+                    </div>
+                    <button type="button" onclick="setNowTime('heurePcc')" title="Heure actuelle" aria-label="Heure actuelle Appel PCC" class="w-11 h-11 rounded-lg bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 flex items-center justify-center shrink-0 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                    </button>
+                    <select id="bilanPcc" class="w-28 border border-slate-300 px-2 py-2 rounded-lg bg-white font-semibold text-sm min-h-[44px] shrink-0" onchange="togglePccDetail(); updateCR()">
                         <option value="RAS" selected>RAS</option>
                         <option value="Anomalie">Anomalie</option>
                     </select>
@@ -282,19 +274,16 @@
             <div class="activite-block border border-slate-200 bg-slate-50 p-3 rounded-xl">
                 <input type="text" placeholder="Intitulé de l'activité (optionnel)" class="w-full border border-slate-300 p-2.5 rounded-lg mb-2 text-sm bg-white activite-titre hidden min-h-[44px]" oninput="updateCR()">
                 <textarea id="actions" placeholder="Décrire les actions réalisées..." class="w-full border border-slate-300 p-2.5 rounded-lg h-24 bg-white activite-texte" oninput="updateCR()"></textarea>
-                <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <button type="button" onclick="toggleTableConfig(this)" class="bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-700 border border-indigo-200 font-semibold px-3 py-2 rounded-lg text-xs flex items-center gap-1 transition-colors min-h-[38px]">
-                        <span class="text-sm leading-none">+</span> Tableau
+                <div class="mt-2.5 grid grid-cols-3 gap-1.5">
+                    <button type="button" onclick="toggleTableConfig(this)" class="bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-700 border border-indigo-200 font-semibold px-1.5 py-2 rounded-lg text-[11px] sm:text-xs flex items-center justify-center gap-1 transition-colors min-h-[40px] whitespace-nowrap">
+                        <span>+</span> Tableau
                     </button>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="text-xs font-bold text-slate-600">Observation :</span>
-                        <button type="button" onclick="addObservationField(this, 'technique')" class="bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-800 border border-slate-300 font-semibold px-3 py-2 rounded-lg text-xs flex items-center gap-1 transition-colors min-h-[38px]">
-                            <span class="text-sm leading-none">+</span> Technique
-                        </button>
-                        <button type="button" onclick="addObservationField(this, 'securitaire')" class="bg-red-50 hover:bg-red-100 active:bg-red-200 text-red-700 border border-red-200 font-semibold px-3 py-2 rounded-lg text-xs flex items-center gap-1 transition-colors min-h-[38px]">
-                            <span class="text-sm leading-none">+</span> Sécuritaire
-                        </button>
-                    </div>
+                    <button type="button" onclick="addObservationField(this, 'technique')" class="bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-800 border border-slate-300 font-semibold px-1.5 py-2 rounded-lg text-[11px] sm:text-xs flex items-center justify-center gap-1 transition-colors min-h-[40px] whitespace-nowrap">
+                        <span>+</span> Obs. technique
+                    </button>
+                    <button type="button" onclick="addObservationField(this, 'securitaire')" class="bg-red-50 hover:bg-red-100 active:bg-red-200 text-red-700 border border-red-200 font-semibold px-1.5 py-2 rounded-lg text-[11px] sm:text-xs flex items-center justify-center gap-1 transition-colors min-h-[40px] whitespace-nowrap">
+                        <span>+</span> Obs. sécuritaire
+                    </button>
                 </div>
                 <div class="activite-observations-container mt-2 space-y-2"></div>
                 <div class="table-config-panel hidden mt-2.5 p-2.5 bg-indigo-50/80 border border-indigo-200 rounded-xl">
@@ -321,7 +310,7 @@
     <!-- Modification du programme de la nuit prochaine -->
     <div class="border-t border-slate-200 pt-3.5">
         <div class="flex items-center justify-between gap-2 mb-2">
-            <label class="block text-sm font-bold text-slate-800">Modification du programme de la nuit prochaine ?</label>
+            <label class="text-xs sm:text-sm font-bold text-slate-800 whitespace-nowrap truncate">Modif. programme nuit prochaine ?</label>
             <button type="button" id="btnToggleModifProgramme" onclick="toggleModifProgramme()" title="Ajouter une modification du programme" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-10 h-10 rounded-lg flex items-center justify-center text-base leading-none shadow-sm transition-colors shrink-0">+</button>
         </div>
         <div id="modifProgrammeContainer" class="hidden">
@@ -1369,13 +1358,10 @@
             </div>
             <input type="text" placeholder="Intitulé de l'activité ${index} (optionnel)" class="w-full border border-slate-300 p-2 rounded-lg mb-2 text-sm bg-white activite-titre" oninput="updateCR()">
             <textarea placeholder="Décrire les actions réalisées pour l'activité ${index}..." class="w-full border border-slate-300 p-2.5 rounded-lg h-20 bg-white activite-texte" oninput="updateCR()"></textarea>
-            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                <button type="button" onclick="toggleTableConfig(this)" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1 transition-colors"><span class="text-sm leading-none">+</span> Tableau</button>
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-xs font-bold text-slate-600">Observation :</span>
-                    <button type="button" onclick="addObservationField(this, 'technique')" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1 transition-colors"><span class="text-sm leading-none">+</span> Technique</button>
-                    <button type="button" onclick="addObservationField(this, 'securitaire')" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1 transition-colors"><span class="text-sm leading-none">+</span> Sécuritaire</button>
-                </div>
+            <div class="mt-2.5 grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="toggleTableConfig(this)" class="bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-700 border border-indigo-200 font-semibold px-1.5 py-2 rounded-lg text-[11px] sm:text-xs flex items-center justify-center gap-1 transition-colors min-h-[40px] whitespace-nowrap"><span>+</span> Tableau</button>
+                <button type="button" onclick="addObservationField(this, 'technique')" class="bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-800 border border-slate-300 font-semibold px-1.5 py-2 rounded-lg text-[11px] sm:text-xs flex items-center justify-center gap-1 transition-colors min-h-[40px] whitespace-nowrap"><span>+</span> Obs. technique</button>
+                <button type="button" onclick="addObservationField(this, 'securitaire')" class="bg-red-50 hover:bg-red-100 active:bg-red-200 text-red-700 border border-red-200 font-semibold px-1.5 py-2 rounded-lg text-[11px] sm:text-xs flex items-center justify-center gap-1 transition-colors min-h-[40px] whitespace-nowrap"><span>+</span> Obs. sécuritaire</button>
             </div>
             <div class="activite-observations-container mt-2 space-y-2"></div>
             <div class="table-config-panel hidden mt-2.5 p-2.5 bg-indigo-50/80 border border-indigo-200 rounded-xl">
@@ -1905,14 +1891,6 @@
             if (d.detailPcc) document.getElementById('detailPcc').value = d.detailPcc;
             if (d.actions) document.getElementById('actions').value = d.actions;
         } catch (e) {}
-    }
-
-    function resetFormConfirm() {
-        try {
-            localStorage.removeItem('cr_ratp_draft_v1');
-        } catch (e) {}
-        window.location.reload();
-    }
     }
 
     function showCopyFeedback(isError = false) {
