@@ -44,7 +44,7 @@
         <div class="grid grid-cols-3 gap-2 items-end">
             <div>
                 <label class="block text-sm font-bold mb-1">Réseau</label>
-                <select id="reseau" class="w-full border p-2 rounded-lg bg-white" onchange="updateLigneOptions(); updateSystemeOptions(); updateCR();">
+                <select id="reseau" class="w-full border p-2 rounded-lg bg-white" onchange="updateLigneOptions(); updateSystemeOptions(); applyDefaultScheduleByReseau(); updateCR();">
                     <option value="" selected>Choix</option>
                     <option value="RER">RER</option>
                     <option value="Metro">Métro</option>
@@ -417,7 +417,22 @@
         };
     }
 
-    // Génère la chronologie horizontale style plan de ligne de métro parisien RATP avec libellés inclinés à -45°
+    // Valeurs par défaut selon le réseau sélectionné
+    function applyDefaultScheduleByReseau() {
+        const reseau = document.getElementById('reseau').value;
+        const finExplInput = document.getElementById('finExploitation');
+        const heureLimInput = document.getElementById('heureLimite');
+
+        if (reseau === 'RER') {
+            finExplInput.value = '01:30';
+            heureLimInput.value = '04:30';
+        } else if (reseau === 'Metro') {
+            finExplInput.value = '01:30';
+            heureLimInput.value = '04:45';
+        }
+    }
+
+    // Génère la chronologie horizontale style plan de ligne avec traits conservés au copier-coller
     function buildHorizontalMetroTimelineHtml(stations, palette) {
         if (!stations.length) return '';
 
@@ -456,13 +471,15 @@
                     </div>
                 </td>
             `;
-            // 2. Ligne centrale : rail fin RATP (6px) centré verticalement + grandes pastilles (18px) style plan de métro parisien
-            const leftBarHtml = isFirst
-                ? `&nbsp;`
-                : `<div style="height: 6px; max-height: 6px; overflow: hidden; font-size: 1px; line-height: 6px; background-color: ${railColor};">&nbsp;</div>`;
-            const rightBarHtml = isLast
-                ? `&nbsp;`
-                : `<div style="height: 6px; max-height: 6px; overflow: hidden; font-size: 1px; line-height: 6px; background-color: ${railColor};">&nbsp;</div>`;
+
+            // 2. Ligne centrale : rail porté directement par des <td> (résiste mieux au copier-coller)
+            const leftBarCell = isFirst
+                ? `<td valign="middle" style="padding: 0; height: 24px; font-size: 1px; line-height: 24px;">&nbsp;</td>`
+                : `<td valign="middle" bgcolor="${railColor}" style="padding: 0; height: 6px; line-height: 6px; font-size: 1px; background-color: ${railColor}; border-top: 2px solid ${railColor}; border-bottom: 2px solid ${railColor};">&nbsp;</td>`;
+
+            const rightBarCell = isLast
+                ? `<td valign="middle" style="padding: 0; height: 24px; font-size: 1px; line-height: 24px;">&nbsp;</td>`
+                : `<td valign="middle" bgcolor="${railColor}" style="padding: 0; height: 6px; line-height: 6px; font-size: 1px; background-color: ${railColor}; border-top: 2px solid ${railColor}; border-bottom: 2px solid ${railColor};">&nbsp;</td>`;
 
             let dotHtml = '';
             if (st.kind === 'anomalie') {
@@ -477,11 +494,11 @@
 
             trackRow += `
                 <td valign="middle" align="center" style="padding: 0; height: 24px;">
-                    <table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; table-layout: fixed;">
+                    <table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse;">
                         <tr>
-                            <td valign="middle" style="padding: 0; height: 24px;">${leftBarHtml}</td>
+                            ${leftBarCell}
                             <td width="18" align="center" valign="middle" style="padding: 0; width: 18px; height: 24px;">${dotHtml}</td>
-                            <td valign="middle" style="padding: 0; height: 24px;">${rightBarHtml}</td>
+                            ${rightBarCell}
                         </tr>
                     </table>
                 </td>
@@ -702,6 +719,12 @@
         const wrapper = document.createElement('div');
         wrapper.className = 'custom-table-wrapper border border-gray-300 rounded-lg bg-white p-2 shadow-sm';
 
+        let colDeleteRowHtml = '<tr class="custom-table-col-delete-row">';
+        for (let c = 0; c < cols; c++) {
+            colDeleteRowHtml += `<th class="p-0.5 text-center"><button type="button" onclick="removeCustomTableCol(this)" title="Supprimer la colonne" class="text-red-500 hover:bg-red-100 rounded px-1.5 py-0.5 text-xs font-bold transition-colors">✕</button></th>`;
+        }
+        colDeleteRowHtml += '<th class="w-6"></th></tr>';
+
         let rowsHtml = '';
         for (let r = 0; r < rows; r++) {
             const isHeader = (r === 0);
@@ -713,7 +736,7 @@
                     </td>
                 `;
             }
-            rowsHtml += '</tr>';
+            rowsHtml += `<td class="p-0.5 text-center align-middle"><button type="button" onclick="removeCustomTableRow(this)" title="Supprimer la ligne" class="text-red-500 hover:bg-red-100 rounded px-1.5 py-0.5 text-xs font-bold transition-colors">✕</button></td></tr>`;
         }
 
         wrapper.innerHTML = `
@@ -726,6 +749,7 @@
             </div>
             <div class="overflow-x-auto">
                 <table class="custom-table-editor w-full border-collapse">
+                    <thead>${colDeleteRowHtml}</thead>
                     <tbody>${rowsHtml}</tbody>
                 </table>
             </div>
@@ -737,29 +761,60 @@
     }
 
     function addCustomTableRow(btn) {
-        const tbody = btn.closest('.custom-table-wrapper').querySelector('tbody');
+        const wrapper = btn.closest('.custom-table-wrapper');
+        const tbody = wrapper.querySelector('tbody');
         const rows = tbody.querySelectorAll('tr');
         if (rows.length >= 20) return;
-        const colCount = rows[0] ? rows[0].querySelectorAll('td').length : 1;
+        const colCount = wrapper.querySelector('.custom-table-col-delete-row').querySelectorAll('th').length - 1;
         const tr = document.createElement('tr');
         tr.className = 'custom-table-data-row';
+        let cellsHtml = '';
         for (let c = 0; c < colCount; c++) {
-            tr.innerHTML += `<td class="border border-gray-300 p-1 min-w-[90px]"><input type="text" placeholder="..." class="custom-table-input w-full bg-transparent text-gray-800 px-1.5 py-1 focus:outline-none rounded" oninput="updateCR()"></td>`;
+            cellsHtml += `<td class="border border-gray-300 p-1 min-w-[90px]"><input type="text" placeholder="..." class="custom-table-input w-full bg-transparent text-gray-800 px-1.5 py-1 focus:outline-none rounded" oninput="updateCR()"></td>`;
         }
+        cellsHtml += `<td class="p-0.5 text-center align-middle"><button type="button" onclick="removeCustomTableRow(this)" title="Supprimer la ligne" class="text-red-500 hover:bg-red-100 rounded px-1.5 py-0.5 text-xs font-bold transition-colors">✕</button></td>`;
+        tr.innerHTML = cellsHtml;
         tbody.appendChild(tr);
         updateCR();
     }
 
     function addCustomTableCol(btn) {
-        const rows = btn.closest('.custom-table-wrapper').querySelectorAll('tbody tr');
-        if (!rows.length) return;
-        const currentCols = rows[0].querySelectorAll('td').length;
+        const wrapper = btn.closest('.custom-table-wrapper');
+        const colDeleteRow = wrapper.querySelector('.custom-table-col-delete-row');
+        const currentCols = colDeleteRow.querySelectorAll('th').length - 1;
         if (currentCols >= 10) return;
-        rows.forEach((tr, rIdx) => {
+
+        const th = document.createElement('th');
+        th.className = 'p-0.5 text-center';
+        th.innerHTML = `<button type="button" onclick="removeCustomTableCol(this)" title="Supprimer la colonne" class="text-red-500 hover:bg-red-100 rounded px-1.5 py-0.5 text-xs font-bold transition-colors">✕</button>`;
+        colDeleteRow.insertBefore(th, colDeleteRow.lastElementChild);
+
+        wrapper.querySelectorAll('tbody tr').forEach((tr, rIdx) => {
             const td = document.createElement('td');
             td.className = 'border border-gray-300 p-1 min-w-[90px]';
             td.innerHTML = `<input type="text" placeholder="${rIdx === 0 ? `Colonne ${currentCols + 1}` : '...'}" class="custom-table-input w-full bg-transparent ${rIdx === 0 ? 'font-bold' : ''} text-gray-800 px-1.5 py-1 focus:outline-none rounded" oninput="updateCR()">`;
-            tr.appendChild(td);
+            tr.insertBefore(td, tr.lastElementChild);
+        });
+        updateCR();
+    }
+
+    function removeCustomTableRow(btn) {
+        const tbody = btn.closest('tbody');
+        if (tbody.querySelectorAll('tr').length <= 1) return;
+        btn.closest('tr').remove();
+        updateCR();
+    }
+
+    function removeCustomTableCol(btn) {
+        const wrapper = btn.closest('.custom-table-wrapper');
+        const colDeleteRow = wrapper.querySelector('.custom-table-col-delete-row');
+        const currentCols = colDeleteRow.querySelectorAll('th').length - 1;
+        if (currentCols <= 1) return;
+
+        const th = btn.closest('th');
+        const colIndex = Array.from(colDeleteRow.children).indexOf(th);
+        wrapper.querySelectorAll('tr').forEach(tr => {
+            if (tr.children[colIndex]) tr.children[colIndex].remove();
         });
         updateCR();
     }
