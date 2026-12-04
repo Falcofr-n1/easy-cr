@@ -65,8 +65,9 @@
         </div>
     </div>
 
-    <!-- Zone d'activité (Gare / Station) et Travaux -->
+    <!-- Zone d'activité (Gauche) + Type de travaux & Intervenants (Droite) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 items-start">
+        <!-- Colonne gauche : Zone d'activité -->
         <div class="bg-gray-50 border border-gray-200 p-3 rounded-xl">
             <div class="flex items-center justify-between mb-2">
                 <label class="block text-sm font-bold text-gray-900">
@@ -86,36 +87,29 @@
                     <input type="text" placeholder="Saisie libre si absent de la liste..." class="lieu-custom hidden w-full border border-blue-300 p-2 rounded-lg bg-white text-sm" oninput="updateCR()">
                 </div>
             </div>
-            <div class="mt-2 flex items-center justify-between text-xs text-gray-600">
-                <span>Séparateur de zone :</span>
-                <select id="zoneSeparateur" class="border border-gray-300 rounded px-2 py-0.5 bg-white text-xs font-semibold" onchange="updateCR()">
-                    <option value=" - " selected>Tiret (A - B)</option>
-                    <option value=" / ">Slash (A / B)</option>
-                    <option value=", ">Virgule (A, B)</option>
-                </select>
-            </div>
         </div>
 
-        <div>
-            <label class="block text-sm font-bold mb-1">Type de travaux</label>
-            <input type="text" id="travaux" placeholder="Ex: Contrôle balises et équipements" class="w-full border p-2 rounded-lg" oninput="updateCR()">
-        </div>
-    </div>
-
-    <!-- Intervenants -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 items-start">
-        <div>
-            <label class="block text-sm font-bold mb-1">Intervenants RATP</label>
-            <input type="text" id="ratp" placeholder="Ex: ROUX" class="w-full border p-2 rounded-lg" oninput="updateCR()">
-        </div>
-        <div>
-            <div class="flex items-center justify-between mb-1">
-                <label class="block text-sm font-bold">Industriel</label>
-                <button type="button" onclick="addIndustrielField()" title="Ajouter un industriel" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center text-sm leading-none shadow-sm transition-colors">+</button>
+        <!-- Colonne droite : Type de travaux, Intervenants RATP et Industriels -->
+        <div class="space-y-3">
+            <div>
+                <label class="block text-sm font-bold mb-1">Type de travaux</label>
+                <input type="text" id="travaux" placeholder="Ex: Contrôle balises et équipements" class="w-full border p-2 rounded-lg" oninput="updateCR()">
             </div>
-            <div id="industrielsContainer" class="space-y-2">
-                <div class="flex items-center gap-2 industriel-row">
-                    <input type="text" id="industriel" placeholder="Industriel 1" class="w-full border p-2 rounded-lg industriel-input" oninput="updateCR()">
+
+            <div>
+                <label class="block text-sm font-bold mb-1">Intervenants RATP</label>
+                <input type="text" id="ratp" placeholder="Ex: ROUX" class="w-full border p-2 rounded-lg" oninput="updateCR()">
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <label class="block text-sm font-bold">Industriel</label>
+                    <button type="button" onclick="addIndustrielField()" title="Ajouter un industriel" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center text-sm leading-none shadow-sm transition-colors">+</button>
+                </div>
+                <div id="industrielsContainer" class="space-y-2">
+                    <div class="flex items-center gap-2 industriel-row">
+                        <input type="text" id="industriel" placeholder="Industriel 1" class="w-full border p-2 rounded-lg industriel-input" oninput="updateCR()">
+                    </div>
                 </div>
             </div>
         </div>
@@ -253,7 +247,7 @@
     <div class="bg-white p-4 sm:p-6 rounded-xl shadow flex-grow overflow-x-auto" id="apercuContainer">
         <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider">Aperçu du rapport (Outlook / Mail)</h3>
-            <span id="paletteBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-gray-800 text-white">Défaut</span>
+            <span id="paletteBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-gray-800 text-white">Ligne</span>
         </div>
 
         <div id="apercuHtml" contenteditable="true" style="outline: none;">
@@ -373,26 +367,26 @@
 
 <script>
     const COULEURS_LIGNES = {
-        'RER_A':    { bg: '#E2231A', text: '#FFFFFF', label: 'RER A' },
-        'RER_B':    { bg: '#7BA3DC', text: '#000000', label: 'RER B' },
-        'Metro_1':  { bg: '#FFCD00', text: '#000000', label: 'Métro 1' },
-        'Metro_2':  { bg: '#003CA6', text: '#FFFFFF', label: 'Métro 2' },
-        'Metro_3':  { bg: '#837902', text: '#FFFFFF', label: 'Métro 3' },
-        'Metro_4':  { bg: '#CF009E', text: '#FFFFFF', label: 'Métro 4' },
-        'Metro_5':  { bg: '#FF7E2E', text: '#000000', label: 'Métro 5' },
-        'Metro_6':  { bg: '#6ECA97', text: '#000000', label: 'Métro 6' },
-        'Metro_7':  { bg: '#FA9ABA', text: '#000000', label: 'Métro 7' },
-        'Metro_8':  { bg: '#E19BDF', text: '#000000', label: 'Métro 8' },
-        'Metro_9':  { bg: '#B6BD00', text: '#000000', label: 'Métro 9' },
-        'Metro_10': { bg: '#C9910D', text: '#000000', label: 'Métro 10' },
-        'Metro_11': { bg: '#704B1C', text: '#FFFFFF', label: 'Métro 11' },
-        'Metro_12': { bg: '#007852', text: '#FFFFFF', label: 'Métro 12' },
-        'Metro_13': { bg: '#6EC4E8', text: '#000000', label: 'Métro 13' },
-        'Metro_14': { bg: '#62259D', text: '#FFFFFF', label: 'Métro 14' }
+        'RER_A':    { bg: '#E2231A', text: '#FFFFFF', label: 'Ligne' },
+        'RER_B':    { bg: '#7BA3DC', text: '#000000', label: 'Ligne' },
+        'Metro_1':  { bg: '#FFCD00', text: '#000000', label: 'Ligne' },
+        'Metro_2':  { bg: '#003CA6', text: '#FFFFFF', label: 'Ligne' },
+        'Metro_3':  { bg: '#837902', text: '#FFFFFF', label: 'Ligne' },
+        'Metro_4':  { bg: '#CF009E', text: '#FFFFFF', label: 'Ligne' },
+        'Metro_5':  { bg: '#FF7E2E', text: '#000000', label: 'Ligne' },
+        'Metro_6':  { bg: '#6ECA97', text: '#000000', label: 'Ligne' },
+        'Metro_7':  { bg: '#FA9ABA', text: '#000000', label: 'Ligne' },
+        'Metro_8':  { bg: '#E19BDF', text: '#000000', label: 'Ligne' },
+        'Metro_9':  { bg: '#B6BD00', text: '#000000', label: 'Ligne' },
+        'Metro_10': { bg: '#C9910D', text: '#000000', label: 'Ligne' },
+        'Metro_11': { bg: '#704B1C', text: '#FFFFFF', label: 'Ligne' },
+        'Metro_12': { bg: '#007852', text: '#FFFFFF', label: 'Ligne' },
+        'Metro_13': { bg: '#6EC4E8', text: '#000000', label: 'Ligne' },
+        'Metro_14': { bg: '#62259D', text: '#FFFFFF', label: 'Ligne' }
     };
-    const COULEUR_BANDEAU_DEFAUT = { bg: '#262626', text: '#FFFFFF', label: 'Défaut' };
+    const COULEUR_BANDEAU_DEFAUT = { bg: '#262626', text: '#FFFFFF', label: 'Ligne' };
 
-    // Référentiel des gares et stations par ligne (à vérifier sur les plans RATP / IDFM en vigueur)
+    // Gares RATP uniquement pour RER A & RER B (hors périmètre SNCF) et stations Métro 1 à 14
     const LIEUX_PAR_LIGNE = {
         'RER_A': [
             'Saint-Germain-en-Laye', 'Le Vésinet - Le Pecq', 'Le Vésinet - Centre', 'Chatou - Croissy',
@@ -403,15 +397,9 @@
             'Champigny', 'La Varenne - Chennevières', 'Sucy - Bonneuil', 'Boissy-Saint-Léger',
             'Val de Fontenay', 'Neuilly-Plaisance', 'Bry-sur-Marne', 'Noisy-le-Grand - Mont d\'Est',
             'Noisy - Champs', 'Noisiel', 'Lognes', 'Torcy', 'Bussy-Saint-Georges',
-            'Serris - Montévrain (Val d\'Europe)', 'Marne-la-Vallée - Chessy',
-            'Cergy - Le Haut', 'Cergy - Saint-Christophe', 'Cergy-Préfecture', 'Neuville-Université',
-            'Conflans-Fin-d\'Oise', 'Achères-Ville', 'Maisons-Laffitte', 'Sartrouville',
-            'Houilles - Carrières-sur-Seine', 'Achères - Grand Cormier', 'Poissy'
+            'Serris - Montévrain (Val d\'Europe)', 'Marne-la-Vallée - Chessy'
         ],
         'RER_B': [
-            'Aéroport Charles de Gaulle 2 TGV', 'Aéroport Charles de Gaulle 1', 'Parc des Expositions',
-            'Villepinte', 'Sevran - Beaudottes', 'Aulnay-sous-Bois', 'Le Blanc-Mesnil', 'Drancy',
-            'Le Bourget', 'La Courneuve - Aubervilliers', 'La Plaine - Stade de France',
             'Paris Gare du Nord', 'Châtelet - Les Halles', 'Saint-Michel - Notre-Dame',
             'Luxembourg', 'Port-Royal', 'Denfert-Rochereau', 'Cité Universitaire',
             'Gentilly', 'Laplace', 'Arcueil - Cachan', 'Bagneux', 'Bourg-la-Reine',
@@ -419,8 +407,7 @@
             'Antony', 'Fontaine Michalon', 'Les Baconnets', 'Massy - Verrières',
             'Massy - Palaiseau', 'Palaiseau', 'Palaiseau - Villebon', 'Lozère',
             'Le Guichet', 'Orsay-Ville', 'Bures-sur-Yvette', 'La Hacquinière',
-            'Gif-sur-Yvette', 'Courcelle-sur-Yvette', 'Saint-Rémy-lès-Chevreuse',
-            'Le Vert-Galant', 'Tremblay-en-France', 'Villeparisis - Mitry-le-Neuf', 'Mitry - Claye'
+            'Gif-sur-Yvette', 'Courcelle-sur-Yvette', 'Saint-Rémy-lès-Chevreuse'
         ],
         'Metro_1': [
             'La Défense', 'Esplanade de la Défense', 'Pont de Neuilly', 'Les Sablons',
@@ -478,7 +465,7 @@
             'Sully - Morland', 'Jussieu', 'Place Monge', 'Censier - Daubenton',
             'Les Gobelins', 'Place d\'Italie', 'Tolbiac', 'Maison Blanche', 'Le Kremlin-Bicêtre',
             'Villejuif - Léo Lagrange', 'Villejuif - Paul Vaillant-Couturier', 'Villejuif - Louis Aragon',
-            'Porte d\'Italie', 'Porte de Choisy', 'Ivry', 'Pierre et Marie Curie', 'Mairie d\'Ivry'
+            'Porte d\'Italie', 'Porte de Choisy', 'Porte d\'Ivry', 'Pierre et Marie Curie', 'Mairie d\'Ivry'
         ],
         'Metro_8': [
             'Balard', 'Lourmel', 'Boucicaut', 'Félix Faure', 'Commerce', 'La Motte-Picquet - Grenelle',
@@ -507,14 +494,14 @@
             'Michel-Ange - Auteuil', 'Église d\'Auteuil', 'Mirabeau', 'Javel - André Citroën',
             'Charles Michels', 'Avenue Émile-Zola', 'La Motte-Picquet - Grenelle', 'Ségur',
             'Duroc', 'Vaneau', 'Sèvres - Babylone', 'Mabillon', 'Odéon', 'Cluny - La Sorbonne',
-            'Maubert - Mutualité', 'Cardinal Lemoine', 'Jussieu', 'Paris Gare d\'Austerlitz'
+            'Maubert - Mutualité', 'Cardinal Lemoine', 'Jussieu', 'Gare d\'Austerlitz'
         ],
         'Metro_11': [
             'Châtelet', 'Hôtel de Ville', 'Rambuteau', 'Arts et Métiers', 'République',
             'Goncourt', 'Belleville', 'Pyrénées', 'Jourdain', 'Place des Fêtes',
-            'Télégraphe', 'Porte des Lilas', 'Lil\'as', 'Serge Gainsbourg', 'Mairie des Lilas',
-            'Romainville - Carnot', 'Montreuil - Hôpital', 'La Dhuys', 'Coteaux Beauclair',
-            'Rosny - Bois-Perrier'
+            'Télégraphe', 'Porte des Lilas', 'Mairie des Lilas',
+            'Serge Gainsbourg', 'Romainville - Carnot', 'Montreuil - Hôpital',
+            'La Dhuys', 'Coteaux Beauclair', 'Rosny - Bois-Perrier'
         ],
         'Metro_12': [
             'Mairie d\'Issy', 'Corentin Celton', 'Porte de Versailles', 'Convention',
@@ -531,14 +518,14 @@
             'Duroc', 'Saint-François-Xavier', 'Varenne', 'Invalides', 'Champs-Élysées - Clemenceau',
             'Miromesnil', 'Saint-Lazare', 'Liège', 'Place de Clichy', 'La Fourche',
             'Brochant', 'Porte de Clichy', 'Mairie de Clichy', 'Gabriel Péri', 'Les Agnettes',
-            'Asnières - Gennevilliers - Les Courtilles', 'Guy Môquet', 'La Fourche',
-            'Carrefour Pleyel', 'Mairie de Saint-Ouen', 'Garibaldi', 'Saint-Denis - Porte de Paris',
-            'Basilique de Saint-Denis', 'Saint-Denis - Université'
+            'Asnières - Gennevilliers - Les Courtilles', 'Guy Môquet',
+            'Porte de Saint-Ouen', 'Garibaldi', 'Mairie de Saint-Ouen', 'Carrefour Pleyel',
+            'Saint-Denis - Porte de Paris', 'Basilique de Saint-Denis', 'Saint-Denis - Université'
         ],
         'Metro_14': [
             'Saint-Denis Pleyel', 'Mairie de Saint-Ouen', 'Saint-Ouen', 'Porte de Clichy',
             'Pont Cardinet', 'Saint-Lazare', 'Madeleine', 'Pyramides', 'Châtelet',
-            'Paris Gare de Lyon', 'Bercy', 'Cour Saint-Émilion', 'Bibliothèque François-Mitterrand',
+            'Gare de Lyon', 'Bercy', 'Cour Saint-Émilion', 'Bibliothèque François-Mitterrand',
             'Olympiades', 'Maison Blanche', 'Hôpital Bicêtre', 'Villejuif - Gustave Roussy',
             'L\'Haÿ-les-Roses', 'Chevilly-Larue', 'Thiais - Orly', 'Aéroport d\'Orly'
         ]
@@ -740,7 +727,7 @@
         updateCR();
     }
 
-    // Chronologie horizontale avec trait fin strict de 6 px
+    // Chronologie horizontale sans aucun espace blanc entre les traits et les pastilles
     function buildHorizontalMetroTimelineHtml(stations, palette) {
         if (!stations.length) return '';
 
@@ -758,7 +745,7 @@
 
             const textColor = st.kind === 'anomalie' ? '#DC2626' : palette.bodyText;
             labelsRow += `
-                <td valign="bottom" align="center" style="height: 88px; min-width: 86px; padding: 0 4px 8px 4px; vertical-align: bottom;">
+                <td valign="bottom" align="center" style="height: 102px; min-width: 88px; padding: 0 4px 8px 4px; vertical-align: bottom;">
                     <div style="display: inline-block; width: 28px; height: 22px; position: relative; overflow: visible;">
                         <div style="
                             position: absolute;
@@ -779,31 +766,33 @@
                 </td>
             `;
 
-            const thinRailBar = `
-                <div style="width: 100%; height: 6px; max-height: 6px; min-height: 6px; line-height: 6px; font-size: 0px; overflow: hidden; background-color: ${railColor}; border-top: 6px solid ${railColor}; box-sizing: border-box;"></div>
-            `;
+            // Chevauchement de 4px sous la pastille (z-index: 1) pour éliminer tout jour blanc au contact du cercle
+            const leftBarHtml = isFirst
+                ? `&nbsp;`
+                : `<div style="position: relative; z-index: 1; margin-right: -4px; height: 6px; max-height: 6px; min-height: 6px; line-height: 6px; font-size: 0px; overflow: hidden; background-color: ${railColor}; border-top: 6px solid ${railColor}; box-sizing: border-box;"></div>`;
 
-            const leftBarCell = `<td valign="middle" style="padding: 0; height: 24px; vertical-align: middle;">${isFirst ? '&nbsp;' : thinRailBar}</td>`;
-            const rightBarCell = `<td valign="middle" style="padding: 0; height: 24px; vertical-align: middle;">${isLast ? '&nbsp;' : thinRailBar}</td>`;
+            const rightBarHtml = isLast
+                ? `&nbsp;`
+                : `<div style="position: relative; z-index: 1; margin-left: -4px; height: 6px; max-height: 6px; min-height: 6px; line-height: 6px; font-size: 0px; overflow: hidden; background-color: ${railColor}; border-top: 6px solid ${railColor}; box-sizing: border-box;"></div>`;
 
             let dotHtml = '';
             if (st.kind === 'anomalie') {
                 const alertBg = st.isRerA ? '#FACC15' : '#DC2626';
                 const alertBorder = st.isRerA ? '#713F12' : '#7F1D1D';
-                dotHtml = `<span style="display: inline-block; width: 18px; height: 18px; border-radius: 50%; background-color: ${alertBg}; border: 3px solid ${alertBorder}; font-size: 1px; line-height: 18px; vertical-align: middle;">&nbsp;</span>`;
+                dotHtml = `<span style="position: relative; z-index: 2; display: inline-block; width: 18px; height: 18px; border-radius: 50%; background-color: ${alertBg}; border: 3px solid ${alertBorder}; font-size: 1px; line-height: 18px; vertical-align: middle; box-sizing: border-box;">&nbsp;</span>`;
             } else if (isKeyStation) {
-                dotHtml = `<span style="display: inline-block; width: 18px; height: 18px; border-radius: 50%; background-color: #FFFFFF; border: 3px solid #1E293B; font-size: 1px; line-height: 18px; vertical-align: middle;">&nbsp;</span>`;
+                dotHtml = `<span style="position: relative; z-index: 2; display: inline-block; width: 18px; height: 18px; border-radius: 50%; background-color: #FFFFFF; border: 3px solid #1E293B; font-size: 1px; line-height: 18px; vertical-align: middle; box-sizing: border-box;">&nbsp;</span>`;
             } else {
-                dotHtml = `<span style="display: inline-block; width: 18px; height: 18px; border-radius: 50%; background-color: ${lineColor}; border: 2px solid ${railColor}; font-size: 1px; line-height: 18px; vertical-align: middle;">&nbsp;</span>`;
+                dotHtml = `<span style="position: relative; z-index: 2; display: inline-block; width: 18px; height: 18px; border-radius: 50%; background-color: ${lineColor}; border: 2px solid ${railColor}; font-size: 1px; line-height: 18px; vertical-align: middle; box-sizing: border-box;">&nbsp;</span>`;
             }
 
             trackRow += `
                 <td valign="middle" align="center" style="padding: 0; height: 24px;">
                     <table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse;">
                         <tr>
-                            ${leftBarCell}
+                            <td valign="middle" style="padding: 0; height: 24px; vertical-align: middle;">${leftBarHtml}</td>
                             <td width="18" align="center" valign="middle" style="padding: 0; width: 18px; height: 24px;">${dotHtml}</td>
-                            ${rightBarCell}
+                            <td valign="middle" style="padding: 0; height: 24px; vertical-align: middle;">${rightBarHtml}</td>
                         </tr>
                     </table>
                 </td>
@@ -1294,10 +1283,9 @@
             }
             document.getElementById('outTitre').innerText = texteTitre;
 
-            // Zone d'activité (Gare / Station)
+            // Zone d'activité avec flèche double sens ↔ entre les lieux
             const lieuxVals = getSelectedLieuxValues();
-            const sep = document.getElementById('zoneSeparateur')?.value || ' - ';
-            const zoneTxt = lieuxVals.join(sep);
+            const zoneTxt = lieuxVals.join(' ↔ ');
             const outLabelZone = document.getElementById('outLabelZone');
             if (reseauVal === 'RER') {
                 outLabelZone.innerText = lieuxVals.length > 1 ? 'Zone (Gares)' : 'Gare';
