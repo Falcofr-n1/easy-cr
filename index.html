@@ -3,8 +3,43 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0F172A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CR RATP">
 <title>Générateur de CR RATP - Chronologie</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<script>
+    // Génère dynamiquement un manifeste PWA + icône SVG pour permettre l'ajout à l'écran d'accueil sur mobile
+    (function setupPwaManifest() {
+        try {
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0F172A"/><circle cx="256" cy="256" r="170" fill="none" stroke="#38BDF8" stroke-width="34"/><path d="M170 265l58 58 118-126" fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+            const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+            const appleIcon = document.createElement('link');
+            appleIcon.rel = 'apple-touch-icon';
+            appleIcon.href = iconUrl;
+            document.head.appendChild(appleIcon);
+
+            if (window.location.protocol.startsWith('http')) {
+                const manifest = {
+                    name: 'Compte Rendu RATP',
+                    short_name: 'CR RATP',
+                    start_url: window.location.href,
+                    display: 'standalone',
+                    background_color: '#F1F5F9',
+                    theme_color: '#0F172A',
+                    icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = URL.createObjectURL(blob);
+                document.head.appendChild(link);
+            }
+        } catch (e) {}
+    })();
+</script>
 <style>
     html, body {
         max-width: 100%;
@@ -26,19 +61,24 @@
 
 <!-- Barre d'onglets rapide sur mobile / tablette -->
 <div class="lg:hidden sticky top-2 z-40 bg-white/95 backdrop-blur border border-slate-200 p-1.5 rounded-2xl shadow-md flex items-center gap-1.5">
-    <button type="button" id="tabBtnForm" onclick="switchMobileTab('form')" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-xs transition-all flex items-center justify-center gap-1.5">
+    <button type="button" id="tabBtnForm" onclick="switchMobileTab('form')" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-xs transition-all flex items-center justify-center gap-1.5 min-h-[44px]">
         <span>✏️</span> Saisie CR
     </button>
-    <button type="button" id="tabBtnPreview" onclick="switchMobileTab('preview')" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all flex items-center justify-center gap-1.5">
+    <button type="button" id="tabBtnPreview" onclick="switchMobileTab('preview')" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all flex items-center justify-center gap-1.5 min-h-[44px]">
         <span>👁️</span> Aperçu Mail
     </button>
 </div>
 
 <!-- Formulaire de saisie (Gauche) -->
 <div id="mobileFormSection" class="w-full lg:w-1/2 bg-white p-3.5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
-    <div class="border-b border-slate-100 pb-3">
-        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Compte Rendu d'Activité</h2>
-        <p class="text-xs text-slate-500">Saisie rapide &amp; génération mise en forme Outlook</p>
+    <div class="border-b border-slate-100 pb-3 flex items-center justify-between gap-2">
+        <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Compte Rendu d'Activité</h2>
+            <p class="text-xs text-slate-500">Saisie rapide &amp; génération mise en forme Outlook</p>
+        </div>
+        <button type="button" onclick="resetFormConfirm()" title="Vider le formulaire" class="text-xs font-bold text-slate-600 hover:text-red-600 hover:bg-red-50 border border-slate-200 px-3 py-2 rounded-xl transition-colors min-h-[38px] shrink-0">
+            Réinitialiser
+        </button>
     </div>
 
     <!-- Période/Date & Périmètre technique sur la même ligne -->
@@ -105,8 +145,8 @@
             <div id="zonesContainer" class="space-y-3">
                 <div class="zone-block bg-white border border-slate-200 p-3 rounded-xl shadow-2xs">
                     <div class="flex items-center justify-between gap-2 mb-2">
-                        <span class="zone-badge text-[11px] font-bold uppercase tracking-wider text-slate-500">Zone 1</span>
-                        <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 font-bold px-3 py-1.5 rounded-lg text-xs leading-none transition-colors min-h-[34px]">
+                        <span class="zone-badge text-[11px] font-bold uppercase tracking-wider text-slate-600">Zone 1</span>
+                        <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 font-bold px-3 py-1.5 rounded-lg text-xs leading-none transition-colors min-h-[36px]">
                             + Gare / Station
                         </button>
                     </div>
@@ -785,22 +825,22 @@
         block.className = 'zone-block bg-white border border-slate-200 p-3 rounded-xl shadow-2xs';
         block.innerHTML = `
             <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="zone-badge text-[11px] font-bold uppercase tracking-wider text-blue-700">Zone ${index}</span>
+                <span class="zone-badge text-[11px] font-bold uppercase tracking-wider text-slate-600">Zone ${index}</span>
                 <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 font-bold px-2.5 py-1 rounded-lg text-xs leading-none transition-colors">
+                    <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 font-bold px-3 py-1.5 rounded-lg text-xs leading-none transition-colors min-h-[36px]">
                         + ${labelType}
                     </button>
-                    <button type="button" onclick="removeZoneBlock(this)" title="Supprimer cette zone" class="text-red-600 hover:bg-red-100 font-bold px-2 py-1 bg-red-50 rounded-lg text-xs leading-none transition-colors">✕</button>
+                    <button type="button" onclick="removeZoneBlock(this)" title="Supprimer cette zone" class="text-red-600 hover:bg-red-100 font-bold w-9 h-9 flex items-center justify-center bg-red-50 rounded-lg text-xs leading-none transition-colors">✕</button>
                 </div>
             </div>
             <div class="lieux-list space-y-2">
                 <div class="lieu-row space-y-1.5">
                     <div class="flex items-center gap-2">
-                        <select class="lieu-select w-full border border-slate-300 p-2 rounded-lg bg-white text-sm" onchange="onLieuSelectChange(this)">
+                        <select class="lieu-select w-full border border-slate-300 p-2.5 rounded-lg bg-white text-sm min-h-[44px]" onchange="onLieuSelectChange(this)">
                             <option value="">-- Choisir --</option>
                         </select>
                     </div>
-                    <input type="text" placeholder="Saisie libre si absent de la liste..." class="lieu-custom hidden w-full border border-blue-300 p-2 rounded-lg bg-white text-sm" oninput="updateCR()">
+                    <input type="text" placeholder="Saisie libre si absent de la liste..." class="lieu-custom hidden w-full border border-blue-300 p-2.5 rounded-lg bg-white text-sm min-h-[44px]" oninput="updateCR()">
                 </div>
             </div>
         `;
@@ -825,11 +865,11 @@
         row.className = 'lieu-row space-y-1.5 border-t border-slate-200 pt-2';
         row.innerHTML = `
             <div class="flex items-center gap-2">
-                <span class="lieu-index text-xs font-bold text-slate-500 whitespace-nowrap">${labelType} ${index}</span>
-                <select class="lieu-select w-full border border-slate-300 p-2 rounded-lg bg-white text-sm" onchange="onLieuSelectChange(this)"></select>
-                <button type="button" onclick="removeLieuField(this)" title="Supprimer" class="text-red-600 hover:bg-red-100 font-bold w-9 h-9 flex items-center justify-center bg-red-50 rounded-lg transition-colors shrink-0">✕</button>
+                <span class="lieu-index text-xs font-bold text-slate-600 whitespace-nowrap">${labelType} ${index}</span>
+                <select class="lieu-select w-full border border-slate-300 p-2.5 rounded-lg bg-white text-sm min-h-[44px]" onchange="onLieuSelectChange(this)"></select>
+                <button type="button" onclick="removeLieuField(this)" title="Supprimer" class="text-red-600 hover:bg-red-100 font-bold w-10 h-10 flex items-center justify-center bg-red-50 rounded-lg transition-colors shrink-0">✕</button>
             </div>
-            <input type="text" placeholder="Saisie libre si absent de la liste..." class="lieu-custom hidden w-full border border-blue-300 p-2 rounded-lg bg-white text-sm" oninput="updateCR()">
+            <input type="text" placeholder="Saisie libre si absent de la liste..." class="lieu-custom hidden w-full border border-blue-300 p-2.5 rounded-lg bg-white text-sm min-h-[44px]" oninput="updateCR()">
         `;
         list.appendChild(row);
         refreshLieuControls();
@@ -1432,6 +1472,7 @@
             const zoneActiviteContainer = document.getElementById('zoneActiviteContainer');
             const btnAddZone = document.getElementById('btnAddZone');
             const labelLieuTypeHeader = document.getElementById('labelLieuTypeHeader');
+            const accentReadable = (palette.headerBg === '#FFCD00') ? '#92400E' : palette.headerBg;
 
             if (hasLineTheme) {
                 perimetreContainer.style.backgroundColor = palette.valueBg;
@@ -1440,9 +1481,13 @@
                 zoneActiviteContainer.style.borderColor = palette.border;
                 btnAddZone.style.backgroundColor = palette.headerBg;
                 btnAddZone.style.color = palette.headerText;
-                labelLieuTypeHeader.style.color = (palette.headerBg === '#FFCD00') ? '#92400E' : palette.headerBg;
+                labelLieuTypeHeader.style.color = accentReadable;
                 document.querySelectorAll('#zonesContainer .zone-block').forEach(zb => {
                     zb.style.borderColor = palette.border;
+                    zb.style.backgroundColor = '#FFFFFF';
+                });
+                document.querySelectorAll('#zonesContainer .zone-badge').forEach(badge => {
+                    badge.style.color = accentReadable;
                 });
                 document.querySelectorAll('#zonesContainer .btn-add-lieu').forEach(btn => {
                     btn.style.backgroundColor = palette.labelBg;
@@ -1459,6 +1504,10 @@
                 labelLieuTypeHeader.style.color = '#1D4ED8';
                 document.querySelectorAll('#zonesContainer .zone-block').forEach(zb => {
                     zb.style.borderColor = '#E2E8F0';
+                    zb.style.backgroundColor = '#FFFFFF';
+                });
+                document.querySelectorAll('#zonesContainer .zone-badge').forEach(badge => {
+                    badge.style.color = '#475569';
                 });
                 document.querySelectorAll('#zonesContainer .btn-add-lieu').forEach(btn => {
                     btn.style.backgroundColor = '#EFF6FF';
@@ -1789,9 +1838,81 @@
                     if (!f.classList.contains('keep-color')) f.setAttribute('color', palette.bodyText);
                 });
             });
+
+            saveDraftToLocal();
         } catch (err) {
             console.error('Erreur lors de la mise à jour du CR :', err);
         }
+    }
+
+    function saveDraftToLocal() {
+        try {
+            const draft = {
+                dateSaisie: document.getElementById('dateSaisie')?.value || '',
+                periode: document.querySelector('input[name="periode"]:checked')?.value || 'Nuit',
+                reseau: document.getElementById('reseau')?.value || '',
+                ligne: document.getElementById('ligne')?.value || '',
+                systeme: document.getElementById('systeme')?.value || '',
+                travaux: document.getElementById('travaux')?.value || '',
+                numeroOtTx: document.getElementById('numeroOtTx')?.value || '',
+                finExploitation: document.getElementById('finExploitation')?.value || '',
+                obtentionRef: document.getElementById('obtentionRef')?.value || '',
+                debutProd: document.getElementById('debutProd')?.value || '',
+                arretProd: document.getElementById('arretProd')?.value || '',
+                restitutionRef: document.getElementById('restitutionRef')?.value || '',
+                heureLimite: document.getElementById('heureLimite')?.value || '',
+                heurePcc: document.getElementById('heurePcc')?.value || '',
+                bilanPcc: document.getElementById('bilanPcc')?.value || 'RAS',
+                detailPcc: document.getElementById('detailPcc')?.value || '',
+                actions: document.getElementById('actions')?.value || ''
+            };
+            localStorage.setItem('cr_ratp_draft_v1', JSON.stringify(draft));
+        } catch (e) {}
+    }
+
+    function restoreDraftFromLocal() {
+        try {
+            const raw = localStorage.getItem('cr_ratp_draft_v1');
+            if (!raw) return;
+            const d = JSON.parse(raw);
+            if (d.dateSaisie) document.getElementById('dateSaisie').value = d.dateSaisie;
+            if (d.periode) {
+                const rad = document.querySelector(`input[name="periode"][value="${d.periode}"]`);
+                if (rad) rad.checked = true;
+            }
+            if (d.reseau) {
+                document.getElementById('reseau').value = d.reseau;
+                updateLigneOptions();
+            }
+            if (d.ligne) {
+                document.getElementById('ligne').value = d.ligne;
+            }
+            updateSystemeOptions();
+            if (d.systeme) document.getElementById('systeme').value = d.systeme;
+            if (d.travaux) document.getElementById('travaux').value = d.travaux;
+            if (d.numeroOtTx) document.getElementById('numeroOtTx').value = d.numeroOtTx;
+            if (d.finExploitation) document.getElementById('finExploitation').value = d.finExploitation;
+            if (d.obtentionRef) document.getElementById('obtentionRef').value = d.obtentionRef;
+            if (d.debutProd) document.getElementById('debutProd').value = d.debutProd;
+            if (d.arretProd) document.getElementById('arretProd').value = d.arretProd;
+            if (d.restitutionRef) document.getElementById('restitutionRef').value = d.restitutionRef;
+            if (d.heureLimite) document.getElementById('heureLimite').value = d.heureLimite;
+            if (d.heurePcc) document.getElementById('heurePcc').value = d.heurePcc;
+            if (d.bilanPcc) {
+                document.getElementById('bilanPcc').value = d.bilanPcc;
+                togglePccDetail();
+            }
+            if (d.detailPcc) document.getElementById('detailPcc').value = d.detailPcc;
+            if (d.actions) document.getElementById('actions').value = d.actions;
+        } catch (e) {}
+    }
+
+    function resetFormConfirm() {
+        try {
+            localStorage.removeItem('cr_ratp_draft_v1');
+        } catch (e) {}
+        window.location.reload();
+    }
     }
 
     function showCopyFeedback(isError = false) {
@@ -1880,6 +2001,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+        restoreDraftFromLocal();
         refreshLieuControls();
         updateCR();
     });
