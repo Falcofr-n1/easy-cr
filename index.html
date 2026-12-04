@@ -57,8 +57,16 @@
             <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">Easy CR</h2>
             <span class="text-xs text-slate-500">Saisie rapide &amp; Outlook</span>
         </div>
-        <button type="button" onclick="openResetConfirm()" title="Réinitialiser le CR" aria-label="Réinitialiser le CR" class="w-9 h-9 rounded-xl bg-red-50 hover:bg-red-100 active:bg-red-200 text-red-600 border border-red-200 flex items-center justify-center shrink-0 transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+
+        <button type="button"
+                onclick="openResetConfirm()"
+                title="Réinitialiser le CR"
+                aria-label="Réinitialiser le CR"
+                class="h-9 px-3 rounded-xl bg-red-50 hover:bg-red-100 active:bg-red-200 text-red-700 border border-red-200 flex items-center justify-center gap-1.5 shrink-0 transition-colors text-xs font-bold">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+            RaZ
         </button>
     </div>
 
@@ -1511,7 +1519,6 @@
             badgeEl.style.backgroundColor = palette.headerBg;
             badgeEl.style.color = palette.headerText;
 
-            // Coloration dynamique des encarts Périmètre technique et Zone d'activité selon la ligne
             const hasLineTheme = Boolean(COULEURS_LIGNES[`${reseauVal}_${ligneVal}`]);
             const perimetreContainer = document.getElementById('perimetreContainer');
             const zoneActiviteContainer = document.getElementById('zoneActiviteContainer');
@@ -1577,7 +1584,6 @@
             document.getElementById('outDate').innerText = dates.affichage || '—';
             document.getElementById('outTitre').innerText = "Compte Rendu d'Activité";
 
-            // Ligne & Système à côté de la date d'intervention
             let txtLigne = '';
             if (reseauVal || ligneVal || systemeVal) {
                 const reseauTxt = reseauVal === 'Metro' ? 'Métro' : reseauVal;
@@ -1601,12 +1607,10 @@
                 cellDate.style.width = '100%';
             }
 
-            // Objet des travaux
             const travauxVal = document.getElementById('travaux')?.value.trim() || '';
             document.getElementById('outTravaux').innerText = travauxVal;
             document.getElementById('rowTravaux').style.display = travauxVal ? '' : 'none';
 
-            // Zones d'activité
             const zonesList = getZonesFormattedList();
             const outLabelZone = document.getElementById('outLabelZone');
             const outZone = document.getElementById('outZone');
@@ -1636,7 +1640,6 @@
                 document.getElementById('rowZone').style.display = '';
             }
 
-            // Intervenant(s) RATP & Industriel(s) côte à côte
             const ratpVals = Array.from(document.querySelectorAll('#ratpContainer .ratp-input'))
                 .map(i => i.value.trim())
                 .filter(Boolean);
@@ -1684,7 +1687,6 @@
                 cellIndustriel.style.width = '100%';
             }
 
-            // Chronologie
             const finExpl = document.getElementById('finExploitation').value;
             const obtRef = document.getElementById('obtentionRef').value;
             const debutProd = document.getElementById('debutProd').value;
@@ -1964,7 +1966,6 @@
             updateSystemeOptions();
             if (d.systeme) document.getElementById('systeme').value = d.systeme;
 
-            // Restauration des zones et gares/stations
             if (Array.isArray(d.zones) && d.zones.length > 0) {
                 while (document.querySelectorAll('#zonesContainer .zone-block').length < d.zones.length) {
                     addZoneBlock();
@@ -1997,7 +1998,6 @@
 
             if (d.travaux) document.getElementById('travaux').value = d.travaux;
 
-            // Restauration des intervenants RATP
             if (Array.isArray(d.ratps) && d.ratps.length > 0) {
                 while (document.querySelectorAll('#ratpContainer .ratp-input').length < d.ratps.length) {
                     addRatpField();
@@ -2007,7 +2007,6 @@
                 });
             }
 
-            // Restauration des industriels
             if (Array.isArray(d.industriels) && d.industriels.length > 0) {
                 while (document.querySelectorAll('#industrielsContainer .industriel-input').length < d.industriels.length) {
                     addIndustrielField();
@@ -2031,7 +2030,6 @@
             }
             if (d.detailPcc) document.getElementById('detailPcc').value = d.detailPcc;
 
-            // Restauration des activités, observations et tableaux
             if (Array.isArray(d.activites) && d.activites.length > 0) {
                 while (document.querySelectorAll('#activitesContainer .activite-block').length < d.activites.length) {
                     addActiviteBlock();
@@ -2180,3 +2178,4 @@
 </script>
 </body>
 </html>
+```[cite: 1, 2]
