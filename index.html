@@ -65,17 +65,15 @@
         </div>
     </div>
 
-    <!-- Zones d'activité (Gauche) + Type de travaux & Intervenants (Droite) -->
+    <!-- Zones d'activité (Gauche) + Type de travaux, Intervenants RATP & Industriels (Droite) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 items-start">
-        <!-- Colonne gauche : Zones d'activité (multi-blocs via +) -->
+        <!-- Colonne gauche : Zones d'activité (titre et bouton + sur la même ligne) -->
         <div class="space-y-3">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
                 <label class="block text-sm font-bold text-gray-900">
                     Zone d'activité — <span class="label-lieu-type text-blue-700">Gare / Station</span>
                 </label>
-                <button type="button" onclick="addZoneBlock()" title="Ajouter une autre zone d'activité" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold px-2.5 py-1 rounded-full text-xs leading-none shadow-sm transition-colors">
-                    + Zone
-                </button>
+                <button type="button" onclick="addZoneBlock()" title="Ajouter un nouveau bloc de zone d'activité" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center text-sm leading-none shadow-sm transition-colors">+</button>
             </div>
 
             <div id="zonesContainer" class="space-y-3">
@@ -102,24 +100,25 @@
 
         <!-- Colonne droite : Type de travaux, Intervenants RATP et Industriels -->
         <div class="space-y-3">
+            <!-- Type de travaux : titre déplacé à l'intérieur du champ, sans titre au-dessus -->
             <div>
-                <label class="block text-sm font-bold mb-1">Type de travaux</label>
-                <input type="text" id="travaux" placeholder="Ex: Contrôle balises et équipements" class="w-full border p-2 rounded-lg" oninput="updateCR()">
+                <input type="text" id="travaux" placeholder="Type de travaux" aria-label="Type de travaux" class="w-full border p-2 rounded-lg bg-white" oninput="updateCR()">
             </div>
 
-            <div>
-                <label class="block text-sm font-bold mb-1">Intervenants RATP</label>
-                <input type="text" id="ratp" placeholder="Ex: ROUX" class="w-full border p-2 rounded-lg" oninput="updateCR()">
-            </div>
-
-            <div>
-                <div class="flex items-center justify-between mb-1">
-                    <label class="block text-sm font-bold">Industriel</label>
-                    <button type="button" onclick="addIndustrielField()" title="Ajouter un industriel" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center text-sm leading-none shadow-sm transition-colors">+</button>
+            <!-- Intervenant RATP : titre à l'intérieur du champ, cadre + bouton "+" sur la même ligne, croix pour ajouts -->
+            <div id="ratpContainer" class="space-y-2">
+                <div class="flex items-center gap-2 ratp-row">
+                    <input type="text" id="ratp" placeholder="Intervenant RATP" aria-label="Intervenant RATP" class="w-full border p-2 rounded-lg bg-white ratp-input" oninput="updateCR()">
+                    <button type="button" onclick="addRatpField()" title="Ajouter un intervenant RATP" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center text-sm leading-none shadow-sm shrink-0 transition-colors">+</button>
                 </div>
+            </div>
+
+            <!-- Industriel : cadre + bouton "+" sur la même ligne -->
+            <div>
                 <div id="industrielsContainer" class="space-y-2">
                     <div class="flex items-center gap-2 industriel-row">
-                        <input type="text" id="industriel" placeholder="Industriel 1" class="w-full border p-2 rounded-lg industriel-input" oninput="updateCR()">
+                        <input type="text" id="industriel" placeholder="Industriel 1" aria-label="Industriel 1" class="w-full border p-2 rounded-lg bg-white industriel-input" oninput="updateCR()">
+                        <button type="button" onclick="addIndustrielField()" title="Ajouter un industriel" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center text-sm leading-none shadow-sm shrink-0 transition-colors">+</button>
                     </div>
                 </div>
             </div>
@@ -303,7 +302,7 @@
                 </tr>
                 <tr id="rowRatp" style="display:none;">
                     <td class="cr-label" bgcolor="#E5E7EB" style="background-color: #E5E7EB; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
-                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong>Intervenant(s) RATP</strong></font>
+                        <font face="Calibri, sans-serif" color="#1A1A1A"><strong id="labelRatp">Intervenant RATP</strong></font>
                     </td>
                     <td class="cr-value" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px;">
                         <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outRatp"></span></font>
@@ -377,25 +376,26 @@
 </div>
 
 <script>
+    // Couleurs officielles par ligne (le badge affiche Réseau + Ligne, ou "Ligne" par défaut)
     const COULEURS_LIGNES = {
-        'RER_A':    { bg: '#E2231A', text: '#FFFFFF', label: 'RER A' },
-        'RER_B':    { bg: '#7BA3DC', text: '#000000', label: 'RER B' },
-        'Metro_1':  { bg: '#FFCD00', text: '#000000', label: 'Métro 1' },
-        'Metro_2':  { bg: '#003CA6', text: '#FFFFFF', label: 'Métro 2' },
-        'Metro_3':  { bg: '#837902', text: '#FFFFFF', label: 'Métro 3' },
-        'Metro_4':  { bg: '#CF009E', text: '#FFFFFF', label: 'Métro 4' },
-        'Metro_5':  { bg: '#FF7E2E', text: '#000000', label: 'Métro 5' },
-        'Metro_6':  { bg: '#6ECA97', text: '#000000', label: 'Métro 6' },
-        'Metro_7':  { bg: '#FA9ABA', text: '#000000', label: 'Métro 7' },
-        'Metro_8':  { bg: '#E19BDF', text: '#000000', label: 'Métro 8' },
-        'Metro_9':  { bg: '#B6BD00', text: '#000000', label: 'Métro 9' },
-        'Metro_10': { bg: '#C9910D', text: '#000000', label: 'Métro 10' },
-        'Metro_11': { bg: '#704B1C', text: '#FFFFFF', label: 'Métro 11' },
-        'Metro_12': { bg: '#007852', text: '#FFFFFF', label: 'Métro 12' },
-        'Metro_13': { bg: '#6EC4E8', text: '#000000', label: 'Métro 13' },
-        'Metro_14': { bg: '#62259D', text: '#FFFFFF', label: 'Métro 14' }
+        'RER_A':    { bg: '#E2231A', text: '#FFFFFF' },
+        'RER_B':    { bg: '#7BA3DC', text: '#000000' },
+        'Metro_1':  { bg: '#FFCD00', text: '#000000' },
+        'Metro_2':  { bg: '#003CA6', text: '#FFFFFF' },
+        'Metro_3':  { bg: '#837902', text: '#FFFFFF' },
+        'Metro_4':  { bg: '#CF009E', text: '#FFFFFF' },
+        'Metro_5':  { bg: '#FF7E2E', text: '#000000' },
+        'Metro_6':  { bg: '#6ECA97', text: '#000000' },
+        'Metro_7':  { bg: '#FA9ABA', text: '#000000' },
+        'Metro_8':  { bg: '#E19BDF', text: '#000000' },
+        'Metro_9':  { bg: '#B6BD00', text: '#000000' },
+        'Metro_10': { bg: '#C9910D', text: '#000000' },
+        'Metro_11': { bg: '#704B1C', text: '#FFFFFF' },
+        'Metro_12': { bg: '#007852', text: '#FFFFFF' },
+        'Metro_13': { bg: '#6EC4E8', text: '#000000' },
+        'Metro_14': { bg: '#62259D', text: '#FFFFFF' }
     };
-    const COULEUR_BANDEAU_DEFAUT = { bg: '#262626', text: '#FFFFFF', label: 'Ligne' };
+    const COULEUR_BANDEAU_DEFAUT = { bg: '#262626', text: '#FFFFFF' };
 
     // Gares RATP uniquement pour RER A & RER B (hors périmètre SNCF) et stations Métro 1 à 14
     const LIEUX_PAR_LIGNE = {
@@ -560,8 +560,16 @@
         return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
     }
 
+    function getBadgeLabel(reseauVal, ligneVal) {
+        if (reseauVal && ligneVal) {
+            return reseauVal === 'Metro' ? `Métro ${ligneVal}` : `RER ${ligneVal}`;
+        }
+        return 'Ligne';
+    }
+
     function getLinePalette(reseauVal, ligneVal) {
         const theme = COULEURS_LIGNES[`${reseauVal}_${ligneVal}`];
+        const badgeLabel = getBadgeLabel(reseauVal, ligneVal);
         if (!theme) {
             return {
                 headerBg: COULEUR_BANDEAU_DEFAUT.bg,
@@ -570,7 +578,7 @@
                 valueBg: '#F3F4F6',
                 border: '#CBD5E1',
                 bodyText: '#1A1A1A',
-                badgeLabel: COULEUR_BANDEAU_DEFAUT.label
+                badgeLabel: badgeLabel
             };
         }
         return {
@@ -580,7 +588,7 @@
             valueBg: mixWithWhite(theme.bg, 0.11),
             border: mixWithWhite(theme.bg, 0.42),
             bodyText: '#1A1A1A',
-            badgeLabel: theme.label
+            badgeLabel: badgeLabel
         };
     }
 
@@ -645,7 +653,7 @@
 
         zoneBlocks.forEach((zBlock, zIdx) => {
             const zBadge = zBlock.querySelector('.zone-badge');
-            if (zBadge) zBadge.innerText = zoneBlocks.length > 1 ? `Zone ${zIdx + 1}` : 'Zone 1';
+            if (zBadge) zBadge.innerText = `Zone ${zIdx + 1}`;
 
             const btnAdd = zBlock.querySelector('.btn-add-lieu');
             if (btnAdd) btnAdd.innerText = `+ ${labelType}`;
@@ -984,14 +992,38 @@
         updateCR();
     }
 
+    function addRatpField() {
+        const container = document.getElementById('ratpContainer');
+        const index = container.querySelectorAll('.ratp-row').length + 1;
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 ratp-row';
+        row.innerHTML = `
+            <input type="text" placeholder="Intervenant RATP ${index}" aria-label="Intervenant RATP ${index}" class="w-full border p-2 rounded-lg bg-white ratp-input" oninput="updateCR()">
+            <button type="button" onclick="removeRatpField(this)" title="Supprimer cet intervenant RATP" class="text-red-600 hover:bg-red-100 font-bold px-2.5 py-2 bg-red-50 rounded-lg shrink-0 transition-colors">✕</button>
+        `;
+        container.appendChild(row);
+        row.querySelector('input').focus();
+        updateCR();
+    }
+
+    function removeRatpField(btn) {
+        btn.closest('.ratp-row').remove();
+        document.querySelectorAll('#ratpContainer .ratp-input').forEach((input, idx) => {
+            const labelText = idx === 0 ? 'Intervenant RATP' : `Intervenant RATP ${idx + 1}`;
+            input.placeholder = labelText;
+            input.setAttribute('aria-label', labelText);
+        });
+        updateCR();
+    }
+
     function addIndustrielField() {
         const container = document.getElementById('industrielsContainer');
         const index = container.querySelectorAll('.industriel-row').length + 1;
         const row = document.createElement('div');
         row.className = 'flex items-center gap-2 industriel-row';
         row.innerHTML = `
-            <input type="text" placeholder="Industriel ${index}" class="w-full border p-2 rounded-lg industriel-input" oninput="updateCR()">
-            <button type="button" onclick="removeIndustrielField(this)" title="Supprimer" class="text-red-600 hover:bg-red-100 font-bold px-2.5 py-2 bg-red-50 rounded-lg transition-colors">✕</button>
+            <input type="text" placeholder="Industriel ${index}" aria-label="Industriel ${index}" class="w-full border p-2 rounded-lg bg-white industriel-input" oninput="updateCR()">
+            <button type="button" onclick="removeIndustrielField(this)" title="Supprimer cet industriel" class="text-red-600 hover:bg-red-100 font-bold px-2.5 py-2 bg-red-50 rounded-lg shrink-0 transition-colors">✕</button>
         `;
         container.appendChild(row);
         row.querySelector('input').focus();
@@ -999,9 +1031,11 @@
     }
 
     function removeIndustrielField(btn) {
-        btn.parentElement.remove();
+        btn.closest('.industriel-row').remove();
         document.querySelectorAll('#industrielsContainer .industriel-input').forEach((input, idx) => {
-            input.placeholder = `Industriel ${idx + 1}`;
+            const labelText = `Industriel ${idx + 1}`;
+            input.placeholder = labelText;
+            input.setAttribute('aria-label', labelText);
         });
         updateCR();
     }
@@ -1380,16 +1414,20 @@
                 document.getElementById('rowZone').style.display = '';
             }
 
-            [
-                { id: 'travaux', out: 'outTravaux', row: 'rowTravaux' },
-                { id: 'ratp', out: 'outRatp', row: 'rowRatp' }
-            ].forEach(f => {
-                const inputEl = document.getElementById(f.id);
-                const val = inputEl ? inputEl.value.trim() : '';
-                document.getElementById(f.out).innerText = val;
-                document.getElementById(f.row).style.display = val ? '' : 'none';
-            });
+            // Type de travaux
+            const travauxVal = document.getElementById('travaux')?.value.trim() || '';
+            document.getElementById('outTravaux').innerText = travauxVal;
+            document.getElementById('rowTravaux').style.display = travauxVal ? '' : 'none';
 
+            // Intervenant(s) RATP (incrémentation identique à Industriels)
+            const ratpVals = Array.from(document.querySelectorAll('#ratpContainer .ratp-input'))
+                .map(i => i.value.trim())
+                .filter(Boolean);
+            document.getElementById('labelRatp').innerText = ratpVals.length > 1 ? 'Intervenants RATP' : 'Intervenant RATP';
+            document.getElementById('outRatp').innerHTML = ratpVals.map(v => escapeHtml(v)).join('<br>');
+            document.getElementById('rowRatp').style.display = ratpVals.length > 0 ? '' : 'none';
+
+            // Industriel(s)
             const industrielsVals = Array.from(document.querySelectorAll('#industrielsContainer .industriel-input'))
                 .map(i => i.value.trim())
                 .filter(Boolean);
@@ -1415,7 +1453,7 @@
             if (restRef) stations.push({ time: restRef, label: restLabel, kind: 'station' });
             if (heureLim) stations.push({ time: heureLim, label: 'Heure Limite', kind: 'station' });
 
-            // Appel PCC génère une pastille de terminus (RAS ou Anomalie) dès qu'un horaire est saisi ou qu'une anomalie est renseignée
+            // Appel PCC génère une pastille de terminus (RAS ou Anomalie) dès qu'il est incrémenté
             if (heurePcc || (bilanPcc === 'Anomalie' && detailPcc)) {
                 if (bilanPcc === 'Anomalie') {
                     stations.push({
