@@ -241,20 +241,18 @@
         </div>
 
         <div id="pccBoxContainer" class="bg-slate-50 border border-slate-300 p-2.5 rounded-xl transition-colors">
-            <div class="flex items-center justify-between gap-2">
-                <label for="heurePcc" class="text-xs sm:text-sm font-bold text-slate-800 whitespace-nowrap">Appel PCC</label>
-                <div class="flex items-center gap-1.5">
-                    <div class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-1.5 min-h-[44px]">
-                        <input type="time" id="heurePcc" class="border-0 bg-transparent text-sm font-semibold text-right text-slate-900 focus:outline-none shrink-0" oninput="updateCR()">
-                    </div>
-                    <button type="button" onclick="setNowTime('heurePcc')" title="Heure actuelle" aria-label="Heure actuelle Appel PCC" class="w-10 h-11 rounded-lg bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 flex items-center justify-center shrink-0 transition-colors">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-                    </button>
-                    <input type="hidden" id="bilanPcc" value="RAS">
-                    <button type="button" id="btnTogglePccAnomalie" onclick="togglePccAnomalie()" title="Signaler une anomalie au PCC" aria-label="Signaler une anomalie au PCC" class="w-11 h-11 rounded-lg bg-red-50 hover:bg-red-100 active:bg-red-200 text-red-600 border-2 border-red-300 flex items-center justify-center shrink-0 transition-all">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                    </button>
+            <div class="flex items-center gap-1.5">
+                <div class="flex-1 min-w-0 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-1 min-h-[44px]">
+                    <label for="heurePcc" class="text-xs sm:text-sm font-bold text-slate-800 leading-tight">Appel PCC</label>
+                    <input type="time" id="heurePcc" class="border-0 bg-transparent text-sm font-semibold text-right text-slate-900 focus:outline-none shrink-0" oninput="updateCR()">
                 </div>
+                <button type="button" onclick="setNowTime('heurePcc')" title="Heure actuelle" aria-label="Heure actuelle Appel PCC" class="w-10 h-11 rounded-lg bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 flex items-center justify-center shrink-0 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                </button>
+                <input type="hidden" id="bilanPcc" value="RAS">
+                <button type="button" id="btnTogglePccAnomalie" onclick="togglePccAnomalie()" title="Signaler une anomalie au PCC" aria-label="Signaler une anomalie au PCC" class="w-10 h-11 rounded-lg bg-red-50 hover:bg-red-100 active:bg-red-200 text-red-600 border-2 border-red-300 flex items-center justify-center shrink-0 transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </button>
             </div>
             <div id="pccDetailContainer" class="hidden mt-2.5">
                 <label id="labelPccDetail" class="block text-xs text-red-600 font-bold mb-1">Détail du problème signalé au PCC :</label>
