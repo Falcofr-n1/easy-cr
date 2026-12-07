@@ -458,10 +458,12 @@
         'Metro_1':  { bg: '#FFCD00', text: '#000000', label: 'Ligne 1' },
         'Metro_2':  { bg: '#003CA6', text: '#FFFFFF', label: 'Ligne 2' },
         'Metro_3':  { bg: '#837902', text: '#FFFFFF', label: 'Ligne 3' },
+        'Metro_3bis': { bg: '#98D4E2', text: '#000000', label: 'Ligne 3bis' },
         'Metro_4':  { bg: '#CF009E', text: '#FFFFFF', label: 'Ligne 4' },
         'Metro_5':  { bg: '#FF7E2E', text: '#000000', label: 'Ligne 5' },
         'Metro_6':  { bg: '#6ECA97', text: '#000000', label: 'Ligne 6' },
         'Metro_7':  { bg: '#FA9ABA', text: '#000000', label: 'Ligne 7' },
+        'Metro_7bis': { bg: '#6ECA97', text: '#000000', label: 'Ligne 7bis' },
         'Metro_8':  { bg: '#E19BDF', text: '#000000', label: 'Ligne 8' },
         'Metro_9':  { bg: '#B6BD00', text: '#000000', label: 'Ligne 9' },
         'Metro_10': { bg: '#C9910D', text: '#000000', label: 'Ligne 10' },
@@ -516,6 +518,9 @@
             'Réaumur - Sébastopol', 'Arts et Métiers', 'Temple', 'République', 'Parmentier',
             'Rue Saint-Maur', 'Père Lachaise', 'Gambetta', 'Porte de Bagnolet', 'Gallieni'
         ],
+        'Metro_3bis': [
+            'Gambetta', 'Pelleport', 'Saint-Fargeau', 'Porte des Lilas'
+        ],
         'Metro_4': [
             'Porte de Clignancourt', 'Simplon', 'Marcadet - Poissonniers', 'Château Rouge',
             'Barbès - Rochechouart', 'Gare du Nord', 'Gare de l\'Est', 'Château d\'Eau',
@@ -551,6 +556,9 @@
             'Les Gobelins', 'Place d\'Italie', 'Tolbiac', 'Maison Blanche', 'Le Kremlin-Bicêtre',
             'Villejuif - Léo Lagrange', 'Villejuif - Paul Vaillant-Couturier', 'Villejuif - Louis Aragon',
             'Porte d\'Italie', 'Porte de Choisy', 'Porte d\'Ivry', 'Pierre et Marie Curie', 'Mairie d\'Ivry'
+        ],
+        'Metro_7bis': [
+            'Louis Blanc', 'Jaurès', 'Bolivar', 'Buttes Chaumont', 'Botzaris', 'Place des Fêtes', 'Danube', 'Pré-Saint-Gervais'
         ],
         'Metro_8': [
             'Balard', 'Lourmel', 'Boucicaut', 'Félix Faure', 'Commerce', 'La Motte-Picquet - Grenelle',
@@ -733,11 +741,12 @@
                 return [...LIEUX_PAR_LIGNE[`Metro_${ligne}`]];
             }
             const allMetro = [];
-            for (let i = 1; i <= 14; i++) {
-                (LIEUX_PAR_LIGNE[`Metro_${i}`] || []).forEach(st => {
+            const metroKeys = ['1', '2', '3', '3bis', '4', '5', '6', '7', '7bis', '8', '9', '10', '11', '12', '13', '14'];
+            metroKeys.forEach(k => {
+                (LIEUX_PAR_LIGNE[`Metro_${k}`] || []).forEach(st => {
                     if (!allMetro.includes(st)) allMetro.push(st);
                 });
-            }
+            });
             return allMetro;
         }
 
@@ -1026,9 +1035,9 @@
         if (reseau === 'RER') {
             ['A', 'B'].forEach(l => ligneSelect.options.add(new Option(l, l)));
         } else if (reseau === 'Metro') {
-            for (let i = 1; i <= 14; i++) {
-                ligneSelect.options.add(new Option(i.toString(), i.toString()));
-            }
+            ['1', '2', '3', '3bis', '4', '5', '6', '7', '7bis', '8', '9', '10', '11', '12', '13', '14'].forEach(l => {
+                ligneSelect.options.add(new Option(l, l));
+            });
         }
     }
 
