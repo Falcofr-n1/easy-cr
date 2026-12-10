@@ -451,9 +451,9 @@
                     </th>
                 </tr>
                 <tr id="rowMetroChrono" style="display:none;">
-                    <td class="cr-value" colspan="2" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 10px 8px;">
+                    <td class="cr-value" colspan="2" align="center" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 10px 8px; text-align: center;">
                         <font face="Calibri, sans-serif" color="#1A1A1A">
-                            <div id="outMetroTimeline" style="width: 100%; padding-bottom: 4px;"></div>
+                            <div id="outMetroTimeline" align="center" style="width: 100%; text-align: center; padding-bottom: 4px;"></div>
                             <div id="outDureesUnderMetro" style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #CBD5E1;"></div>
                         </font>
                     </td>
@@ -2606,270 +2606,225 @@
             }
 
             window.__lastTimelineData = { stations, palette };
-            const renderedPreview = renderMetroTimelineToDataUrl(stations, palette, 960);
+            const renderedPreview = renderMetroTimelineToDataUrl(stations, palette, 1000);
             document.getElementById('outMetroTimeline').innerHTML = (renderedPreview && renderedPreview.dataUrl)
-                ? `<img src="${renderedPreview.dataUrl}" alt="Chronologie OT" style="display: block; width: 100%; max-width: 100%; height: auto; border: 0;">`
+                ? `<table width="100%" cellspacing="0" cellpadding="0" border="0" style="width: 100%; border-collapse: collapse;"><tr><td align="center" valign="middle" style="text-align: center; padding: 0;"><img src="${renderedPreview.dataUrl}" width="${renderedPreview.width}" height="${renderedPreview.height}" alt="Chronologie OT" border="0" style="display: block; margin: 0 auto; width: 100%; max-width: ${renderedPreview.width}px; height: auto; border: 0; outline: none;"></td></tr></table>`
                 : buildHorizontalMetroTimelineHtml(stations, palette);
 
             const durs = computeAllDurations();
-            const dureeItems = [
-                { label: 'Mise à dispo RATP', val: durs.miseDispo },
-                { label: 'Préparation Industriel', val: durs.prepaIndus },
-                { label: 'Production', val: durs.production },
-                { label: 'Remise en conf Exploitation', val: durs.remiseConf },
-                { label: 'Marge', val: durs.marge }
-            ].filter(item => item.val !== null);
+            const rowMetroChrono = document.getElementById('rowMetroChrono');
+            const outDureesUnderMetro = document.getElementById('outDureesUnderMetro');
+            const hasAnyDuration = Object.values(durs).some(v => v !== null);
 
-            let dureesHtml = '';
-            if (dureeItems.length > 0) {
-                const durColWidth = (100 / dureeItems.length).toFixed(2);
-                dureesHtml = `<table width="100%" cellspacing="0" cellpadding="0" border="0" style="width: 100%; border-collapse: collapse;"><tr>`;
+            if (stations.length > 0 || hasAnyDuration) {
+                rowMetroChrono.style.display = '';
+                const dureeItems = [
+                    { label: 'Mise à dispo RATP', val: durs.miseDispo },
+                    { label: 'Préparation Industriel', val: durs.prepaIndus },
+                    { label: 'Production', val: durs.production },
+                    { label: 'Remise en conf Exploitation', val: durs.remiseConf },
+                    { label: 'Marge', val: durs.marge }
+                ];
+                let dureesHtml = `<table width="100%" cellspacing="0" cellpadding="0" border="0" style="width: 100%; border-collapse: collapse; table-layout: fixed;"><tr>`;
                 dureeItems.forEach(item => {
-                    const isNeg = item.val < 0;
-                    const valTxt = `${item.val} min`;
-                    const valColor = isNeg ? '#DC2626' : palette.bodyText;
+                    const txt = item.val !== null ? `${item.val} min` : '-';
                     dureesHtml += `
-                        <td width="${durColWidth}%" align="center" valign="middle" bgcolor="${palette.labelBg}" style="width: ${durColWidth}%; background-color: ${palette.labelBg}; border: 1px solid ${palette.border}; padding: 5px 4px; text-align: center;">
-                            <div style="font-size: 10px; color: ${palette.bodyText};"><font face="Calibri, sans-serif" color="${palette.bodyText}">${escapeHtml(item.label)}</font></div>
-                            <div style="font-size: 12px; font-weight: bold; color: ${valColor}; margin-top: 2px;"><font class="${isNeg ? 'keep-color' : ''}" face="Calibri, sans-serif" color="${valColor}">${escapeHtml(valTxt)}</font></div>
+                        <td width="20%" align="center" valign="middle" bgcolor="${palette.labelBg}" style="width: 20%; background-color: ${palette.labelBg}; color: ${palette.bodyText}; border: 1px solid ${palette.border}; padding: 6px 4px; text-align: center;">
+                            <div style="font-size: 10px; opacity: 0.8; margin-bottom: 2px;"><font face="Calibri, sans-serif" color="${palette.bodyText}">${escapeHtml(item.label)}</font></div>
+                            <div style="font-size: 12px; font-weight: bold;"><font face="Calibri, sans-serif" color="${palette.bodyText}">${escapeHtml(txt)}</font></div>
                         </td>
                     `;
                 });
                 dureesHtml += `</tr></table>`;
+                outDureesUnderMetro.innerHTML = dureesHtml;
+            } else {
+                rowMetroChrono.style.display = 'none';
+                outDureesUnderMetro.innerHTML = '';
             }
 
-            const outDureesUnderMetro = document.getElementById('outDureesUnderMetro');
-            outDureesUnderMetro.innerHTML = dureesHtml;
-            outDureesUnderMetro.style.display = dureeItems.length > 0 ? 'block' : 'none';
-            outDureesUnderMetro.style.borderTopColor = palette.border;
-
-            document.getElementById('rowMetroChrono').style.display = (stations.length > 0 || dureeItems.length > 0) ? '' : 'none';
-
-            if (heurePcc) {
-                let pccHtml = `${heurePcc} — `;
+            // Appel PCC
+            const rowAppelPcc = document.getElementById('rowAppelPcc');
+            const outAppelPcc = document.getElementById('outAppelPcc');
+            if (heurePcc || (bilanPcc === 'Anomalie' && detailPcc)) {
+                rowAppelPcc.style.display = '';
                 if (bilanPcc === 'Anomalie') {
-                    pccHtml += isRerA
-                        ? `<span style="background-color: #FACC15; padding: 1px 4px;"><font class="keep-color" color="#1A1A1A"><b>Anomalie</b></font></span>`
-                        : `<font class="keep-color" color="#DC2626"><b>Anomalie</b></font>`;
+                    const prefix = heurePcc ? `${escapeHtml(heurePcc)} &mdash; ` : '';
+                    outAppelPcc.innerHTML = `<span style="color: #DC2626; font-weight: bold;"><font class="keep-color" face="Calibri, sans-serif" color="#DC2626">${prefix}Anomalie</font></span>`;
                 } else {
-                    pccHtml += `RAS`;
+                    outAppelPcc.innerHTML = `${escapeHtml(heurePcc)} &mdash; RAS`;
                 }
-                document.getElementById('outAppelPcc').innerHTML = pccHtml;
-                document.getElementById('rowAppelPcc').style.display = '';
             } else {
-                document.getElementById('outAppelPcc').innerHTML = '';
-                document.getElementById('rowAppelPcc').style.display = 'none';
+                rowAppelPcc.style.display = 'none';
+                outAppelPcc.innerHTML = '';
             }
 
-            // Collecte des activités (liées aux zones d'activité + éventuelles complémentaires)
-            const ceByActMap = getChefEssaiByActivityMap();
-            const activiteBlocks = Array.from(document.querySelectorAll('#activitesContainer .activite-block'));
-            const activitesRemplies = activiteBlocks
-                .map((blk, idx) => {
-                    const actId = blk.dataset.actId || '';
-                    const linkedZoneId = blk.dataset.linkedZone || '';
-                    let zoneIndex = null;
-                    let titre = '';
-
-                    if (linkedZoneId) {
-                        const zMatch = allZones.find(z => z.id === linkedZoneId);
-                        if (zMatch) {
-                            zoneIndex = zMatch.index;
-                            titre = zMatch.travaux;
-                        }
-                    } else {
-                        const titreInput = blk.querySelector('.activite-titre');
-                        titre = titreInput ? titreInput.value.trim() : '';
-                    }
-
-                    return {
-                        actId: actId,
-                        index: idx + 1,
-                        zoneIndex: zoneIndex,
-                        titre: titre,
-                        chefEssaiList: ceByActMap[actId] || [],
-                        docRefHtml: buildActivityDocRefInlineHtml(blk, palette),
-                        texte: blk.querySelector('.activite-texte').value.trim(),
-                        obsHtml: buildActivityObservationsHtml(blk, palette),
-                        tablesHtml: buildActivityTablesHtml(blk, palette)
-                    };
-                })
-                .filter(a => a.texte || a.obsHtml || a.tablesHtml || a.docRefHtml || a.chefEssaiList.length > 0 || (a.titre && a.zoneIndex !== null && allZones.length > 1));
-
-            document.querySelectorAll('#crMainTable tr.dynamic-activite-row').forEach(r => r.remove());
-
-            const rowActions = document.getElementById('rowActions');
-            const outSingleActionHeader = document.getElementById('outSingleActionHeader');
-            const outSingleActionCe = document.getElementById('outSingleActionCe');
-            const outSingleActionDoc = document.getElementById('outSingleActionDoc');
-            const outActionsWrap = document.getElementById('outActionsWrap');
-            const outActions = document.getElementById('outActions');
-            const outActionsObs = document.getElementById('outActionsObs');
-            const outActionsTables = document.getElementById('outActionsTables');
-            const rowModifHeaderRef = document.getElementById('rowModifProgrammeHeader');
-
-            const buildCeInlineTag = (ceEntries) => {
-                if (!ceEntries || ceEntries.length === 0) return '';
-                const formatted = ceEntries.map(e => e.loc ? `${e.name} (${e.loc})` : e.name).join(', ');
-                return `<div style="margin-top: 4px;"><span style="display: inline-block; background-color: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; font-size: 11px; font-weight: bold; padding: 1px 6px; border-radius: 4px;"><font class="keep-color" face="Calibri, sans-serif" color="#92400E">Chef d'essai : ${escapeHtml(formatted)}</font></span></div>`;
-            };
-
-            if (activitesRemplies.length === 0) {
-                outActions.innerText = '';
-                outSingleActionCe.innerHTML = '';
-                outSingleActionDoc.innerHTML = '';
-                outSingleActionDoc.style.display = 'none';
-                outActionsObs.innerHTML = '';
-                outActionsTables.innerHTML = '';
-                rowActions.style.display = 'none';
-            } else if (activitesRemplies.length === 1) {
-                const act = activitesRemplies[0];
-                outSingleActionHeader.innerText = act.titre
-                    ? `Action(s) réalisée(s) — ${act.titre} :`
-                    : `Action(s) réalisée(s) :`;
-                outSingleActionCe.innerHTML = buildCeInlineTag(act.chefEssaiList);
-
-                if (act.docRefHtml) {
-                    outSingleActionDoc.innerHTML = act.docRefHtml;
-                    outSingleActionDoc.style.display = 'block';
-                } else {
-                    outSingleActionDoc.innerHTML = '';
-                    outSingleActionDoc.style.display = 'none';
-                }
-
-                if (act.texte) {
-                    outActions.innerText = act.texte;
-                    outActionsWrap.style.display = '';
-                } else {
-                    outActions.innerText = '';
-                    outActionsWrap.style.display = 'none';
-                }
-                outActionsTables.innerHTML = act.tablesHtml;
-                outActionsObs.innerHTML = act.obsHtml;
-                rowActions.style.display = '';
-            } else {
-                rowActions.style.display = 'none';
-                activitesRemplies.forEach((act, idx) => {
-                    const tr = document.createElement('tr');
-                    tr.className = 'dynamic-activite-row';
-                    let enteteAct = '';
-                    if (act.zoneIndex !== null) {
-                        enteteAct = act.titre
-                            ? `Zone d'activité ${act.zoneIndex} — ${escapeHtml(act.titre)}`
-                            : `Zone d'activité ${act.zoneIndex}`;
-                    } else {
-                        enteteAct = act.titre
-                            ? `Activité ${idx + 1} — ${escapeHtml(act.titre)}`
-                            : `Activité ${idx + 1}`;
-                    }
-                    const ceTag = buildCeInlineTag(act.chefEssaiList);
-                    const docBlock = act.docRefHtml
-                        ? `<div style="margin-top: 4px;">${act.docRefHtml}</div>`
-                        : '';
-                    const texteBloc = act.texte ? `<br><span style="white-space: pre-wrap;">${escapeHtml(act.texte)}</span>` : '';
-                    tr.innerHTML = `
-                        <td class="cr-value" colspan="2" bgcolor="${palette.valueBg}" style="background-color: ${palette.valueBg}; color: ${palette.bodyText}; border: 1px solid ${palette.border}; padding: 8px 12px;">
-                            <font face="Calibri, sans-serif" color="${palette.bodyText}">
-                                <div><strong>${enteteAct} :</strong>${ceTag}${docBlock}</div>
-                                ${texteBloc}${act.tablesHtml}${act.obsHtml}
-                            </font>
-                        </td>
-                    `;
-                    rowModifHeaderRef.parentNode.insertBefore(tr, rowModifHeaderRef);
-                });
-            }
-
-            const modifProgText = document.getElementById('modifProgramme').value.trim();
-            const rowModifHeader = document.getElementById('rowModifProgrammeHeader');
-            const rowModifBody = document.getElementById('rowModifProgramme');
-            if (isModifProgrammeOpen && modifProgText) {
-                document.getElementById('outModifProgramme').innerText = modifProgText;
-                rowModifHeader.style.display = 'table-row';
-                rowModifBody.style.display = 'table-row';
-            } else {
-                rowModifHeader.style.display = 'none';
-                rowModifBody.style.display = 'none';
-            }
-
+            // Détail Anomalie PCC
             const rowPccDetail = document.getElementById('rowPccDetail');
-            const cellPccDetail = document.getElementById('cellPccDetail');
-            const fontPccDetail = document.getElementById('fontPccDetail');
+            const outPccDetail = document.getElementById('outPccDetail');
             if (bilanPcc === 'Anomalie' && detailPcc) {
-                const pccBg = isRerA ? '#FACC15' : '#DC2626';
-                const pccFg = isRerA ? '#1A1A1A' : '#FFFFFF';
-                cellPccDetail.setAttribute('bgcolor', pccBg);
-                cellPccDetail.style.backgroundColor = pccBg;
-                cellPccDetail.style.color = pccFg;
-                fontPccDetail.setAttribute('color', pccFg);
-                document.getElementById('outPccDetail').innerText = detailPcc;
-                rowPccDetail.style.display = 'table-row';
+                rowPccDetail.style.display = '';
+                outPccDetail.innerText = detailPcc;
             } else {
                 rowPccDetail.style.display = 'none';
+                outPccDetail.innerText = '';
             }
 
+            // Activités & Observations
+            const ceByAct = getChefEssaiByActivityMap();
+            const activiteBlocks = Array.from(document.querySelectorAll('#activitesContainer .activite-block'));
+            const renderedActivities = activiteBlocks.map(blk => {
+                const actId = blk.dataset.actId;
+                const linkedZoneId = blk.dataset.linkedZone || '';
+                let title = '';
+                if (linkedZoneId) {
+                    const zObj = allZones.find(z => z.id === linkedZoneId);
+                    title = zObj ? zObj.travaux : '';
+                } else {
+                    title = blk.querySelector('.activite-titre')?.value.trim() || '';
+                }
+                const text = blk.querySelector('.activite-texte')?.value.trim() || '';
+                const tablesHtml = buildActivityTablesHtml(blk, palette);
+                const obsHtml = buildActivityObservationsHtml(blk, palette);
+                const docHtml = buildActivityDocRefInlineHtml(blk, palette);
+                const ceEntries = ceByAct[actId] || [];
+                const ceFormatted = ceEntries.map(e => e.loc ? `${e.name} (${e.loc})` : e.name).join(', ');
+                const ceHtml = ceFormatted
+                    ? `<span style="display: inline-block; background-color: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; font-size: 11px; font-weight: bold; padding: 1px 7px; border-radius: 4px;"><font class="keep-color" face="Calibri, sans-serif" color="#92400E">Chef d'essai : ${escapeHtml(ceFormatted)}</font></span>`
+                    : '';
+
+                return { title, text, tablesHtml, obsHtml, docHtml, ceHtml };
+            }).filter(a => a.title || a.text || a.tablesHtml || a.obsHtml || a.docHtml || a.ceHtml);
+
+            const rowActionsHeader = document.getElementById('rowActionsHeader');
+            const rowActions = document.getElementById('rowActions');
+
+            if (renderedActivities.length === 0) {
+                rowActionsHeader.style.display = 'none';
+                rowActions.style.display = 'none';
+            } else if (renderedActivities.length === 1) {
+                const act = renderedActivities[0];
+                rowActionsHeader.style.display = '';
+                rowActions.style.display = '';
+
+                document.getElementById('outSingleActionHeader').innerText = act.title
+                    ? `Action(s) réalisée(s) — ${act.title} :`
+                    : `Action(s) réalisée(s) :`;
+
+                const singleCeEl = document.getElementById('outSingleActionCe');
+                singleCeEl.innerHTML = act.ceHtml ? `<div style="margin-top: 4px;">${act.ceHtml}</div>` : '';
+
+                const singleDocEl = document.getElementById('outSingleActionDoc');
+                if (act.docHtml) {
+                    singleDocEl.innerHTML = act.docHtml;
+                    singleDocEl.style.display = 'block';
+                } else {
+                    singleDocEl.innerHTML = '';
+                    singleDocEl.style.display = 'none';
+                }
+
+                const actionsWrap = document.getElementById('outActionsWrap');
+                const outActions = document.getElementById('outActions');
+                if (act.text) {
+                    outActions.innerText = act.text;
+                    actionsWrap.style.display = 'inline';
+                } else {
+                    outActions.innerText = '';
+                    actionsWrap.style.display = 'none';
+                }
+
+                document.getElementById('outActionsTables').innerHTML = act.tablesHtml;
+                document.getElementById('outActionsObs').innerHTML = act.obsHtml;
+            } else {
+                rowActionsHeader.style.display = '';
+                rowActions.style.display = '';
+
+                document.getElementById('outSingleActionHeader').innerHTML = renderedActivities.map((act, idx) => {
+                    const headerTitle = act.title
+                        ? `Action(s) réalisée(s) — ${escapeHtml(act.title)} :`
+                        : `Action(s) réalisée(s) ${idx + 1} :`;
+                    const ceBlock = act.ceHtml ? `<div style="margin-top: 4px;">${act.ceHtml}</div>` : '';
+                    const docBlock = act.docHtml ? `<div style="margin-top: 4px;">${act.docHtml}</div>` : '';
+                    const textBlock = act.text ? `<div style="margin-top: 6px; font-weight: normal; white-space: pre-wrap;">${escapeHtml(act.text)}</div>` : '';
+                    const sepStyle = idx > 0 ? `margin-top: 10px; padding-top: 10px; border-top: 1px dashed ${palette.border};` : '';
+                    return `<div style="${sepStyle}"><div><strong>${headerTitle}</strong></div>${ceBlock}${docBlock}${textBlock}${act.tablesHtml}${act.obsHtml}</div>`;
+                }).join('');
+
+                document.getElementById('outSingleActionCe').innerHTML = '';
+                const singleDocEl = document.getElementById('outSingleActionDoc');
+                singleDocEl.innerHTML = '';
+                singleDocEl.style.display = 'none';
+                document.getElementById('outActionsWrap').style.display = 'none';
+                document.getElementById('outActionsTables').innerHTML = '';
+                document.getElementById('outActionsObs').innerHTML = '';
+            }
+
+            // Modification du programme de la nuit prochaine
+            const modifProg = document.getElementById('modifProgramme')?.value.trim() || '';
+            const rowModifHeader = document.getElementById('rowModifProgrammeHeader');
+            const rowModif = document.getElementById('rowModifProgramme');
+            if (isModifProgrammeOpen && modifProg) {
+                rowModifHeader.style.display = '';
+                rowModif.style.display = '';
+                document.getElementById('outModifProgramme').innerText = modifProg;
+            } else {
+                rowModifHeader.style.display = 'none';
+                rowModif.style.display = 'none';
+                document.getElementById('outModifProgramme').innerText = '';
+            }
+
+            // Application de la palette couleur de la ligne sur le tableau principal
             const mainTable = document.getElementById('crMainTable');
-            if (mainTable) mainTable.style.border = `1px solid ${palette.border}`;
-
-            document.querySelectorAll('#apercuHtml th.cr-header').forEach(th => {
-                th.setAttribute('bgcolor', palette.headerBg);
-                th.style.backgroundColor = palette.headerBg;
-                th.style.color = palette.headerText;
-                th.style.borderColor = palette.border;
-                th.querySelectorAll('font').forEach(f => f.setAttribute('color', palette.headerText));
-            });
-
-            document.querySelectorAll('#apercuHtml td.cr-label').forEach(td => {
-                td.setAttribute('bgcolor', palette.labelBg);
-                td.style.backgroundColor = palette.labelBg;
-                td.style.color = palette.bodyText;
-                td.style.borderColor = palette.border;
-                td.querySelectorAll('font').forEach(f => {
-                    if (!f.classList.contains('keep-color')) f.setAttribute('color', palette.bodyText);
+            if (mainTable) {
+                mainTable.style.borderColor = palette.border;
+                mainTable.querySelectorAll('th.cr-header').forEach(th => {
+                    th.setAttribute('bgcolor', palette.headerBg);
+                    th.style.backgroundColor = palette.headerBg;
+                    th.style.color = palette.headerText;
+                    th.style.borderColor = palette.border;
+                    th.querySelectorAll('font').forEach(f => f.setAttribute('color', palette.headerText));
                 });
-            });
-
-            document.querySelectorAll('#apercuHtml td.cr-value').forEach(td => {
-                td.setAttribute('bgcolor', palette.valueBg);
-                td.style.backgroundColor = palette.valueBg;
-                td.style.color = palette.bodyText;
-                td.style.borderColor = palette.border;
-                td.querySelectorAll('font').forEach(f => {
-                    if (!f.classList.contains('keep-color')) f.setAttribute('color', palette.bodyText);
+                mainTable.querySelectorAll('td.cr-label').forEach(td => {
+                    td.setAttribute('bgcolor', palette.labelBg);
+                    td.style.backgroundColor = palette.labelBg;
+                    td.style.color = palette.bodyText;
+                    td.style.borderColor = palette.border;
+                    td.querySelectorAll('font:not(.keep-color)').forEach(f => f.setAttribute('color', palette.bodyText));
                 });
-            });
+                mainTable.querySelectorAll('td.cr-value').forEach(td => {
+                    td.setAttribute('bgcolor', palette.valueBg);
+                    td.style.backgroundColor = palette.valueBg;
+                    td.style.color = palette.bodyText;
+                    td.style.borderColor = palette.border;
+                    td.querySelectorAll('font:not(.keep-color)').forEach(f => f.setAttribute('color', palette.bodyText));
+                });
+            }
 
             saveDraftToLocal();
         } catch (err) {
-            console.error('Erreur lors de la mise à jour du CR :', err);
+            console.error('Erreur lors de la mise à jour du CR:', err);
         }
     }
 
     function saveDraftToLocal() {
         try {
-            const zones = Array.from(document.querySelectorAll('#zonesContainer .zone-block')).map(zb => ({
-                id: zb.dataset.zoneId || '',
-                travaux: zb.querySelector('.zone-travaux-input')?.value || '',
-                lieux: Array.from(zb.querySelectorAll('.lieux-list .lieu-row')).map(row => ({
-                    sel: row.querySelector('.lieu-select')?.value || '',
-                    cust: row.querySelector('.lieu-custom')?.value || ''
+            const periodeChecked = document.querySelector('input[name="periode"]:checked');
+            const zones = Array.from(document.querySelectorAll('#zonesContainer .zone-block')).map(zBlock => ({
+                id: zBlock.dataset.zoneId,
+                travaux: zBlock.querySelector('.zone-travaux-input')?.value || '',
+                lieux: Array.from(zBlock.querySelectorAll('.lieux-list .lieu-row')).map(r => ({
+                    sel: r.querySelector('.lieu-select')?.value || '',
+                    cust: r.querySelector('.lieu-custom')?.value || ''
                 }))
             }));
 
-            const ratps = Array.from(document.querySelectorAll('#ratpContainer .ratp-row')).map(row => ({
-                name: row.querySelector('.ratp-input')?.value || '',
-                ceLieuSel: row.querySelector('.ce-lieu-select')?.value || '',
-                ceLieuCust: row.querySelector('.ce-lieu-custom')?.value || '',
-                ceTypeSel: row.querySelector('.ce-type-select')?.value || '',
-                ceTypeCust: row.querySelector('.ce-type-custom')?.value || '',
-                ceActs: Array.from(row.querySelectorAll('.ce-activities-list input[type="checkbox"]:checked')).map(cb => cb.value)
-            }));
-            const industriels = Array.from(document.querySelectorAll('#industrielsContainer .industriel-row')).map(row => ({
-                name: row.querySelector('.industriel-input')?.value || '',
-                ceLieuSel: row.querySelector('.ce-lieu-select')?.value || '',
-                ceLieuCust: row.querySelector('.ce-lieu-custom')?.value || '',
-                ceTypeSel: row.querySelector('.ce-type-select')?.value || '',
-                ceTypeCust: row.querySelector('.ce-type-custom')?.value || '',
-                ceActs: Array.from(row.querySelectorAll('.ce-activities-list input[type="checkbox"]:checked')).map(cb => cb.value)
+            const collectTeam = (selector, inputClass) => Array.from(document.querySelectorAll(selector)).map(row => ({
+                name: row.querySelector(inputClass)?.value || '',
+                ceOpen: row.dataset.ceOpen === 'true',
+                checkedActs: Array.from(row.querySelectorAll('.ce-activities-list input[type="checkbox"]:checked')).map(cb => cb.value),
+                lieuSel: row.querySelector('.ce-lieu-select')?.value || '',
+                lieuCust: row.querySelector('.ce-lieu-custom')?.value || '',
+                typeSel: row.querySelector('.ce-type-select')?.value || '',
+                typeCust: row.querySelector('.ce-type-custom')?.value || ''
             }));
 
             const activites = Array.from(document.querySelectorAll('#activitesContainer .activite-block')).map(blk => ({
@@ -2877,29 +2832,26 @@
                 linkedZone: blk.dataset.linkedZone || '',
                 titre: blk.querySelector('.activite-titre')?.value || '',
                 texte: blk.querySelector('.activite-texte')?.value || '',
-                observations: Array.from(blk.querySelectorAll('.observation-row')).map(row => ({
-                    type: row.dataset.type || 'technique',
-                    stoppee: row.dataset.stoppee || 'Non',
-                    text: row.querySelector('.observation-input')?.value || '',
-                    docCode: row.querySelector('.doc-code-input')?.value || '',
-                    docTitle: row.querySelector('.doc-title-input')?.value || ''
+                observations: Array.from(blk.querySelectorAll('.observation-row')).map(oRow => ({
+                    type: oRow.dataset.type || 'technique',
+                    stoppee: oRow.dataset.stoppee || 'Non',
+                    text: oRow.querySelector('.observation-input')?.value || '',
+                    docCode: oRow.querySelector('.doc-code-input')?.value || '',
+                    docTitle: oRow.querySelector('.doc-title-input')?.value || ''
                 })),
-                tables: Array.from(blk.querySelectorAll('.custom-table-wrapper')).map(wrapper =>
-                    Array.from(wrapper.querySelectorAll('tbody tr')).map(tr =>
+                tables: Array.from(blk.querySelectorAll('.custom-table-wrapper')).map(w =>
+                    Array.from(w.querySelectorAll('tbody tr')).map(tr =>
                         Array.from(tr.querySelectorAll('input')).map(inp => inp.value)
                     )
                 )
             }));
 
-            const draft = {
+            const state = {
+                periode: periodeChecked ? periodeChecked.value : 'Nuit',
                 dateSaisie: document.getElementById('dateSaisie')?.value || '',
-                periode: document.querySelector('input[name="periode"]:checked')?.value || 'Nuit',
                 reseau: document.getElementById('reseau')?.value || '',
                 ligne: document.getElementById('ligne')?.value || '',
                 systeme: document.getElementById('systeme')?.value || '',
-                zones: zones,
-                ratps: ratps,
-                industriels: industriels,
                 numeroOtTx: document.getElementById('numeroOtTx')?.value || '',
                 finExploitation: document.getElementById('finExploitation')?.value || '',
                 obtentionRef: document.getElementById('obtentionRef')?.value || '',
@@ -2910,307 +2862,242 @@
                 heurePcc: document.getElementById('heurePcc')?.value || '',
                 bilanPcc: document.getElementById('bilanPcc')?.value || 'RAS',
                 detailPcc: document.getElementById('detailPcc')?.value || '',
-                activites: activites,
                 isModifProgrammeOpen: isModifProgrammeOpen,
-                modifProgramme: document.getElementById('modifProgramme')?.value || ''
+                modifProgramme: document.getElementById('modifProgramme')?.value || '',
+                zones,
+                ratp: collectTeam('#ratpContainer .ratp-row', '.ratp-input'),
+                industriels: collectTeam('#industrielsContainer .industriel-row', '.industriel-input'),
+                activites
             };
-            localStorage.setItem('cr_ratp_draft_v3', JSON.stringify(draft));
+            localStorage.setItem('cr_ratp_draft_v3', JSON.stringify(state));
         } catch (e) {}
     }
 
     function restoreDraftFromLocal() {
         try {
             const raw = localStorage.getItem('cr_ratp_draft_v3');
-            if (!raw) return;
-            const d = JSON.parse(raw);
-            if (d.dateSaisie) document.getElementById('dateSaisie').value = d.dateSaisie;
-            if (d.periode) {
-                const rad = document.querySelector(`input[name="periode"][value="${d.periode}"]`);
+            if (!raw) {
+                const today = new Date();
+                document.getElementById('dateSaisie').value = today.toISOString().split('T')[0];
+                return;
+            }
+            const state = JSON.parse(raw);
+            if (!state) return;
+
+            if (state.periode) {
+                const rad = document.querySelector(`input[name="periode"][value="${state.periode}"]`);
                 if (rad) rad.checked = true;
             }
-            if (d.reseau) {
-                document.getElementById('reseau').value = d.reseau;
+            if (state.dateSaisie) document.getElementById('dateSaisie').value = state.dateSaisie;
+            if (state.reseau) {
+                document.getElementById('reseau').value = state.reseau;
                 updateLigneOptions();
             }
-            if (d.ligne) {
-                document.getElementById('ligne').value = d.ligne;
+            if (state.ligne) {
+                document.getElementById('ligne').value = state.ligne;
+                updateSystemeOptions();
             }
-            updateSystemeOptions();
-            if (d.systeme) document.getElementById('systeme').value = d.systeme;
+            if (state.systeme) document.getElementById('systeme').value = state.systeme;
 
-            if (Array.isArray(d.zones) && d.zones.length > 0) {
-                const firstZb = document.querySelector('#zonesContainer .zone-block');
-                const firstAct = document.querySelector('#activitesContainer .activite-block');
-                if (d.zones[0].id && firstZb && firstAct) {
-                    firstZb.dataset.zoneId = d.zones[0].id;
-                    firstAct.dataset.linkedZone = d.zones[0].id;
-                    firstAct.dataset.actId = `act-${d.zones[0].id}`;
-                }
+            ['numeroOtTx', 'finExploitation', 'obtentionRef', 'debutProd', 'arretProd', 'restitutionRef', 'heureLimite', 'heurePcc', 'detailPcc'].forEach(id => {
+                if (state[id] !== undefined) document.getElementById(id).value = state[id];
+            });
 
-                for (let i = 1; i < d.zones.length; i++) {
-                    addZoneBlock(d.zones[i].id || null);
-                }
+            if (state.bilanPcc) {
+                document.getElementById('bilanPcc').value = state.bilanPcc;
+                togglePccDetail();
+            }
 
-                const zBlocks = document.querySelectorAll('#zonesContainer .zone-block');
-                d.zones.forEach((zData, zIdx) => {
-                    const zb = zBlocks[zIdx];
-                    if (!zb) return;
-                    const travInp = zb.querySelector('.zone-travaux-input');
-                    if (travInp && zData.travaux) travInp.value = zData.travaux;
+            if (state.isModifProgrammeOpen) {
+                toggleModifProgramme();
+                if (state.modifProgramme) document.getElementById('modifProgramme').value = state.modifProgramme;
+            }
 
-                    if (Array.isArray(zData.lieux)) {
-                        const addBtn = zb.querySelector('.btn-add-lieu');
-                        while (zb.querySelectorAll('.lieux-list .lieu-row').length < zData.lieux.length) {
-                            addLieuField(addBtn);
+            if (Array.isArray(state.zones) && state.zones.length > 0) {
+                state.zones.forEach((z, zIdx) => {
+                    if (zIdx > 0) addZoneBlock(z.id);
+                    const zBlock = document.querySelectorAll('#zonesContainer .zone-block')[zIdx];
+                    if (!zBlock) return;
+                    if (z.id) zBlock.dataset.zoneId = z.id;
+                    const travInp = zBlock.querySelector('.zone-travaux-input');
+                    if (travInp) travInp.value = z.travaux || '';
+
+                    if (Array.isArray(z.lieux) && z.lieux.length > 0) {
+                        const btnAdd = zBlock.querySelector('.btn-add-lieu');
+                        for (let i = 1; i < z.lieux.length; i++) {
+                            addLieuField(btnAdd);
                         }
                         refreshLieuControls();
-                        const rows = zb.querySelectorAll('.lieux-list .lieu-row');
-                        zData.lieux.forEach((lData, lIdx) => {
-                            const row = rows[lIdx];
-                            if (!row) return;
-                            const sel = row.querySelector('.lieu-select');
-                            const cust = row.querySelector('.lieu-custom');
-                            if (lData.sel) {
-                                sel.value = lData.sel;
-                                if (lData.sel === '__CUSTOM__') {
+                        const rows = zBlock.querySelectorAll('.lieux-list .lieu-row');
+                        z.lieux.forEach((l, lIdx) => {
+                            const r = rows[lIdx];
+                            if (!r) return;
+                            const sel = r.querySelector('.lieu-select');
+                            const cust = r.querySelector('.lieu-custom');
+                            if (l.sel) {
+                                sel.value = l.sel;
+                                if (l.sel === '__CUSTOM__' && cust) {
                                     cust.classList.remove('hidden');
-                                    cust.value = lData.cust || '';
+                                    cust.value = l.cust || '';
                                 }
+                                updateRowQuadrigrammeDisplay(r);
                             }
-                            updateRowQuadrigrammeDisplay(row);
                         });
                     }
                 });
             }
 
-            if (d.numeroOtTx) document.getElementById('numeroOtTx').value = d.numeroOtTx;
-            if (d.finExploitation) document.getElementById('finExploitation').value = d.finExploitation;
-            if (d.obtentionRef) document.getElementById('obtentionRef').value = d.obtentionRef;
-            if (d.debutProd) document.getElementById('debutProd').value = d.debutProd;
-            if (d.arretProd) document.getElementById('arretProd').value = d.arretProd;
-            if (d.restitutionRef) document.getElementById('restitutionRef').value = d.restitutionRef;
-            if (d.heureLimite) document.getElementById('heureLimite').value = d.heureLimite;
-            if (d.heurePcc) document.getElementById('heurePcc').value = d.heurePcc;
-            if (d.bilanPcc) {
-                document.getElementById('bilanPcc').value = d.bilanPcc;
-                togglePccDetail();
-            }
-            if (d.detailPcc) document.getElementById('detailPcc').value = d.detailPcc;
+            const restoreTeam = (items, addFn, containerSel, inputClass) => {
+                if (!Array.isArray(items) || items.length === 0) return;
+                for (let i = 1; i < items.length; i++) addFn();
+                refreshLieuControls();
+                const rows = document.querySelectorAll(containerSel);
+                items.forEach((item, idx) => {
+                    const row = rows[idx];
+                    if (!row) return;
+                    const inp = row.querySelector(inputClass);
+                    if (inp) inp.value = item.name || '';
+                    if (item.ceOpen) {
+                        row.dataset.ceOpen = 'true';
+                        row.querySelector('.ce-panel')?.classList.remove('hidden');
+                    }
+                    if (Array.isArray(item.checkedActs)) {
+                        row.querySelectorAll('.ce-activities-list input[type="checkbox"]').forEach(cb => {
+                            cb.checked = item.checkedActs.includes(cb.value);
+                        });
+                    }
+                    const lSel = row.querySelector('.ce-lieu-select');
+                    const lCust = row.querySelector('.ce-lieu-custom');
+                    if (lSel && item.lieuSel) {
+                        lSel.value = item.lieuSel;
+                        if (item.lieuSel === '__CUSTOM__' && lCust) {
+                            lCust.classList.remove('hidden');
+                            lCust.value = item.lieuCust || '';
+                        }
+                        updateCeSelectQuadrigrammeDisplay(lSel);
+                    }
+                    const tSel = row.querySelector('.ce-type-select');
+                    const tCust = row.querySelector('.ce-type-custom');
+                    if (tSel && item.typeSel) {
+                        tSel.value = item.typeSel;
+                        if (item.typeSel === '__CUSTOM__' && tCust) {
+                            tCust.classList.remove('hidden');
+                            tCust.value = item.typeCust || '';
+                        }
+                    }
+                });
+            };
 
-            if (Array.isArray(d.activites) && d.activites.length > 0) {
-                d.activites.forEach(actData => {
-                    let blk = null;
-                    if (actData.linkedZone) {
-                        blk = document.querySelector(`#activitesContainer .activite-block[data-linked-zone="${actData.linkedZone}"]`);
-                    } else {
+            restoreTeam(state.ratp, addRatpField, '#ratpContainer .ratp-row', '.ratp-input');
+            restoreTeam(state.industriels, addIndustrielField, '#industrielsContainer .industriel-row', '.industriel-input');
+
+            if (Array.isArray(state.activites) && state.activites.length > 0) {
+                state.activites.forEach(actData => {
+                    let blk = actData.linkedZone
+                        ? document.querySelector(`#activitesContainer .activite-block[data-linked-zone="${actData.linkedZone}"]`)
+                        : null;
+                    if (!blk && !actData.linkedZone) {
                         addExtraActiviteBlock();
                         const extras = document.querySelectorAll('#activitesContainer .activite-block:not([data-linked-zone])');
                         blk = extras[extras.length - 1];
-                        if (blk && actData.actId) blk.dataset.actId = actData.actId;
                     }
                     if (!blk) return;
-
-                    if (actData.titre && !actData.linkedZone) {
-                        const titreInp = blk.querySelector('.activite-titre');
-                        if (titreInp) titreInp.value = actData.titre;
-                    }
-                    if (actData.texte) blk.querySelector('.activite-texte').value = actData.texte;
+                    const tInp = blk.querySelector('.activite-titre');
+                    if (tInp) tInp.value = actData.titre || '';
+                    const txtArea = blk.querySelector('.activite-texte');
+                    if (txtArea) txtArea.value = actData.texte || '';
 
                     if (Array.isArray(actData.observations)) {
-                        const obsBtn = blk.querySelector('button[onclick*="addObservationField"]');
+                        const dummyBtn = blk.querySelector('.activite-texte');
                         actData.observations.forEach(obs => {
-                            if (!obsBtn) return;
-                            addObservationField(obsBtn, obs.type || 'technique');
-                            const rows = blk.querySelectorAll('.observation-row');
-                            const lastRow = rows[rows.length - 1];
-                            if (lastRow) {
-                                if (obs.type === 'documentaire') {
-                                    const codeInp = lastRow.querySelector('.doc-code-input');
-                                    const titleInp = lastRow.querySelector('.doc-title-input');
-                                    if (codeInp) codeInp.value = obs.docCode || '';
-                                    if (titleInp) titleInp.value = obs.docTitle || obs.text || '';
-                                } else {
-                                    const obsInp = lastRow.querySelector('.observation-input');
-                                    if (obsInp) obsInp.value = obs.text || '';
-                                    if (obs.type === 'securitaire' && obs.stoppee) {
-                                        const targetBtn = lastRow.querySelector(`.btn-stop-${obs.stoppee.toLowerCase()}`);
-                                        if (targetBtn) setObsStoppee(targetBtn, obs.stoppee);
-                                    }
+                            addObservationField(dummyBtn, obs.type || 'technique');
+                            const obsRows = blk.querySelectorAll('.observation-row');
+                            const lastObs = obsRows[obsRows.length - 1];
+                            if (!lastObs) return;
+                            if (obs.type === 'documentaire') {
+                                const cInp = lastObs.querySelector('.doc-code-input');
+                                const tiInp = lastObs.querySelector('.doc-title-input');
+                                if (cInp) cInp.value = obs.docCode || '';
+                                if (tiInp) tiInp.value = obs.docTitle || '';
+                            } else {
+                                const oInp = lastObs.querySelector('.observation-input');
+                                if (oInp) oInp.value = obs.text || '';
+                                if (obs.type === 'securitaire' && obs.stoppee === 'Oui') {
+                                    const btnOui = lastObs.querySelector('.btn-stop-oui');
+                                    if (btnOui) setObsStoppee(btnOui, 'Oui');
                                 }
                             }
                         });
                     }
 
                     if (Array.isArray(actData.tables)) {
-                        const panel = blk.querySelector('.table-config-panel');
-                        const genBtn = panel?.querySelector('button[onclick*="generateCustomTable"]');
+                        const genBtn = blk.querySelector('.table-config-panel button');
                         actData.tables.forEach(matrix => {
-                            if (!Array.isArray(matrix) || !matrix.length || !genBtn) return;
-                            panel.querySelector('.table-rows-input').value = matrix.length;
-                            panel.querySelector('.table-cols-input').value = matrix[0].length || 1;
-                            generateCustomTable(genBtn, true);
-                            const wrappers = blk.querySelectorAll('.custom-table-wrapper');
-                            const lastWrapper = wrappers[wrappers.length - 1];
-                            if (lastWrapper) {
-                                lastWrapper.querySelectorAll('tbody tr').forEach((tr, rIdx) => {
-                                    tr.querySelectorAll('input').forEach((inp, cIdx) => {
-                                        inp.value = (matrix[rIdx] && matrix[rIdx][cIdx]) ? matrix[rIdx][cIdx] : '';
+                            if (!Array.isArray(matrix) || matrix.length === 0) return;
+                            const colsInp = blk.querySelector('.table-cols-input');
+                            const rowsInp = blk.querySelector('.table-rows-input');
+                            if (colsInp) colsInp.value = matrix[0].length || 3;
+                            if (rowsInp) rowsInp.value = matrix.length || 3;
+                            if (genBtn) {
+                                generateCustomTable(genBtn, true);
+                                const wrappers = blk.querySelectorAll('.custom-table-wrapper');
+                                const lastWrap = wrappers[wrappers.length - 1];
+                                if (lastWrap) {
+                                    const trs = lastWrap.querySelectorAll('tbody tr');
+                                    matrix.forEach((rVals, rIdx) => {
+                                        const inps = trs[rIdx]?.querySelectorAll('input') || [];
+                                        rVals.forEach((val, cIdx) => {
+                                            if (inps[cIdx]) inps[cIdx].value = val;
+                                        });
                                     });
-                                });
+                                }
                             }
                         });
                     }
                 });
             }
-
             syncZonesAndActivities();
-            refreshLieuControls();
-
-            const restoreEquipeRowCeFields = (row, item) => {
-                if (!row || !item || typeof item !== 'object') return;
-                const lieuSel = row.querySelector('.ce-lieu-select');
-                const lieuCust = row.querySelector('.ce-lieu-custom');
-                if (lieuSel && item.ceLieuSel) {
-                    lieuSel.value = item.ceLieuSel;
-                    if (item.ceLieuSel === '__CUSTOM__' && lieuCust) {
-                        lieuCust.classList.remove('hidden');
-                        lieuCust.value = item.ceLieuCust || '';
-                    }
-                    updateCeSelectQuadrigrammeDisplay(lieuSel);
-                }
-                const typeSel = row.querySelector('.ce-type-select');
-                const typeCust = row.querySelector('.ce-type-custom');
-                if (typeSel && item.ceTypeSel) {
-                    typeSel.value = item.ceTypeSel;
-                    if (item.ceTypeSel === '__CUSTOM__' && typeCust) {
-                        typeCust.classList.remove('hidden');
-                        typeCust.value = item.ceTypeCust || '';
-                    }
-                }
-                if (Array.isArray(item.ceActs) && item.ceActs.length > 0) {
-                    row.dataset.ceOpen = 'true';
-                    row.querySelector('.ce-panel')?.classList.remove('hidden');
-                    row.querySelectorAll('.ce-activities-list input[type="checkbox"]').forEach(cb => {
-                        cb.checked = item.ceActs.includes(cb.value);
-                    });
-                }
-            };
-
-            // Restauration des équipes et de leurs rôles Chef d'essai
-            if (Array.isArray(d.ratps) && d.ratps.length > 0) {
-                while (document.querySelectorAll('#ratpContainer .ratp-row').length < d.ratps.length) {
-                    addRatpField();
-                }
-                const ratpRows = document.querySelectorAll('#ratpContainer .ratp-row');
-                d.ratps.forEach((item, idx) => {
-                    const row = ratpRows[idx];
-                    if (!row) return;
-                    const inp = row.querySelector('.ratp-input');
-                    if (inp) inp.value = typeof item === 'string' ? item : (item.name || '');
-                    restoreEquipeRowCeFields(row, item);
-                });
-            }
-
-            if (Array.isArray(d.industriels) && d.industriels.length > 0) {
-                while (document.querySelectorAll('#industrielsContainer .industriel-row').length < d.industriels.length) {
-                    addIndustrielField();
-                }
-                const indRows = document.querySelectorAll('#industrielsContainer .industriel-row');
-                d.industriels.forEach((item, idx) => {
-                    const row = indRows[idx];
-                    if (!row) return;
-                    const inp = row.querySelector('.industriel-input');
-                    if (inp) inp.value = typeof item === 'string' ? item : (item.name || '');
-                    restoreEquipeRowCeFields(row, item);
-                });
-            }
-
-            refreshChefEssaiSelectors();
-
-            if (d.isModifProgrammeOpen) {
-                toggleModifProgramme();
-                if (d.modifProgramme) document.getElementById('modifProgramme').value = d.modifProgramme;
-            }
         } catch (e) {}
     }
 
-    function showCopyFeedback(isError = false) {
+    function showCopyFeedback(isError) {
         const btn = document.getElementById('btnCopy');
-        const originalText = "Copier avec mise en forme";
-        btn.classList.remove('bg-green-600', 'bg-blue-600', 'bg-red-600');
+        if (!btn) return;
+        const originalText = 'Copier avec mise en forme';
         if (isError) {
-            btn.innerText = "✕ Échec de la copie (sélectionnez manuellement)";
-            btn.classList.add('bg-red-600');
+            btn.innerText = 'Erreur lors de la copie';
+            btn.classList.remove('bg-green-600', 'hover:bg-green-700');
+            btn.classList.add('bg-red-600', 'hover:bg-red-700');
         } else {
-            btn.innerText = "✓ Copié avec succès !";
-            btn.classList.add('bg-blue-600');
+            btn.innerText = '✓ Copié dans le presse-papiers !';
+            btn.classList.remove('bg-green-600', 'hover:bg-green-700');
+            btn.classList.add('bg-emerald-700');
         }
         setTimeout(() => {
             btn.innerText = originalText;
-            btn.classList.remove('bg-blue-600', 'bg-red-600');
-            btn.classList.add('bg-green-600');
-        }, 2500);
+            btn.classList.remove('bg-red-600', 'hover:bg-red-700', 'bg-emerald-700');
+            btn.classList.add('bg-green-600', 'hover:bg-green-700');
+        }, 2400);
     }
 
-    async function copyToClipboard() {
-        const source = document.getElementById('apercuHtml');
-        if (!source) return;
+    function copyToClipboard() {
+        const apercu = document.getElementById('apercuHtml');
+        if (!apercu) return;
 
-        const clone = source.cloneNode(true);
-        clone.removeAttribute('contenteditable');
-        clone.querySelectorAll('*').forEach(el => {
-            if (el.style && el.style.display === 'none') {
-                el.remove();
-            }
-        });
+        const clone = apercu.cloneNode(true);
+        clone.querySelectorAll('[style*="display: none"], [style*="display:none"]').forEach(el => el.remove());
 
-        // Conversion de la frise chronologique en image PNG fluide (100% largeur) pour un rendu identique sous Outlook
-        const reseauVal = document.getElementById('reseau')?.value || '';
-        const ligneVal = document.getElementById('ligne')?.value || '';
-        const isMetro = (reseauVal === 'Metro');
-        const isRerA = (reseauVal === 'RER' && ligneVal === 'A');
-        const palette = getLinePalette(reseauVal, ligneVal);
-
-        const finExpl = document.getElementById('finExploitation')?.value || '';
-        const obtRef = document.getElementById('obtentionRef')?.value || '';
-        const debutProd = document.getElementById('debutProd')?.value || '';
-        const arretProd = document.getElementById('arretProd')?.value || '';
-        const restRef = document.getElementById('restitutionRef')?.value || '';
-        const heureLim = document.getElementById('heureLimite')?.value || '';
-        const heurePcc = document.getElementById('heurePcc')?.value || '';
-        const bilanPcc = document.getElementById('bilanPcc')?.value || 'RAS';
-        const detailPcc = document.getElementById('detailPcc')?.value.trim() || '';
-
-        const stations = [];
-        if (finExpl) stations.push({ time: finExpl, label: 'Fin Exploitation', kind: 'station' });
-        if (obtRef) {
-            stations.push(isMetro
-                ? { time: obtRef, label: 'Obtention', subLabel: 'C/CX/X/TX', kind: 'station' }
-                : { time: obtRef, label: 'Obtention OT', kind: 'station' }
-            );
-        }
-        if (debutProd) stations.push({ time: debutProd, label: 'Début Prod', kind: 'station' });
-        if (arretProd) stations.push({ time: arretProd, label: 'Arrêt Prod', kind: 'station' });
-        if (restRef) {
-            stations.push(isMetro
-                ? { time: restRef, label: 'Restitution', subLabel: 'C/CX/X/TX', kind: 'station' }
-                : { time: restRef, label: 'Restitution OT', kind: 'station' }
-            );
-        }
-        if (heureLim) stations.push({ time: heureLim, label: 'Heure Limite', kind: 'station' });
-        if (heurePcc || (bilanPcc === 'Anomalie' && detailPcc)) {
-            if (bilanPcc === 'Anomalie') {
-                stations.push({ time: heurePcc || 'PCC', label: 'Appel PCC', subLabel: '(Anomalie)', kind: 'anomalie', isRerA });
-            } else {
-                stations.push({ time: heurePcc, label: 'Appel PCC', subLabel: '(RAS)', kind: 'pcc_ras' });
-            }
-        }
+        const timelineData = window.__lastTimelineData || { stations: [], palette: getLinePalette('', '') };
+        const stations = timelineData.stations || [];
+        const palette = timelineData.palette || getLinePalette('', '');
 
         const clonedTimeline = clone.querySelector('#outMetroTimeline');
         if (clonedTimeline && stations.length > 0) {
-            const rendered = renderMetroTimelineToDataUrl(stations, palette, 960);
+            const rendered = renderMetroTimelineToDataUrl(stations, palette, 1000);
             if (rendered && rendered.dataUrl) {
-                clonedTimeline.innerHTML = `<img src="${rendered.dataUrl}" alt="Chronologie OT" style="display: block; width: 100%; max-width: 100%; height: auto; border: 0;">`;
+                clonedTimeline.setAttribute('align', 'center');
+                clonedTimeline.style.textAlign = 'center';
+                clonedTimeline.innerHTML = `<table width="100%" cellspacing="0" cellpadding="0" border="0" style="width: 100%; border-collapse: collapse;"><tr><td align="center" valign="middle" style="text-align: center; padding: 0;"><img src="${rendered.dataUrl}" width="${rendered.width}" height="${rendered.height}" alt="Chronologie OT" border="0" style="display: block; margin: 0 auto; width: 100%; max-width: ${rendered.width}px; height: auto; border: 0; outline: none;"></td></tr></table>`;
             }
         }
 
@@ -3231,47 +3118,52 @@
         const htmlContent = clone.innerHTML;
         const plainContent = clone.innerText;
 
+        const fallbackExecCommandCopy = () => {
+            const tempContainer = document.createElement('div');
+            tempContainer.style.position = 'fixed';
+            tempContainer.style.left = '0';
+            tempContainer.style.top = '0';
+            tempContainer.style.width = '100%';
+            tempContainer.style.opacity = '0';
+            tempContainer.style.pointerEvents = 'none';
+            tempContainer.style.backgroundColor = 'transparent';
+            tempContainer.appendChild(clone);
+            document.body.appendChild(tempContainer);
+
+            const selection = window.getSelection();
+            const range = document.createRange();
+            range.selectNodeContents(clone);
+            selection.removeAllRanges();
+            selection.addRange(range);
+
+            try {
+                const success = document.execCommand('copy');
+                showCopyFeedback(!success);
+            } catch (err) {
+                console.error('Échec de la copie:', err);
+                showCopyFeedback(true);
+            } finally {
+                selection.removeAllRanges();
+                document.body.removeChild(tempContainer);
+            }
+        };
+
         if (navigator.clipboard && window.ClipboardItem) {
             try {
                 const item = new ClipboardItem({
                     'text/html': new Blob([htmlContent], { type: 'text/html' }),
                     'text/plain': new Blob([plainContent], { type: 'text/plain' })
                 });
-                await navigator.clipboard.write([item]);
-                showCopyFeedback(false);
+                navigator.clipboard.write([item])
+                    .then(() => showCopyFeedback(false))
+                    .catch(() => fallbackExecCommandCopy());
                 return;
             } catch (e) {
                 // Repli vers execCommand si bloqué par l'environnement
             }
         }
 
-        const tempContainer = document.createElement('div');
-        tempContainer.style.position = 'fixed';
-        tempContainer.style.left = '0';
-        tempContainer.style.top = '0';
-        tempContainer.style.width = '100%';
-        tempContainer.style.opacity = '0';
-        tempContainer.style.pointerEvents = 'none';
-        tempContainer.style.backgroundColor = 'transparent';
-        tempContainer.appendChild(clone);
-        document.body.appendChild(tempContainer);
-
-        const selection = window.getSelection();
-        const range = document.createRange();
-        range.selectNodeContents(clone);
-        selection.removeAllRanges();
-        selection.addRange(range);
-
-        try {
-            const success = document.execCommand('copy');
-            showCopyFeedback(!success);
-        } catch (err) {
-            console.error('Échec de la copie:', err);
-            showCopyFeedback(true);
-        } finally {
-            selection.removeAllRanges();
-            document.body.removeChild(tempContainer);
-        }
+        fallbackExecCommandCopy();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
