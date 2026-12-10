@@ -1434,36 +1434,166 @@
         updateCR();
     }
 
+    function computeTimelineLayout(stations) {
+        if (!stations || !stations.length) return [];
+
+        const parsed = stations.map((st, idx) => ({
+            ...st,
+            origIdx: idx,
+            mins: parseNightTime(st.time)
+        }));
+
+        parsed.sort((a, b) => {
+            if (a.mins !== null && b.mins !== null) {
+                if (a.mins !== b.mins) return a.mins - b.mins;
+            } else if (a.mins !== null) {
+                return -1;
+            } else if (b.mins !== null) {
+                return 1;
+            }
+            return a.origIdx - b.origIdx;
+        });
+
+        const validMins = parsed.map(s => s.mins).filter(m => m !== null);
+        const minM = validMins.length ? Math.min(...validMins) : 0;
+        const maxM = validMins.length ? Math.max(...validMins) : 0;
+        const span = Math.max(1, maxM - minM);
+
+        const leftBound = 6;
+        const rightBound = 93;
+        const usableWidth = rightBound - leftBound;
+
+        // 1. Position proportionnelle des pastilles
+        const items = parsed.map((st, idx) => {
+            let dotPct = leftBound;
+            if (parsed.length === 1) {
+                dotPct = 50;
+            } else if (st.mins !== null && maxM > minM) {
+                dotPct = leftBound + ((st.mins - minM) / span) * usableWidth;
+            } else {
+                dotPct = leftBound + (idx / Math.max(1, parsed.length - 1)) * usableWidth;
+            }
+            return {
+                ...st,
+                dotPct: Number(dotPct.toFixed(3)),
+                labelPct: Number(dotPct.toFixed(3)),
+                timeTier: 0
+            };
+        });
+
+        // 2. Décalage vers la droite des titres inclinés (-62°) pour éviter tout chevauchement
+        const minLabelGapPct = 3.2;
+        for (let i = 1; i < items.length; i++) {
+            if (items[i].labelPct - items[i - 1].labelPct < minLabelGapPct) {
+                items[i].labelPct = Number((items[i - 1].labelPct + minLabelGapPct).toFixed(3));
+            }
+        }
+        // Si le dernier titre dépasse à droite, on compresse doucement l'excédent vers la gauche tout en gardant l'écart minimum
+        const maxAllowedLabelPct = 93.5;
+        if (items.length > 0 && items[items.length - 1].labelPct > maxAllowedLabelPct) {
+            items[items.length - 1].labelPct = maxAllowedLabelPct;
+            for (let i = items.length - 2; i >= 0; i--) {
+                if (items[i + 1].labelPct - items[i].labelPct < minLabelGapPct) {
+                    items[i].labelPct = Number(Math.max(leftBound, items[i + 1].labelPct - minLabelGapPct).toFixed(3));
+                }
+            }
+        }
+
+        // 3. Échelonnement des horaires en dessous (sans barre grise)
+        const placedTimes = [];
+        const minTimeGapPct = 5.8;
+        items.forEach(item => {
+            let tier = 0;
+            while (placedTimes.some(p => p.tier === tier && Math.abs(p.pct - item.dotPct) < minTimeGapPct)) {
+                tier++;
+            }
+            item.timeTier = tier;
+            placedTimes.push({ pct: item.dotPct, tier });
+        });
+
+        return items;
+    }
+
     function buildHorizontalMetroTimelineHtml(stations, palette) {
         if (!stations.length) return '';
 
         const lineColor = palette.headerBg === '#262626' ? '#003CA6' : palette.headerBg;
         const railColor = palette.headerBg === '#262626' ? '#003CA6' : darkenHex(palette.headerBg, 0.92);
-        const colWidthPct = (100 / stations.length).toFixed(4);
+
+        // Positionnement proportionnel au temps réel avec anti-chevauchement
+        const parsed = stations.map(st => ({
+            ...st,
+            mins: parseNightTime(st.time)
+        }));
+
+        const validMins = parsed.map(p => p.mins).filter(m => m !== null);
+        let pcts = [];
+
+        if (parsed.length === 1) {
+            pcts = [50];
+        } else if (validMins.length >= 2) {
+            const minM = Math.min(...validMins);
+            const maxM = Math.max(...validMins);
+            const span = Math.max(1, maxM - minM);
+
+            pcts = parsed.map((p, idx) => {
+                if (p.mins === null) {
+                    return (idx / (parsed.length - 1)) * 100;
+                }
+                return ((p.mins - minM) / span) * 100;
+            });
+
+            // Écart minimal pour garantir que deux pastilles rapprochées ne se superposent jamais
+            const minGap = Math.min(11, 84 / Math.max(1, parsed.length - 1));
+            for (let i = 1; i < pcts.length; i++) {
+                if (pcts[i] - pcts[i - 1] < minGap) {
+                    pcts[i] = pcts[i - 1] + minGap;
+                }
+            }
+            const overflow = pcts[pcts.length - 1] - 100;
+            if (overflow > 0) {
+                const scale = 100 / pcts[pcts.length - 1];
+                pcts = pcts.map(v => v * scale);
+            }
+        } else {
+            pcts = parsed.map((_, idx) => (idx / (parsed.length - 1)) * 100);
+        }
+
+        // Détection des proximités pour décaler verticalement les heures trop proches
+        const closeFlags = pcts.map((p, idx) => idx > 0 && (p - pcts[idx - 1]) < 12.5);
 
         let labelsRow = '<tr>';
         let trackRow = '<tr>';
         let timesRow = '<tr>';
 
-        stations.forEach((st, idx) => {
+        parsed.forEach((st, idx) => {
             const isFirst = (idx === 0);
-            const isLast = (idx === stations.length - 1);
+            const isLast = (idx === parsed.length - 1);
             const isKeyStation = (isFirst || isLast) && st.kind === 'station';
             const textColor = st.kind === 'anomalie' ? '#DC2626' : palette.bodyText;
 
+            const prevMid = isFirst ? 0 : (pcts[idx - 1] + pcts[idx]) / 2;
+            const nextMid = isLast ? 100 : (pcts[idx] + pcts[idx + 1]) / 2;
+            const colWidthPct = Math.max(2, nextMid - prevMid).toFixed(3);
+            const subHtml = st.subLabel ? `<br><span style="font-size: 10px;">${escapeHtml(st.subLabel)}</span>` : '';
+
             labelsRow += `
-                <td width="${colWidthPct}%" valign="bottom" align="center" style="width: ${colWidthPct}%; padding: 2px 2px 6px 2px; vertical-align: bottom; text-align: center; font-size: 11px; line-height: 1.2;">
-                    <font class="${st.kind === 'anomalie' ? 'keep-color' : ''}" face="Calibri, sans-serif" color="${textColor}"><strong>${escapeHtml(st.label)}</strong></font>
+                <td width="${colWidthPct}%" valign="bottom" align="center" style="width: ${colWidthPct}%; height: 92px; padding: 0 2px 12px 2px; vertical-align: bottom; text-align: center; overflow: visible;">
+                    <div style="display: inline-block; width: 14px; height: 74px; position: relative; overflow: visible;">
+                        <span style="display: inline-block; position: absolute; left: 4px; bottom: 0px; transform: rotate(-58deg); transform-origin: left bottom; white-space: nowrap; font-size: 11px; line-height: 1.15; text-align: left;">
+                            <font class="${st.kind === 'anomalie' ? 'keep-color' : ''}" face="Calibri, sans-serif" color="${textColor}"><strong>${escapeHtml(st.label)}</strong>${subHtml}</font>
+                        </span>
+                    </div>
                 </td>
             `;
 
             const leftBarHtml = isFirst
                 ? `&nbsp;`
-                : `<table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse;"><tr><td height="4" bgcolor="${railColor}" style="height: 4px; background-color: ${railColor}; font-size: 0px; line-height: 0px; padding: 0;">&nbsp;</td></tr></table>`;
+                : `<table width="100%" cellspacing="0" cellpadding="0" border="0" style="width: 100%; border-collapse: collapse;"><tr><td height="4" bgcolor="${railColor}" style="height: 4px; background-color: ${railColor}; font-size: 0px; line-height: 0px; padding: 0;">&nbsp;</td></tr></table>`;
 
             const rightBarHtml = isLast
                 ? `&nbsp;`
-                : `<table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse;"><tr><td height="4" bgcolor="${railColor}" style="height: 4px; background-color: ${railColor}; font-size: 0px; line-height: 0px; padding: 0;">&nbsp;</td></tr></table>`;
+                : `<table width="100%" cellspacing="0" cellpadding="0" border="0" style="width: 100%; border-collapse: collapse;"><tr><td height="4" bgcolor="${railColor}" style="height: 4px; background-color: ${railColor}; font-size: 0px; line-height: 0px; padding: 0;">&nbsp;</td></tr></table>`;
 
             let dotBg = lineColor;
             let dotBorder = `2px solid ${railColor}`;
@@ -1489,8 +1619,9 @@
                 </td>
             `;
 
+            const timeTopPad = closeFlags[idx] ? '20px' : '6px';
             timesRow += `
-                <td width="${colWidthPct}%" valign="top" align="center" style="width: ${colWidthPct}%; padding: 6px 2px 2px 2px; white-space: nowrap; font-size: 11px; text-align: center;">
+                <td width="${colWidthPct}%" valign="top" align="center" style="width: ${colWidthPct}%; padding: ${timeTopPad} 2px 2px 2px; white-space: nowrap; font-size: 11px; text-align: center; vertical-align: top;">
                     <font class="${st.kind === 'anomalie' ? 'keep-color' : ''}" face="Calibri, sans-serif" color="${textColor}">${escapeHtml(st.time)}</font>
                 </td>
             `;
@@ -1501,12 +1632,115 @@
         timesRow += '</tr>';
 
         return `
-            <table width="100%" cellspacing="0" cellpadding="0" border="0" style="width: 100%; border-collapse: collapse;">
+            <table width="100%" cellspacing="0" cellpadding="0" border="0" style="width: 100%; border-collapse: collapse; table-layout: fixed;">
                 ${labelsRow}
                 ${trackRow}
                 ${timesRow}
             </table>
         `;
+    }
+
+    function renderMetroTimelineToDataUrl(stations, palette, targetWidth = 960) {
+        const items = computeTimelineLayout(stations);
+        if (!items.length) return null;
+
+        const lineColor = palette.headerBg === '#262626' ? '#003CA6' : palette.headerBg;
+        const railColor = palette.headerBg === '#262626' ? '#003CA6' : darkenHex(palette.headerBg, 0.92);
+
+        const maxTimeTier = items.reduce((m, it) => Math.max(m, it.timeTier), 0);
+        const topAreaHeight = 106;
+        const trackY = topAreaHeight + 12;
+        const totalHeight = trackY + 32 + maxTimeTier * 18;
+
+        const dpr = 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = targetWidth * dpr;
+        canvas.height = totalHeight * dpr;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return null;
+
+        ctx.scale(dpr, dpr);
+        // Fond identique à la cellule du tableau pour éviter tout cadre blanc dans Outlook
+        ctx.fillStyle = palette.valueBg || '#F3F4F6';
+        ctx.fillRect(0, 0, targetWidth, totalHeight);
+
+        const firstX = (items[0].dotPct / 100) * targetWidth;
+        const lastX = (items[items.length - 1].dotPct / 100) * targetWidth;
+
+        // Ligne principale
+        if (items.length > 1) {
+            ctx.beginPath();
+            ctx.strokeStyle = railColor;
+            ctx.lineWidth = 4.5;
+            ctx.lineCap = 'round';
+            ctx.moveTo(firstX, trackY);
+            ctx.lineTo(lastX, trackY);
+            ctx.stroke();
+        }
+
+        items.forEach((st, idx) => {
+            const isFirst = (idx === 0);
+            const isLast = (idx === items.length - 1);
+            const isKeyStation = (isFirst || isLast) && st.kind === 'station';
+            const textColor = st.kind === 'anomalie' ? '#DC2626' : palette.bodyText;
+
+            const dotX = (st.dotPct / 100) * targetWidth;
+            const labelX = (st.labelPct / 100) * targetWidth;
+
+            // Titre incliné à -62° (avec éventuelle 2e ligne en dessous, ex: C/CX/X/TX, (RAS), (Anomalie))
+            ctx.save();
+            ctx.translate(labelX, trackY - 15);
+            ctx.rotate((-62 * Math.PI) / 180);
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'bottom';
+            if (st.subLabel) {
+                ctx.font = 'bold 13px Calibri, Arial, sans-serif';
+                ctx.fillText(st.label, 0, -14);
+                ctx.font = 'bold 11.5px Calibri, Arial, sans-serif';
+                ctx.fillText(st.subLabel, 0, 0);
+            } else {
+                ctx.font = 'bold 13px Calibri, Arial, sans-serif';
+                ctx.fillText(st.label, 0, 0);
+            }
+            ctx.restore();
+
+            // Pastille
+            let dotBg = lineColor;
+            let dotStroke = railColor;
+            let strokeWidth = 2.5;
+            if (st.kind === 'anomalie') {
+                dotBg = st.isRerA ? '#FACC15' : '#DC2626';
+                dotStroke = st.isRerA ? '#713F12' : '#7F1D1D';
+                strokeWidth = 3;
+            } else if (st.kind === 'pcc_ras' || isKeyStation) {
+                dotBg = '#FFFFFF';
+                dotStroke = '#1E293B';
+                strokeWidth = 3.2;
+            }
+
+            ctx.beginPath();
+            ctx.arc(dotX, trackY, 8.5 - strokeWidth / 2, 0, Math.PI * 2);
+            ctx.fillStyle = dotBg;
+            ctx.fill();
+            ctx.lineWidth = strokeWidth;
+            ctx.strokeStyle = dotStroke;
+            ctx.stroke();
+
+            // Horaire sous la pastille (sans barre grise)
+            const timeY = trackY + 14 + st.timeTier * 17;
+            ctx.font = '12.5px Calibri, Arial, sans-serif';
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(st.time, dotX, timeY);
+        });
+
+        return {
+            dataUrl: canvas.toDataURL('image/png'),
+            width: targetWidth,
+            height: totalHeight
+        };
     }
 
     function parseNightTime(t) {
@@ -1530,8 +1764,10 @@
     }
 
     function computeAllDurations() {
+        const rawMiseDispo = computeDurationMinutes('finExploitation', 'obtentionRef');
         return {
-            miseDispo: computeDurationMinutes('finExploitation', 'obtentionRef'),
+            // Si Obtention OT est antérieure à Fin Exploitation, le calcul négatif passe à 0
+            miseDispo: rawMiseDispo !== null ? Math.max(0, rawMiseDispo) : null,
             prepaIndus: computeDurationMinutes('obtentionRef', 'debutProd'),
             production: computeDurationMinutes('debutProd', 'arretProd'),
             remiseConf: computeDurationMinutes('arretProd', 'restitutionRef'),
@@ -2144,10 +2380,12 @@
             const isMetro = (reseauVal === 'Metro');
             const isRerA = (reseauVal === 'RER' && ligneVal === 'A');
 
-            const obtLabel = isMetro ? 'Obtention C/CX/X/TX' : 'Obtention OT';
-            const restLabel = isMetro ? 'Restitution C/CX/X/TX' : 'Restitution OT';
-            document.getElementById('labelObtentionRef').innerText = obtLabel;
-            document.getElementById('labelRestitutionRef').innerText = restLabel;
+            document.getElementById('labelObtentionRef').innerHTML = isMetro
+                ? 'Obtention<br><span class="text-[10px] font-normal text-slate-500">C/CX/X/TX</span>'
+                : 'Obtention OT';
+            document.getElementById('labelRestitutionRef').innerHTML = isMetro
+                ? 'Restitution<br><span class="text-[10px] font-normal text-slate-500">C/CX/X/TX</span>'
+                : 'Restitution OT';
 
             const refNum = document.getElementById('numeroOtTx').value.trim();
             document.getElementById('outChronoHeader').innerText = refNum ? `Chronologie OT ${refNum}` : 'Chronologie OT';
@@ -2332,30 +2570,46 @@
 
             const stations = [];
             if (finExpl) stations.push({ time: finExpl, label: 'Fin Exploitation', kind: 'station' });
-            if (obtRef) stations.push({ time: obtRef, label: obtLabel, kind: 'station' });
+            if (obtRef) {
+                stations.push(isMetro
+                    ? { time: obtRef, label: 'Obtention', subLabel: 'C/CX/X/TX', kind: 'station' }
+                    : { time: obtRef, label: 'Obtention OT', kind: 'station' }
+                );
+            }
             if (debutProd) stations.push({ time: debutProd, label: 'Début Prod', kind: 'station' });
             if (arretProd) stations.push({ time: arretProd, label: 'Arrêt Prod', kind: 'station' });
-            if (restRef) stations.push({ time: restRef, label: restLabel, kind: 'station' });
+            if (restRef) {
+                stations.push(isMetro
+                    ? { time: restRef, label: 'Restitution', subLabel: 'C/CX/X/TX', kind: 'station' }
+                    : { time: restRef, label: 'Restitution OT', kind: 'station' }
+                );
+            }
             if (heureLim) stations.push({ time: heureLim, label: 'Heure Limite', kind: 'station' });
 
             if (heurePcc || (bilanPcc === 'Anomalie' && detailPcc)) {
                 if (bilanPcc === 'Anomalie') {
                     stations.push({
                         time: heurePcc || 'PCC',
-                        label: 'Appel PCC (Anomalie)',
+                        label: 'Appel PCC',
+                        subLabel: '(Anomalie)',
                         kind: 'anomalie',
                         isRerA: isRerA
                     });
                 } else {
                     stations.push({
                         time: heurePcc,
-                        label: 'Appel PCC (RAS)',
+                        label: 'Appel PCC',
+                        subLabel: '(RAS)',
                         kind: 'pcc_ras'
                     });
                 }
             }
 
-            document.getElementById('outMetroTimeline').innerHTML = buildHorizontalMetroTimelineHtml(stations, palette);
+            window.__lastTimelineData = { stations, palette };
+            const renderedPreview = renderMetroTimelineToDataUrl(stations, palette, 960);
+            document.getElementById('outMetroTimeline').innerHTML = (renderedPreview && renderedPreview.dataUrl)
+                ? `<img src="${renderedPreview.dataUrl}" alt="Chronologie OT" style="display: block; width: 100%; max-width: 100%; height: auto; border: 0;">`
+                : buildHorizontalMetroTimelineHtml(stations, palette);
 
             const durs = computeAllDurations();
             const dureeItems = [
@@ -2899,11 +3153,66 @@
     }
 
     async function copyToClipboard() {
-        const element = document.getElementById('apercuHtml');
-        const clone = element.cloneNode(true);
-        clone.querySelectorAll('tr, td, th, div').forEach(node => {
-            if (node.style && node.style.display === 'none') node.remove();
+        const source = document.getElementById('apercuHtml');
+        if (!source) return;
+
+        const clone = source.cloneNode(true);
+        clone.removeAttribute('contenteditable');
+        clone.querySelectorAll('*').forEach(el => {
+            if (el.style && el.style.display === 'none') {
+                el.remove();
+            }
         });
+
+        // Conversion de la frise chronologique en image PNG fluide (100% largeur) pour un rendu identique sous Outlook
+        const reseauVal = document.getElementById('reseau')?.value || '';
+        const ligneVal = document.getElementById('ligne')?.value || '';
+        const isMetro = (reseauVal === 'Metro');
+        const isRerA = (reseauVal === 'RER' && ligneVal === 'A');
+        const palette = getLinePalette(reseauVal, ligneVal);
+
+        const finExpl = document.getElementById('finExploitation')?.value || '';
+        const obtRef = document.getElementById('obtentionRef')?.value || '';
+        const debutProd = document.getElementById('debutProd')?.value || '';
+        const arretProd = document.getElementById('arretProd')?.value || '';
+        const restRef = document.getElementById('restitutionRef')?.value || '';
+        const heureLim = document.getElementById('heureLimite')?.value || '';
+        const heurePcc = document.getElementById('heurePcc')?.value || '';
+        const bilanPcc = document.getElementById('bilanPcc')?.value || 'RAS';
+        const detailPcc = document.getElementById('detailPcc')?.value.trim() || '';
+
+        const stations = [];
+        if (finExpl) stations.push({ time: finExpl, label: 'Fin Exploitation', kind: 'station' });
+        if (obtRef) {
+            stations.push(isMetro
+                ? { time: obtRef, label: 'Obtention', subLabel: 'C/CX/X/TX', kind: 'station' }
+                : { time: obtRef, label: 'Obtention OT', kind: 'station' }
+            );
+        }
+        if (debutProd) stations.push({ time: debutProd, label: 'Début Prod', kind: 'station' });
+        if (arretProd) stations.push({ time: arretProd, label: 'Arrêt Prod', kind: 'station' });
+        if (restRef) {
+            stations.push(isMetro
+                ? { time: restRef, label: 'Restitution', subLabel: 'C/CX/X/TX', kind: 'station' }
+                : { time: restRef, label: 'Restitution OT', kind: 'station' }
+            );
+        }
+        if (heureLim) stations.push({ time: heureLim, label: 'Heure Limite', kind: 'station' });
+        if (heurePcc || (bilanPcc === 'Anomalie' && detailPcc)) {
+            if (bilanPcc === 'Anomalie') {
+                stations.push({ time: heurePcc || 'PCC', label: 'Appel PCC', subLabel: '(Anomalie)', kind: 'anomalie', isRerA });
+            } else {
+                stations.push({ time: heurePcc, label: 'Appel PCC', subLabel: '(RAS)', kind: 'pcc_ras' });
+            }
+        }
+
+        const clonedTimeline = clone.querySelector('#outMetroTimeline');
+        if (clonedTimeline && stations.length > 0) {
+            const rendered = renderMetroTimelineToDataUrl(stations, palette, 960);
+            if (rendered && rendered.dataUrl) {
+                clonedTimeline.innerHTML = `<img src="${rendered.dataUrl}" alt="Chronologie OT" style="display: block; width: 100%; max-width: 100%; height: auto; border: 0;">`;
+            }
+        }
 
         clone.querySelectorAll('table').forEach(tbl => {
             tbl.removeAttribute('width');
