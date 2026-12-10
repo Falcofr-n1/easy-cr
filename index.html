@@ -119,14 +119,14 @@
                             <span class="text-sm leading-none">+</span> Zone
                         </button>
                     </div>
-                    <div class="lieux-list flex flex-wrap items-center gap-1.5">
-                        <div class="lieu-row flex items-center gap-1 bg-white border border-slate-200 px-2 py-1 rounded-lg shadow-2xs">
-                            <select class="lieu-select border border-slate-300 px-2 py-1 rounded-md bg-white text-xs min-h-[34px] max-w-[165px]" onchange="onLieuSelectChange(this)">
+                    <div class="lieux-list flex flex-nowrap sm:flex-wrap items-center gap-1 sm:gap-1.5 overflow-x-auto pb-0.5">
+                        <div class="lieu-row flex items-center gap-1 bg-white border border-slate-200 px-1.5 sm:px-2 py-1 rounded-lg shadow-2xs shrink-0">
+                            <select class="lieu-select border border-slate-300 px-1.5 sm:px-2 py-1 rounded-md bg-white text-xs min-h-[34px] max-w-[118px] sm:max-w-[165px]" onchange="onLieuSelectChange(this)">
                                 <option value="">- Gare / Station 1 -</option>
                             </select>
-                            <input type="text" placeholder="Saisie libre..." class="lieu-custom hidden border border-blue-300 px-1.5 py-1 rounded-md bg-white text-xs min-h-[34px] w-28" oninput="onLieuCustomInput(this)">
+                            <input type="text" placeholder="Saisie libre..." class="lieu-custom hidden border border-blue-300 px-1.5 py-1 rounded-md bg-white text-xs min-h-[34px] w-24 sm:w-28" oninput="onLieuCustomInput(this)">
                         </div>
-                        <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 font-bold px-2.5 py-1.5 rounded-lg text-xs leading-none transition-colors min-h-[44px] shrink-0">
+                        <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 font-bold px-2 sm:px-2.5 py-1.5 rounded-lg text-xs leading-none transition-colors min-h-[36px] sm:min-h-[44px] shrink-0 whitespace-nowrap">
                             + Gare / Station
                         </button>
                     </div>
@@ -1290,14 +1290,14 @@
                 <input type="text" placeholder="Travaux / Activité ${index} (ex: Intégration)" aria-label="Travaux / Activité ${index}" class="zone-travaux-input flex-1 min-w-0 border border-slate-300 px-2.5 py-2 rounded-lg bg-white text-sm font-semibold text-slate-800 min-h-[38px]" oninput="onZoneTravauxInput(this)">
                 <button type="button" onclick="removeZoneBlock(this)" title="Supprimer cette zone d'activité" class="text-red-600 hover:bg-red-100 font-bold w-9 h-9 flex items-center justify-center bg-red-50 rounded-lg text-xs leading-none transition-colors shrink-0">✕</button>
             </div>
-            <div class="lieux-list flex flex-wrap items-center gap-1.5">
-                <div class="lieu-row flex items-center gap-1 bg-white border border-slate-200 px-2 py-1 rounded-lg shadow-2xs">
-                    <select class="lieu-select border border-slate-300 px-2 py-1 rounded-md bg-white text-xs min-h-[34px] max-w-[140px]" onchange="onLieuSelectChange(this)">
+            <div class="lieux-list flex flex-nowrap sm:flex-wrap items-center gap-1 sm:gap-1.5 overflow-x-auto pb-0.5">
+                <div class="lieu-row flex items-center gap-1 bg-white border border-slate-200 px-1.5 sm:px-2 py-1 rounded-lg shadow-2xs shrink-0">
+                    <select class="lieu-select border border-slate-300 px-1.5 sm:px-2 py-1 rounded-md bg-white text-xs min-h-[34px] max-w-[118px] sm:max-w-[165px]" onchange="onLieuSelectChange(this)">
                         <option value="">- ${labelType} 1 -</option>
                     </select>
-                    <input type="text" placeholder="Saisie libre..." class="lieu-custom hidden border border-blue-300 px-1.5 py-1 rounded-md bg-white text-xs min-h-[34px] w-28" oninput="onLieuCustomInput(this)">
+                    <input type="text" placeholder="Saisie libre..." class="lieu-custom hidden border border-blue-300 px-1.5 py-1 rounded-md bg-white text-xs min-h-[34px] w-24 sm:w-28" oninput="onLieuCustomInput(this)">
                 </div>
-                <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 font-bold px-2.5 py-1.5 rounded-lg text-xs leading-none transition-colors min-h-[44px] shrink-0">
+                <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 font-bold px-2 sm:px-2.5 py-1.5 rounded-lg text-xs leading-none transition-colors min-h-[36px] sm:min-h-[44px] shrink-0 whitespace-nowrap">
                     + ${labelType}
                 </button>
             </div>
@@ -1355,12 +1355,12 @@
         const index = list.querySelectorAll('.lieu-row').length + 1;
         const labelType = getLieuLabel();
         const row = document.createElement('div');
-        row.className = 'lieu-row flex items-center gap-1 bg-white border border-slate-200 px-2 py-1 rounded-lg shadow-2xs';
+        row.className = 'lieu-row flex items-center gap-1 bg-white border border-slate-200 px-1.5 sm:px-2 py-1 rounded-lg shadow-2xs shrink-0';
         row.innerHTML = `
-            <select class="lieu-select border border-slate-300 px-2 py-1 rounded-md bg-white text-xs min-h-[34px] max-w-[165px]" onchange="onLieuSelectChange(this)">
+            <select class="lieu-select border border-slate-300 px-1.5 sm:px-2 py-1 rounded-md bg-white text-xs min-h-[34px] max-w-[118px] sm:max-w-[165px]" onchange="onLieuSelectChange(this)">
                 <option value="">- ${labelType} ${index} -</option>
             </select>
-            <input type="text" placeholder="Saisie libre..." class="lieu-custom hidden border border-blue-300 px-1.5 py-1 rounded-md bg-white text-xs min-h-[34px] w-28" oninput="onLieuCustomInput(this)">
+            <input type="text" placeholder="Saisie libre..." class="lieu-custom hidden border border-blue-300 px-1.5 py-1 rounded-md bg-white text-xs min-h-[34px] w-24 sm:w-28" oninput="onLieuCustomInput(this)">
             <button type="button" onclick="removeLieuField(this)" title="Supprimer" class="text-red-600 hover:bg-red-100 font-bold w-6 h-6 flex items-center justify-center bg-red-50 rounded text-[11px] transition-colors shrink-0">✕</button>
         `;
         list.insertBefore(row, btn);
