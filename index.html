@@ -10,6 +10,11 @@
 <meta name="apple-mobile-web-app-title" content="Easy CR">
 <title>Easy CR</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        darkMode: 'class'
+    };
+</script>
 <style>
     html, body {
         max-width: 100%;
@@ -24,6 +29,89 @@
     }
     .mobile-safe-bottom {
         padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    }
+
+    /* Photo 1 & 2 : Marges de lecture confortables pour les menus déroulants gares / stations */
+    select.lieu-select,
+    select.ce-lieu-select {
+        padding: 6px 14px !important;
+    }
+    select.lieu-select option,
+    select.ce-lieu-select option {
+        padding: 8px 14px !important;
+    }
+
+    /* Mode Sombre (applique uniquement a l'interface de saisie, preserve l'apercu mail Outlook) */
+    html.dark body {
+        background-color: #020617 !important;
+        color: #E2E8F0 !important;
+    }
+    html.dark #mobileFormSection,
+    html.dark #mobilePreviewSection > div:first-child,
+    html.dark #resetConfirmModal > div {
+        background-color: #0F172A !important;
+        border-color: #1E293B !important;
+        color: #E2E8F0 !important;
+    }
+    html.dark #mobileFormSection .bg-slate-50,
+    html.dark #mobileFormSection .bg-slate-100 {
+        background-color: #1E293B !important;
+        border-color: #334155 !important;
+    }
+    html.dark #mobileFormSection .bg-white,
+    html.dark #mobileFormSection .bg-white\/95 {
+        background-color: #0F172A !important;
+        border-color: #334155 !important;
+        color: #F1F5F9 !important;
+    }
+    html.dark #mobileFormSection input:not([type="radio"]):not([type="checkbox"]),
+    html.dark #mobileFormSection select,
+    html.dark #mobileFormSection textarea {
+        background-color: #0F172A !important;
+        border-color: #475569 !important;
+        color: #F8FAFC !important;
+    }
+    html.dark #mobileFormSection .ce-lieu-box {
+        background-color: #0F172A !important;
+        border-color: #B45309 !important;
+    }
+    html.dark #mobileFormSection .ce-lieu-display {
+        color: #F8FAFC !important;
+    }
+    html.dark #mobileFormSection input::placeholder,
+    html.dark #mobileFormSection textarea::placeholder {
+        color: #64748B !important;
+    }
+    html.dark #mobileFormSection .text-slate-900,
+    html.dark #mobileFormSection .text-slate-800,
+    html.dark #mobileFormSection .text-slate-700,
+    html.dark #mobileFormSection .text-slate-600,
+    html.dark #mobileFormSection .text-slate-500,
+    html.dark #resetConfirmModal .text-slate-900,
+    html.dark #resetConfirmModal .text-slate-500 {
+        color: #CBD5E1 !important;
+    }
+    html.dark #mobileFormSection h2,
+    html.dark #mobileFormSection h3 {
+        color: #F8FAFC !important;
+    }
+    html.dark #mobileFormSection .border-slate-100,
+    html.dark #mobileFormSection .border-slate-200,
+    html.dark #mobileFormSection .border-slate-300 {
+        border-color: #334155 !important;
+    }
+    html.dark #apercuContainer {
+        background-color: #1E293B !important;
+        border-color: #334155 !important;
+    }
+    html.dark #apercuHtml {
+        background-color: #FFFFFF !important;
+        padding: 14px !important;
+        border-radius: 12px !important;
+    }
+    html.dark .fixed.bottom-0 {
+        background-color: rgba(15, 23, 42, 0.95) !important;
+        border-color: #1E293B !important;
     }
 </style>
 </head>
@@ -47,16 +135,28 @@
             <span class="text-xs text-slate-500">Saisie rapide &amp; Outlook</span>
         </div>
 
-        <button type="button"
-                onclick="openResetConfirm()"
-                title="Réinitialiser le CR"
-                aria-label="Réinitialiser le CR"
-                class="h-9 px-3 rounded-xl bg-red-50 hover:bg-red-100 active:bg-red-200 text-red-700 border border-red-200 flex items-center justify-center gap-1.5 shrink-0 transition-colors text-xs font-bold">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
-            </svg>
-            RaZ
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+            <button type="button"
+                    id="btnToggleDarkMode"
+                    onclick="toggleDarkMode()"
+                    title="Basculer le mode sombre"
+                    aria-label="Basculer le mode sombre"
+                    class="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 border border-slate-300 flex items-center justify-center gap-1.5 shrink-0 transition-colors text-xs font-bold">
+                <svg id="iconDarkMoon" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <svg id="iconDarkSun" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 hidden text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                <span id="labelDarkMode">Sombre</span>
+            </button>
+            <button type="button"
+                    onclick="openResetConfirm()"
+                    title="Réinitialiser le CR"
+                    aria-label="Réinitialiser le CR"
+                    class="h-9 px-3 rounded-xl bg-red-50 hover:bg-red-100 active:bg-red-200 text-red-700 border border-red-200 flex items-center justify-center gap-1.5 shrink-0 transition-colors text-xs font-bold">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+                </svg>
+                RaZ
+            </button>
+        </div>
     </div>
 
     <!-- Période/Date & Périmètre technique sur la même ligne -->
@@ -108,8 +208,7 @@
     </div>
 
     <!-- Zones d'activité & Équipes -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-        <!-- Colonne gauche : Zones d'activité avec Travaux intégrés tout en haut et Gares alignées horizontalement -->
+    <div class="space-y-3.5">
         <div id="zoneActiviteContainer" class="bg-slate-50 border border-slate-200 p-3.5 rounded-xl space-y-2.5 transition-colors duration-300">
             <div id="zonesContainer" class="space-y-3">
                 <div class="zone-block space-y-2" data-zone-id="zone-1">
@@ -119,14 +218,21 @@
                             <span class="text-sm leading-none">+</span> Zone
                         </button>
                     </div>
-                    <div class="lieux-list flex flex-nowrap sm:flex-wrap items-center gap-1 sm:gap-1.5 overflow-x-auto pb-0.5">
-                        <div class="lieu-row flex items-center gap-1 bg-white border border-slate-200 px-1.5 sm:px-2 py-1 rounded-lg shadow-2xs shrink-0">
-                            <select class="lieu-select border border-slate-300 px-1.5 sm:px-2 py-1 rounded-md bg-white text-xs min-h-[34px] max-w-[118px] sm:max-w-[165px]" onchange="onLieuSelectChange(this)">
-                                <option value="">- Gare / Station 1 -</option>
-                            </select>
-                            <input type="text" placeholder="Saisie libre..." class="lieu-custom hidden border border-blue-300 px-1.5 py-1 rounded-md bg-white text-xs min-h-[34px] w-24 sm:w-28" oninput="onLieuCustomInput(this)">
+                    <div class="lieux-list flex flex-wrap items-center gap-1.5">
+                        <div class="lieu-row inline-flex items-center gap-1 bg-white border border-slate-200 px-2 py-0.5 rounded-lg shadow-2xs shrink-0">
+                            <span class="lieu-icon text-slate-500 flex items-center justify-center shrink-0" title="Gare / Station">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/><path d="M8 15h.01"/><path d="M16 15h.01"/></svg>
+                            </span>
+                            <div class="relative inline-flex items-center min-h-[32px]">
+                                <span class="lieu-display pointer-events-none inline-flex items-center pr-4 text-xs font-semibold text-slate-500 whitespace-nowrap">Gare / Station 1</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none w-3.5 h-3.5 text-slate-500 absolute right-0.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+                                <select aria-label="Gare / Station 1" style="padding: 6px 14px;" class="lieu-select absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="onLieuSelectChange(this)">
+                                    <option value="">Gare / Station 1</option>
+                                </select>
+                            </div>
+                            <input type="text" placeholder="Saisie libre..." class="lieu-custom relative z-20 hidden border border-blue-300 px-1.5 py-0.5 rounded-md bg-white text-xs min-h-[30px] w-24" oninput="onLieuCustomInput(this)">
                         </div>
-                        <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 font-bold px-2 sm:px-2.5 py-1.5 rounded-lg text-xs leading-none transition-colors min-h-[36px] sm:min-h-[44px] shrink-0 whitespace-nowrap">
+                        <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 font-bold px-2.5 py-1.5 rounded-lg text-xs leading-none transition-colors min-h-[34px] shrink-0">
                             + Gare / Station
                         </button>
                     </div>
@@ -134,38 +240,47 @@
             </div>
         </div>
 
-        <!-- Colonne droite : Équipes (Intervenant RATP et Industriel côte à côte sur la même ligne) -->
-        <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-xl space-y-3">
+        <!-- Bloc Équipes -->
+        <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-xl space-y-2.5">
             <div class="flex items-center justify-between gap-2">
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Équipes</label>
                 <span class="text-[11px] text-slate-500 font-medium">Cliquez sur <strong>CE</strong> pour le Chef d'essai</span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-start">
                 <!-- Sous-colonne Intervenant RATP -->
                 <div id="ratpContainer" class="space-y-2">
                     <div class="ratp-row bg-white border border-slate-200 p-2 rounded-xl space-y-1.5 shadow-2xs" data-ce-open="false">
                         <div class="flex items-center gap-1.5">
-                            <input type="text" id="ratp" placeholder="Intervenant RATP" aria-label="Intervenant RATP" class="w-full min-w-0 border border-slate-300 px-2.5 py-2 rounded-lg bg-white ratp-input text-sm min-h-[40px]" oninput="onEquipeNameInput()">
-                            <button type="button" onclick="toggleChefEssaiPanel(this)" title="Désigner comme Chef d'essai" aria-label="Désigner comme Chef d'essai" class="btn-ce px-2 h-10 rounded-lg border border-slate-300 bg-slate-100 hover:bg-amber-50 text-slate-600 font-extrabold text-xs flex items-center justify-center gap-1 shrink-0 transition-colors">
+                            <input type="text" id="ratp" placeholder="Intervenant RATP" aria-label="Intervenant RATP" class="flex-1 min-w-[11ch] border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white ratp-input text-sm min-h-[38px]" oninput="onEquipeNameInput()">
+                            <button type="button" onclick="toggleChefEssaiPanel(this)" title="Désigner comme Chef d'essai" aria-label="Désigner comme Chef d'essai" class="btn-ce px-2 h-9 rounded-lg border border-slate-300 bg-slate-100 hover:bg-amber-50 text-slate-600 font-extrabold text-xs flex items-center justify-center gap-1 shrink-0 transition-colors">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6h0"/><path d="M14 6h0a6 6 0 0 1 6 6v3"/></svg>
                                 <span>CE</span>
                             </button>
-                            <button type="button" onclick="addRatpField()" title="Ajouter un intervenant RATP" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-10 h-10 rounded-lg flex items-center justify-center text-base leading-none shadow-sm transition-colors shrink-0">+</button>
+                            <button type="button" onclick="addRatpField()" title="Ajouter un intervenant RATP" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-9 h-9 rounded-lg flex items-center justify-center text-base leading-none shadow-sm transition-colors shrink-0">+</button>
                         </div>
                         <div class="ce-panel hidden pt-1.5 border-t border-slate-200/80 space-y-1.5">
                             <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Chef d'essai sur :</div>
                             <div class="ce-activities-list flex flex-wrap gap-1"></div>
-                            <div class="grid grid-cols-2 gap-1.5">
-                                <div class="space-y-1">
-                                    <select class="ce-lieu-select w-full border border-amber-300 px-1.5 py-1.5 rounded-lg bg-amber-50/40 focus:bg-white text-xs text-slate-800 min-h-[34px]" onchange="onChefEssaiLieuChange(this)">
-                                        <option value="">- Lieu -</option>
-                                    </select>
-                                    <input type="text" placeholder="Lieu libre..." class="ce-lieu-custom hidden w-full border border-amber-300 px-1.5 py-1 rounded-lg bg-white text-xs text-slate-800" oninput="onChefEssaiLocationInput()">
+                            <div class="flex flex-wrap items-start gap-1.5">
+                                <div class="space-y-1 shrink-0">
+                                    <div class="ce-lieu-box inline-flex items-center gap-1 border border-amber-300 bg-amber-50/40 px-2 py-0.5 rounded-lg shadow-2xs min-h-[34px]">
+                                        <span class="text-amber-700 flex items-center justify-center shrink-0" title="Lieu Chef d'essai">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                                        </span>
+                                        <div class="relative inline-flex items-center min-h-[30px]">
+                                            <span class="ce-lieu-display pointer-events-none inline-flex items-center pr-4 text-xs font-semibold text-slate-600 whitespace-nowrap">- Lieu -</span>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none w-3.5 h-3.5 text-slate-500 absolute right-0.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+                                            <select aria-label="Lieu Chef d'essai" style="padding: 6px 14px;" class="ce-lieu-select absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="onChefEssaiLieuChange(this)">
+                                                <option value="">- Lieu -</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <input type="text" placeholder="Lieu libre..." class="ce-lieu-custom hidden w-28 border border-amber-300 px-1.5 py-1 rounded-lg bg-white text-xs text-slate-800" oninput="onChefEssaiLocationInput()">
                                 </div>
-                                <div class="space-y-1">
+                                <div class="flex-1 min-w-[115px] space-y-1">
                                     <select class="ce-type-select w-full border border-amber-300 px-1.5 py-1.5 rounded-lg bg-amber-50/40 focus:bg-white text-xs text-slate-800 min-h-[34px]" onchange="onChefEssaiTypeChange(this)">
-                                        <option value="">- Poste / Campagne -</option>
+                                        <option value="">- Poste / Camp. -</option>
                                         <option value="Poste">Poste</option>
                                         <option value="Campagne">Campagne</option>
                                         <option value="__CUSTOM__">Autre...</option>
@@ -181,26 +296,35 @@
                 <div id="industrielsContainer" class="space-y-2">
                     <div class="industriel-row bg-white border border-slate-200 p-2 rounded-xl space-y-1.5 shadow-2xs" data-ce-open="false">
                         <div class="flex items-center gap-1.5">
-                            <input type="text" id="industriel" placeholder="Industriel" aria-label="Industriel" class="w-full min-w-0 border border-slate-300 px-2.5 py-2 rounded-lg bg-white industriel-input text-sm min-h-[40px]" oninput="onEquipeNameInput()">
-                            <button type="button" onclick="toggleChefEssaiPanel(this)" title="Désigner comme Chef d'essai" aria-label="Désigner comme Chef d'essai" class="btn-ce px-2 h-10 rounded-lg border border-slate-300 bg-slate-100 hover:bg-amber-50 text-slate-600 font-extrabold text-xs flex items-center justify-center gap-1 shrink-0 transition-colors">
+                            <input type="text" id="industriel" placeholder="Industriel" aria-label="Industriel" class="flex-1 min-w-[11ch] border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white industriel-input text-sm min-h-[38px]" oninput="onEquipeNameInput()">
+                            <button type="button" onclick="toggleChefEssaiPanel(this)" title="Désigner comme Chef d'essai" aria-label="Désigner comme Chef d'essai" class="btn-ce px-2 h-9 rounded-lg border border-slate-300 bg-slate-100 hover:bg-amber-50 text-slate-600 font-extrabold text-xs flex items-center justify-center gap-1 shrink-0 transition-colors">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6h0"/><path d="M14 6h0a6 6 0 0 1 6 6v3"/></svg>
                                 <span>CE</span>
                             </button>
-                            <button type="button" onclick="addIndustrielField()" title="Ajouter un industriel" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-10 h-10 rounded-lg flex items-center justify-center text-base leading-none shadow-sm transition-colors shrink-0">+</button>
+                            <button type="button" onclick="addIndustrielField()" title="Ajouter un industriel" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold w-9 h-9 rounded-lg flex items-center justify-center text-base leading-none shadow-sm transition-colors shrink-0">+</button>
                         </div>
                         <div class="ce-panel hidden pt-1.5 border-t border-slate-200/80 space-y-1.5">
                             <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Chef d'essai sur :</div>
                             <div class="ce-activities-list flex flex-wrap gap-1"></div>
-                            <div class="grid grid-cols-2 gap-1.5">
-                                <div class="space-y-1">
-                                    <select class="ce-lieu-select w-full border border-amber-300 px-1.5 py-1.5 rounded-lg bg-amber-50/40 focus:bg-white text-xs text-slate-800 min-h-[34px]" onchange="onChefEssaiLieuChange(this)">
-                                        <option value="">- Lieu -</option>
-                                    </select>
-                                    <input type="text" placeholder="Lieu libre..." class="ce-lieu-custom hidden w-full border border-amber-300 px-1.5 py-1 rounded-lg bg-white text-xs text-slate-800" oninput="onChefEssaiLocationInput()">
+                            <div class="flex flex-wrap items-start gap-1.5">
+                                <div class="space-y-1 shrink-0">
+                                    <div class="ce-lieu-box inline-flex items-center gap-1 border border-amber-300 bg-amber-50/40 px-2 py-0.5 rounded-lg shadow-2xs min-h-[34px]">
+                                        <span class="text-amber-700 flex items-center justify-center shrink-0" title="Lieu Chef d'essai">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                                        </span>
+                                        <div class="relative inline-flex items-center min-h-[30px]">
+                                            <span class="ce-lieu-display pointer-events-none inline-flex items-center pr-4 text-xs font-semibold text-slate-600 whitespace-nowrap">- Lieu -</span>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none w-3.5 h-3.5 text-slate-500 absolute right-0.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+                                            <select aria-label="Lieu Chef d'essai" style="padding: 6px 14px;" class="ce-lieu-select absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="onChefEssaiLieuChange(this)">
+                                                <option value="">- Lieu -</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <input type="text" placeholder="Lieu libre..." class="ce-lieu-custom hidden w-28 border border-amber-300 px-1.5 py-1 rounded-lg bg-white text-xs text-slate-800" oninput="onChefEssaiLocationInput()">
                                 </div>
-                                <div class="space-y-1">
+                                <div class="flex-1 min-w-[115px] space-y-1">
                                     <select class="ce-type-select w-full border border-amber-300 px-1.5 py-1.5 rounded-lg bg-amber-50/40 focus:bg-white text-xs text-slate-800 min-h-[34px]" onchange="onChefEssaiTypeChange(this)">
-                                        <option value="">- Poste / Campagne -</option>
+                                        <option value="">- Poste / Camp. -</option>
                                         <option value="Poste">Poste</option>
                                         <option value="Campagne">Campagne</option>
                                         <option value="__CUSTOM__">Autre...</option>
@@ -776,6 +900,38 @@
         `;
     }
 
+    // Template HTML du sélecteur de lieu compact du Chef d'essai (Photo 2 : icône pin Google Maps + quadrigramme)
+    function getChefEssaiLocationFieldsHtml() {
+        return `
+            <div class="flex flex-wrap items-start gap-1.5">
+                <div class="space-y-1 shrink-0">
+                    <div class="ce-lieu-box inline-flex items-center gap-1 border border-amber-300 bg-amber-50/40 px-2 py-0.5 rounded-lg shadow-2xs min-h-[34px]">
+                        <span class="text-amber-700 flex items-center justify-center shrink-0" title="Lieu Chef d'essai">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                        </span>
+                        <div class="relative inline-flex items-center min-h-[30px]">
+                            <span class="ce-lieu-display pointer-events-none inline-flex items-center pr-4 text-xs font-semibold text-slate-600 whitespace-nowrap">- Lieu -</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none w-3.5 h-3.5 text-slate-500 absolute right-0.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+                            <select aria-label="Lieu Chef d'essai" style="padding: 6px 14px;" class="ce-lieu-select absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="onChefEssaiLieuChange(this)">
+                                <option value="">- Lieu -</option>
+                            </select>
+                        </div>
+                    </div>
+                    <input type="text" placeholder="Lieu libre..." class="ce-lieu-custom hidden w-28 border border-amber-300 px-1.5 py-1 rounded-lg bg-white text-xs text-slate-800" oninput="onChefEssaiLocationInput()">
+                </div>
+                <div class="flex-1 min-w-[115px] space-y-1">
+                    <select class="ce-type-select w-full border border-amber-300 px-1.5 py-1.5 rounded-lg bg-amber-50/40 focus:bg-white text-xs text-slate-800 min-h-[34px]" onchange="onChefEssaiTypeChange(this)">
+                        <option value="">- Poste / Camp. -</option>
+                        <option value="Poste">Poste</option>
+                        <option value="Campagne">Campagne</option>
+                        <option value="__CUSTOM__">Autre...</option>
+                    </select>
+                    <input type="text" placeholder="Préciser..." class="ce-type-custom hidden w-full border border-amber-300 px-1.5 py-1 rounded-lg bg-white text-xs text-slate-800" oninput="onChefEssaiLocationInput()">
+                </div>
+            </div>
+        `;
+    }
+
     function switchMobileTab(tab) {
         const formSec = document.getElementById('mobileFormSection');
         const prevSec = document.getElementById('mobilePreviewSection');
@@ -1030,11 +1186,11 @@
         const checkedCount = panel.querySelectorAll('input[type="checkbox"]:checked').length;
         const isOpen = row.dataset.ceOpen === 'true';
 
-        if (checkedCount > 0) {
-            btn.classList.remove('bg-slate-100', 'text-slate-600', 'border-slate-300');
+        if (isOpen && checkedCount > 0) {
+            btn.classList.remove('bg-slate-100', 'text-slate-600', 'border-slate-300', 'bg-amber-100', 'text-amber-900', 'border-amber-400');
             btn.classList.add('bg-amber-500', 'text-white', 'border-amber-600', 'shadow-2xs');
         } else if (isOpen) {
-            btn.classList.remove('bg-slate-100', 'text-slate-600', 'border-slate-300', 'bg-amber-500', 'text-white', 'border-amber-600');
+            btn.classList.remove('bg-slate-100', 'text-slate-600', 'border-slate-300', 'bg-amber-500', 'text-white', 'border-amber-600', 'shadow-2xs');
             btn.classList.add('bg-amber-100', 'text-amber-900', 'border-amber-400');
         } else {
             btn.classList.remove('bg-amber-500', 'text-white', 'border-amber-600', 'shadow-2xs', 'bg-amber-100', 'text-amber-900', 'border-amber-400');
@@ -1051,6 +1207,9 @@
         if (isOpen) {
             row.dataset.ceOpen = 'false';
             panel.classList.add('hidden');
+            panel.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+            });
         } else {
             row.dataset.ceOpen = 'true';
             panel.classList.remove('hidden');
@@ -1070,6 +1229,7 @@
     }
 
     function onChefEssaiLocationInput() {
+        document.querySelectorAll('.ratp-row, .industriel-row').forEach(row => syncChefEssaiLieuDisplay(row));
         refreshChefEssaiSelectors();
         updateCR();
     }
@@ -1091,9 +1251,53 @@
                 customInput.value = '';
             }
         }
-        updateCeSelectQuadrigrammeDisplay(selectEl);
+        syncChefEssaiLieuDisplay(row);
         refreshChefEssaiSelectors();
         updateCR();
+    }
+
+    // Synchronise l'affichage fermé compact (quadrigramme) du lieu Chef d'essai (Photo 2)
+    function syncChefEssaiLieuDisplay(row) {
+        if (!row) return;
+        const select = row.querySelector('.ce-lieu-select');
+        const display = row.querySelector('.ce-lieu-display');
+        const customInput = row.querySelector('.ce-lieu-custom');
+        if (!select || !display) return;
+
+        const uniformFont = "'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif";
+        select.style.fontFamily = uniformFont;
+        select.style.fontSize = '14px';
+        select.style.fontWeight = '600';
+        select.style.padding = '6px 14px';
+
+        const val = select.value;
+        const cust = customInput?.value.trim() || '';
+
+        if (!val) {
+            const firstOpt = select.options[0];
+            display.textContent = firstOpt ? firstOpt.text : '- Lieu -';
+            display.classList.remove('font-mono', 'tracking-wider', 'text-slate-900', 'text-amber-700', 'font-bold');
+            display.classList.add('text-slate-600', 'font-semibold');
+            select.style.width = `${Math.max(66, display.textContent.length * 8 + 26)}px`;
+        } else if (val === '__CUSTOM__') {
+            const custQuadri = computeQuadrigramme(cust);
+            display.textContent = custQuadri || 'Autre';
+            display.classList.remove('text-slate-600', 'font-semibold');
+            if (custQuadri) {
+                display.classList.remove('text-amber-700');
+                display.classList.add('font-mono', 'tracking-wider', 'text-slate-900', 'font-bold');
+            } else {
+                display.classList.remove('font-mono', 'tracking-wider', 'text-slate-900');
+                display.classList.add('text-amber-700', 'font-bold');
+            }
+            select.style.width = '68px';
+        } else {
+            const quadri = computeQuadrigramme(val);
+            display.textContent = quadri;
+            display.classList.remove('text-slate-600', 'text-amber-700', 'font-semibold');
+            display.classList.add('font-mono', 'tracking-wider', 'text-slate-900', 'font-bold');
+            select.style.width = '68px';
+        }
     }
 
     function onChefEssaiTypeChange(selectEl) {
@@ -1110,29 +1314,6 @@
         }
         refreshChefEssaiSelectors();
         updateCR();
-    }
-
-    function updateCeSelectQuadrigrammeDisplay(selectEl) {
-        if (!selectEl) return;
-        Array.from(selectEl.options).forEach(opt => {
-            if (opt.dataset.fullLabel) {
-                opt.text = opt.dataset.fullLabel;
-            }
-        });
-        const sel = selectEl.value;
-        const quadri = computeQuadrigramme(sel);
-        if (sel && sel !== '__CUSTOM__' && quadri) {
-            const selectedOpt = selectEl.options[selectEl.selectedIndex];
-            if (selectedOpt) {
-                if (!selectedOpt.dataset.fullLabel) {
-                    selectedOpt.dataset.fullLabel = selectedOpt.text;
-                }
-                selectedOpt.text = quadri;
-            }
-            selectEl.classList.add('font-mono', 'font-bold', 'tracking-wider');
-        } else {
-            selectEl.classList.remove('font-mono', 'font-bold', 'tracking-wider');
-        }
     }
 
     function getChefEssaiRowLocationString(row) {
@@ -1172,43 +1353,77 @@
         updateCR();
     }
 
-    // Dans le formulaire, affiche le quadrigramme à la place du nom complet une fois le lieu choisi
-    function updateRowQuadrigrammeDisplay(row) {
+    // Synchronise l'affichage fermé (tétragramme / quadrigramme) et harmonise la police + marges du menu déroulant
+    function syncLieuDisplay(row) {
+        if (!row) return;
         const select = row.querySelector('.lieu-select');
+        const display = row.querySelector('.lieu-display');
         const customInput = row.querySelector('.lieu-custom');
-        if (!select) return;
+        if (!select || !display) return;
 
-        Array.from(select.options).forEach(opt => {
-            if (opt.dataset.fullLabel) {
-                opt.text = opt.dataset.fullLabel;
-            }
-        });
+        const uniformFont = "'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif";
+        select.style.fontFamily = uniformFont;
+        select.style.fontSize = '14px';
+        select.style.fontWeight = '600';
+        select.style.padding = '6px 14px';
 
-        const sel = select.value;
+        const val = select.value;
         const cust = customInput?.value.trim() || '';
-        const name = sel === '__CUSTOM__' ? cust : sel;
-        const quadri = computeQuadrigramme(name);
 
-        if (sel && sel !== '__CUSTOM__' && quadri) {
-            const selectedOpt = select.options[select.selectedIndex];
-            if (selectedOpt) {
-                if (!selectedOpt.dataset.fullLabel) {
-                    selectedOpt.dataset.fullLabel = selectedOpt.text;
-                }
-                selectedOpt.text = quadri;
+        if (!val) {
+            const firstOpt = select.options[0];
+            display.textContent = firstOpt ? firstOpt.text : '';
+            display.classList.remove('font-mono', 'tracking-wider', 'text-slate-900', 'text-blue-700', 'font-bold');
+            display.classList.add('text-slate-500', 'font-semibold');
+            select.style.width = `${Math.max(62, display.textContent.length * 8 + 24)}px`;
+        } else if (val === '__CUSTOM__') {
+            const custQuadri = computeQuadrigramme(cust);
+            display.textContent = custQuadri || 'Autre';
+            display.classList.remove('text-slate-500', 'font-semibold');
+            if (custQuadri) {
+                display.classList.remove('text-blue-700');
+                display.classList.add('font-mono', 'tracking-wider', 'text-slate-900', 'font-bold');
+            } else {
+                display.classList.remove('font-mono', 'tracking-wider', 'text-slate-900');
+                display.classList.add('text-blue-700', 'font-bold');
             }
-            select.classList.add('font-mono', 'font-bold', 'tracking-wider');
+            select.style.width = '68px';
         } else {
-            select.classList.remove('font-mono', 'font-bold', 'tracking-wider');
+            const quadri = computeQuadrigramme(val);
+            display.textContent = quadri;
+            display.classList.remove('text-slate-500', 'text-blue-700', 'font-semibold');
+            display.classList.add('font-mono', 'tracking-wider', 'text-slate-900', 'font-bold');
+            select.style.width = '68px';
         }
+    }
+
+    function buildLieuRowInnerHtml(labelType, index, removable = false) {
+        const removeBtnHtml = removable
+            ? `<button type="button" onclick="removeLieuField(this)" title="Supprimer" class="relative z-20 text-red-600 hover:bg-red-100 font-bold w-5 h-5 flex items-center justify-center bg-red-50 rounded text-[10px] transition-colors shrink-0">✕</button>`
+            : '';
+
+        return `
+            <span class="lieu-icon text-slate-500 flex items-center justify-center shrink-0" title="${labelType}">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/><path d="M8 15h.01"/><path d="M16 15h.01"/></svg>
+            </span>
+            <div class="relative inline-flex items-center min-h-[32px]">
+                <span class="lieu-display pointer-events-none inline-flex items-center pr-4 text-xs font-semibold text-slate-500 whitespace-nowrap">${labelType} ${index}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none w-3.5 h-3.5 text-slate-500 absolute right-0.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+                <select aria-label="${labelType} ${index}" style="font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 600; padding: 6px 14px;" class="lieu-select absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="onLieuSelectChange(this)">
+                    <option value="">${labelType} ${index}</option>
+                </select>
+            </div>
+            <input type="text" placeholder="Saisie libre..." class="lieu-custom relative z-20 hidden border border-blue-300 px-1.5 py-0.5 rounded-md bg-white text-xs min-h-[30px] w-24" oninput="onLieuCustomInput(this)">
+            ${removeBtnHtml}
+        `;
     }
 
     function refreshLieuControls() {
         const labelType = getLieuLabel();
-
         const lieux = getAvailableLieux();
         const reseau = document.getElementById('reseau').value;
         const zoneBlocks = Array.from(document.querySelectorAll('#zonesContainer .zone-block'));
+        const uniformFont = "'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif";
 
         zoneBlocks.forEach((zBlock) => {
             const btnAdd = zBlock.querySelector('.btn-add-lieu');
@@ -1216,49 +1431,76 @@
 
             const rows = zBlock.querySelectorAll('.lieux-list .lieu-row');
             rows.forEach((row, idx) => {
+                if (!row.querySelector('.lieu-display')) {
+                    const oldSelect = row.querySelector('.lieu-select');
+                    const oldCustom = row.querySelector('.lieu-custom');
+                    const oldVal = oldSelect ? oldSelect.value : '';
+                    const oldCustVal = oldCustom ? oldCustom.value : '';
+                    const hasRemoveBtn = Boolean(row.querySelector('button[onclick*="removeLieuField"]'));
+
+                    row.innerHTML = buildLieuRowInnerHtml(labelType, idx + 1, hasRemoveBtn);
+                    if (oldVal) row.querySelector('.lieu-select').dataset.pendingVal = oldVal;
+                    if (oldCustVal) row.querySelector('.lieu-custom').value = oldCustVal;
+                }
+
                 const select = row.querySelector('.lieu-select');
                 const customInput = row.querySelector('.lieu-custom');
-                const prevVal = select.value;
+                const prevVal = select.dataset.pendingVal || select.value;
+                delete select.dataset.pendingVal;
 
                 select.innerHTML = '';
-                const defaultOpt = new Option(`- ${labelType} ${idx + 1} -`, '');
-                select.options.add(defaultOpt);
+                const addStyledOption = (text, value) => {
+                    const opt = new Option(text, value);
+                    opt.style.fontFamily = uniformFont;
+                    opt.style.fontSize = '14px';
+                    opt.style.fontWeight = '600';
+                    opt.style.padding = '8px 14px';
+                    select.options.add(opt);
+                };
 
-                lieux.forEach(item => {
-                    select.options.add(new Option(item, item));
-                });
-
+                addStyledOption(`${labelType} ${idx + 1}`, '');
+                lieux.forEach(item => addStyledOption(item, item));
                 if (reseau) {
-                    select.options.add(new Option('Autre (saisie libre)...', '__CUSTOM__'));
+                    addStyledOption('Autre (saisie libre)...', '__CUSTOM__');
                 }
 
                 if (prevVal && Array.from(select.options).some(o => o.value === prevVal)) {
                     select.value = prevVal;
+                    if (prevVal === '__CUSTOM__') customInput.classList.remove('hidden');
                 } else {
                     select.value = '';
                     customInput.classList.add('hidden');
                     customInput.value = '';
                 }
 
-                updateRowQuadrigrammeDisplay(row);
+                syncLieuDisplay(row);
             });
         });
 
-        // Mise à jour synchronisée des menus "Lieu" dans les panneaux Chef d'essai
+        // Mise à jour synchronisée des menus "Lieu" dans les panneaux Chef d'essai (Photo 2 : représentation compacte + marges confortables)
         document.querySelectorAll('.ratp-row, .industriel-row').forEach(row => {
             const ceLieuSelect = row.querySelector('.ce-lieu-select');
             const ceLieuCustom = row.querySelector('.ce-lieu-custom');
             if (!ceLieuSelect) return;
 
             const prevVal = ceLieuSelect.value;
+            ceLieuSelect.style.fontFamily = uniformFont;
+            ceLieuSelect.style.padding = '6px 14px';
             ceLieuSelect.innerHTML = '';
-            ceLieuSelect.options.add(new Option(`- ${labelType} -`, ''));
 
-            lieux.forEach(item => {
-                ceLieuSelect.options.add(new Option(item, item));
-            });
+            const addCeOpt = (text, value) => {
+                const opt = new Option(text, value);
+                opt.style.fontFamily = uniformFont;
+                opt.style.fontSize = '14px';
+                opt.style.fontWeight = '600';
+                opt.style.padding = '8px 14px';
+                ceLieuSelect.options.add(opt);
+            };
 
-            ceLieuSelect.options.add(new Option('Autre (saisie libre)...', '__CUSTOM__'));
+            const defaultCeLabel = reseau === 'RER' ? '- Gare -' : (reseau === 'Metro' ? '- Station -' : '- Lieu -');
+            addCeOpt(defaultCeLabel, '');
+            lieux.forEach(item => addCeOpt(item, item));
+            addCeOpt('Autre (saisie libre)...', '__CUSTOM__');
 
             if (prevVal && Array.from(ceLieuSelect.options).some(o => o.value === prevVal)) {
                 ceLieuSelect.value = prevVal;
@@ -1269,7 +1511,8 @@
                     ceLieuCustom.value = '';
                 }
             }
-            updateCeSelectQuadrigrammeDisplay(ceLieuSelect);
+
+            syncChefEssaiLieuDisplay(row);
         });
 
         syncZonesAndActivities();
@@ -1290,14 +1533,11 @@
                 <input type="text" placeholder="Travaux / Activité ${index} (ex: Intégration)" aria-label="Travaux / Activité ${index}" class="zone-travaux-input flex-1 min-w-0 border border-slate-300 px-2.5 py-2 rounded-lg bg-white text-sm font-semibold text-slate-800 min-h-[38px]" oninput="onZoneTravauxInput(this)">
                 <button type="button" onclick="removeZoneBlock(this)" title="Supprimer cette zone d'activité" class="text-red-600 hover:bg-red-100 font-bold w-9 h-9 flex items-center justify-center bg-red-50 rounded-lg text-xs leading-none transition-colors shrink-0">✕</button>
             </div>
-            <div class="lieux-list flex flex-nowrap sm:flex-wrap items-center gap-1 sm:gap-1.5 overflow-x-auto pb-0.5">
-                <div class="lieu-row flex items-center gap-1 bg-white border border-slate-200 px-1.5 sm:px-2 py-1 rounded-lg shadow-2xs shrink-0">
-                    <select class="lieu-select border border-slate-300 px-1.5 sm:px-2 py-1 rounded-md bg-white text-xs min-h-[34px] max-w-[118px] sm:max-w-[165px]" onchange="onLieuSelectChange(this)">
-                        <option value="">- ${labelType} 1 -</option>
-                    </select>
-                    <input type="text" placeholder="Saisie libre..." class="lieu-custom hidden border border-blue-300 px-1.5 py-1 rounded-md bg-white text-xs min-h-[34px] w-24 sm:w-28" oninput="onLieuCustomInput(this)">
+            <div class="lieux-list flex flex-wrap items-center gap-1.5">
+                <div class="lieu-row inline-flex items-center gap-1 bg-white border border-slate-200 px-2 py-0.5 rounded-lg shadow-2xs shrink-0">
+                    ${buildLieuRowInnerHtml(labelType, 1, false)}
                 </div>
-                <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 font-bold px-2 sm:px-2.5 py-1.5 rounded-lg text-xs leading-none transition-colors min-h-[36px] sm:min-h-[44px] shrink-0 whitespace-nowrap">
+                <button type="button" onclick="addLieuField(this)" class="btn-add-lieu bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 font-bold px-2.5 py-1.5 rounded-lg text-xs leading-none transition-colors min-h-[34px] shrink-0">
                     + ${labelType}
                 </button>
             </div>
@@ -1355,14 +1595,8 @@
         const index = list.querySelectorAll('.lieu-row').length + 1;
         const labelType = getLieuLabel();
         const row = document.createElement('div');
-        row.className = 'lieu-row flex items-center gap-1 bg-white border border-slate-200 px-1.5 sm:px-2 py-1 rounded-lg shadow-2xs shrink-0';
-        row.innerHTML = `
-            <select class="lieu-select border border-slate-300 px-1.5 sm:px-2 py-1 rounded-md bg-white text-xs min-h-[34px] max-w-[118px] sm:max-w-[165px]" onchange="onLieuSelectChange(this)">
-                <option value="">- ${labelType} ${index} -</option>
-            </select>
-            <input type="text" placeholder="Saisie libre..." class="lieu-custom hidden border border-blue-300 px-1.5 py-1 rounded-md bg-white text-xs min-h-[34px] w-24 sm:w-28" oninput="onLieuCustomInput(this)">
-            <button type="button" onclick="removeLieuField(this)" title="Supprimer" class="text-red-600 hover:bg-red-100 font-bold w-6 h-6 flex items-center justify-center bg-red-50 rounded text-[11px] transition-colors shrink-0">✕</button>
-        `;
+        row.className = 'lieu-row inline-flex items-center gap-1 bg-white border border-slate-200 px-2 py-0.5 rounded-lg shadow-2xs shrink-0';
+        row.innerHTML = buildLieuRowInnerHtml(labelType, index, true);
         list.insertBefore(row, btn);
         refreshLieuControls();
         row.querySelector('select').focus();
@@ -1385,13 +1619,13 @@
             customInput.classList.add('hidden');
             customInput.value = '';
         }
-        updateRowQuadrigrammeDisplay(row);
+        syncLieuDisplay(row);
         updateCR();
     }
 
     function onLieuCustomInput(inputEl) {
         const row = inputEl.closest('.lieu-row');
-        updateRowQuadrigrammeDisplay(row);
+        syncLieuDisplay(row);
         updateCR();
     }
 
@@ -1434,7 +1668,7 @@
         updateCR();
     }
 
-    function computeTimelineLayout(stations) {
+    function computeTimelineLayout(stations, targetWidth = 960) {
         if (!stations || !stations.length) return [];
 
         const parsed = stations.map((st, idx) => ({
@@ -1488,7 +1722,6 @@
                 items[i].labelPct = Number((items[i - 1].labelPct + minLabelGapPct).toFixed(3));
             }
         }
-        // Si le dernier titre dépasse à droite, on compresse doucement l'excédent vers la gauche tout en gardant l'écart minimum
         const maxAllowedLabelPct = 93.5;
         if (items.length > 0 && items[items.length - 1].labelPct > maxAllowedLabelPct) {
             items[items.length - 1].labelPct = maxAllowedLabelPct;
@@ -1499,9 +1732,9 @@
             }
         }
 
-        // 3. Échelonnement des horaires en dessous (sans barre grise)
+        // 3. Échelonnement des horaires en dessous
         const placedTimes = [];
-        const minTimeGapPct = 5.8;
+        const minTimeGapPct = targetWidth <= 700 ? 8.2 : 5.8;
         items.forEach(item => {
             let tier = 0;
             while (placedTimes.some(p => p.tier === tier && Math.abs(p.pct - item.dotPct) < minTimeGapPct)) {
@@ -1520,7 +1753,6 @@
         const lineColor = palette.headerBg === '#262626' ? '#003CA6' : palette.headerBg;
         const railColor = palette.headerBg === '#262626' ? '#003CA6' : darkenHex(palette.headerBg, 0.92);
 
-        // Positionnement proportionnel au temps réel avec anti-chevauchement
         const parsed = stations.map(st => ({
             ...st,
             mins: parseNightTime(st.time)
@@ -1543,7 +1775,6 @@
                 return ((p.mins - minM) / span) * 100;
             });
 
-            // Écart minimal pour garantir que deux pastilles rapprochées ne se superposent jamais
             const minGap = Math.min(11, 84 / Math.max(1, parsed.length - 1));
             for (let i = 1; i < pcts.length; i++) {
                 if (pcts[i] - pcts[i - 1] < minGap) {
@@ -1559,7 +1790,6 @@
             pcts = parsed.map((_, idx) => (idx / (parsed.length - 1)) * 100);
         }
 
-        // Détection des proximités pour décaler verticalement les heures trop proches
         const closeFlags = pcts.map((p, idx) => idx > 0 && (p - pcts[idx - 1]) < 12.5);
 
         let labelsRow = '<tr>';
@@ -1641,16 +1871,16 @@
     }
 
     function renderMetroTimelineToDataUrl(stations, palette, targetWidth = 960) {
-        const items = computeTimelineLayout(stations);
+        const items = computeTimelineLayout(stations, targetWidth);
         if (!items.length) return null;
 
         const lineColor = palette.headerBg === '#262626' ? '#003CA6' : palette.headerBg;
         const railColor = palette.headerBg === '#262626' ? '#003CA6' : darkenHex(palette.headerBg, 0.92);
 
         const maxTimeTier = items.reduce((m, it) => Math.max(m, it.timeTier), 0);
-        const topAreaHeight = 106;
+        const topAreaHeight = 110;
         const trackY = topAreaHeight + 12;
-        const totalHeight = trackY + 32 + maxTimeTier * 18;
+        const totalHeight = trackY + 34 + maxTimeTier * 18;
 
         const dpr = 2;
         const canvas = document.createElement('canvas');
@@ -1660,14 +1890,12 @@
         if (!ctx) return null;
 
         ctx.scale(dpr, dpr);
-        // Fond identique à la cellule du tableau pour éviter tout cadre blanc dans Outlook
         ctx.fillStyle = palette.valueBg || '#F3F4F6';
         ctx.fillRect(0, 0, targetWidth, totalHeight);
 
         const firstX = (items[0].dotPct / 100) * targetWidth;
         const lastX = (items[items.length - 1].dotPct / 100) * targetWidth;
 
-        // Ligne principale
         if (items.length > 1) {
             ctx.beginPath();
             ctx.strokeStyle = railColor;
@@ -1687,7 +1915,6 @@
             const dotX = (st.dotPct / 100) * targetWidth;
             const labelX = (st.labelPct / 100) * targetWidth;
 
-            // Titre incliné à -62° (avec éventuelle 2e ligne en dessous, ex: C/CX/X/TX, (RAS), (Anomalie))
             ctx.save();
             ctx.translate(labelX, trackY - 15);
             ctx.rotate((-62 * Math.PI) / 180);
@@ -1705,7 +1932,6 @@
             }
             ctx.restore();
 
-            // Pastille
             let dotBg = lineColor;
             let dotStroke = railColor;
             let strokeWidth = 2.5;
@@ -1727,7 +1953,6 @@
             ctx.strokeStyle = dotStroke;
             ctx.stroke();
 
-            // Horaire sous la pastille (sans barre grise)
             const timeY = trackY + 14 + st.timeTier * 17;
             ctx.font = '12.5px Calibri, Arial, sans-serif';
             ctx.fillStyle = textColor;
@@ -1766,7 +1991,6 @@
     function computeAllDurations() {
         const rawMiseDispo = computeDurationMinutes('finExploitation', 'obtentionRef');
         return {
-            // Si Obtention OT est antérieure à Fin Exploitation, le calcul négatif passe à 0
             miseDispo: rawMiseDispo !== null ? Math.max(0, rawMiseDispo) : null,
             prepaIndus: computeDurationMinutes('obtentionRef', 'debutProd'),
             production: computeDurationMinutes('debutProd', 'arretProd'),
@@ -1892,33 +2116,17 @@
         row.dataset.ceOpen = 'false';
         row.innerHTML = `
             <div class="flex items-center gap-1.5">
-                <input type="text" placeholder="Intervenant RATP ${index}" aria-label="Intervenant RATP ${index}" class="w-full min-w-0 border border-slate-300 px-2.5 py-2 rounded-lg bg-white ratp-input text-sm min-h-[40px]" oninput="onEquipeNameInput()">
-                <button type="button" onclick="toggleChefEssaiPanel(this)" title="Désigner comme Chef d'essai" aria-label="Désigner comme Chef d'essai" class="btn-ce px-2 h-10 rounded-lg border border-slate-300 bg-slate-100 hover:bg-amber-50 text-slate-600 font-extrabold text-xs flex items-center justify-center gap-1 shrink-0 transition-colors">
+                <input type="text" placeholder="Intervenant RATP ${index}" aria-label="Intervenant RATP ${index}" class="flex-1 min-w-[11ch] border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white ratp-input text-sm min-h-[38px]" oninput="onEquipeNameInput()">
+                <button type="button" onclick="toggleChefEssaiPanel(this)" title="Désigner comme Chef d'essai" aria-label="Désigner comme Chef d'essai" class="btn-ce px-2 h-9 rounded-lg border border-slate-300 bg-slate-100 hover:bg-amber-50 text-slate-600 font-extrabold text-xs flex items-center justify-center gap-1 shrink-0 transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6h0"/><path d="M14 6h0a6 6 0 0 1 6 6v3"/></svg>
                     <span>CE</span>
                 </button>
-                <button type="button" onclick="removeRatpField(this)" title="Supprimer" class="text-red-600 hover:bg-red-100 font-bold w-10 h-10 flex items-center justify-center bg-red-50 rounded-lg transition-colors shrink-0">✕</button>
+                <button type="button" onclick="removeRatpField(this)" title="Supprimer" class="text-red-600 hover:bg-red-100 font-bold w-9 h-9 flex items-center justify-center bg-red-50 rounded-lg transition-colors shrink-0">✕</button>
             </div>
             <div class="ce-panel hidden pt-1.5 border-t border-slate-200/80 space-y-1.5">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Chef d'essai sur :</div>
                 <div class="ce-activities-list flex flex-wrap gap-1"></div>
-                <div class="grid grid-cols-2 gap-1.5">
-                    <div class="space-y-1">
-                        <select class="ce-lieu-select w-full border border-amber-300 px-1.5 py-1.5 rounded-lg bg-amber-50/40 focus:bg-white text-xs text-slate-800 min-h-[34px]" onchange="onChefEssaiLieuChange(this)">
-                            <option value="">- Lieu -</option>
-                        </select>
-                        <input type="text" placeholder="Lieu libre..." class="ce-lieu-custom hidden w-full border border-amber-300 px-1.5 py-1 rounded-lg bg-white text-xs text-slate-800" oninput="onChefEssaiLocationInput()">
-                    </div>
-                    <div class="space-y-1">
-                        <select class="ce-type-select w-full border border-amber-300 px-1.5 py-1.5 rounded-lg bg-amber-50/40 focus:bg-white text-xs text-slate-800 min-h-[34px]" onchange="onChefEssaiTypeChange(this)">
-                            <option value="">- Poste / Campagne -</option>
-                            <option value="Poste">Poste</option>
-                            <option value="Campagne">Campagne</option>
-                            <option value="__CUSTOM__">Autre...</option>
-                        </select>
-                        <input type="text" placeholder="Préciser..." class="ce-type-custom hidden w-full border border-amber-300 px-1.5 py-1 rounded-lg bg-white text-xs text-slate-800" oninput="onChefEssaiLocationInput()">
-                    </div>
-                </div>
+                ${getChefEssaiLocationFieldsHtml()}
             </div>
         `;
         container.appendChild(row);
@@ -1944,33 +2152,17 @@
         row.dataset.ceOpen = 'false';
         row.innerHTML = `
             <div class="flex items-center gap-1.5">
-                <input type="text" placeholder="Industriel ${index}" aria-label="Industriel ${index}" class="w-full min-w-0 border border-slate-300 px-2.5 py-2 rounded-lg bg-white industriel-input text-sm min-h-[40px]" oninput="onEquipeNameInput()">
-                <button type="button" onclick="toggleChefEssaiPanel(this)" title="Désigner comme Chef d'essai" aria-label="Désigner comme Chef d'essai" class="btn-ce px-2 h-10 rounded-lg border border-slate-300 bg-slate-100 hover:bg-amber-50 text-slate-600 font-extrabold text-xs flex items-center justify-center gap-1 shrink-0 transition-colors">
+                <input type="text" placeholder="Industriel ${index}" aria-label="Industriel ${index}" class="flex-1 min-w-[11ch] border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white industriel-input text-sm min-h-[38px]" oninput="onEquipeNameInput()">
+                <button type="button" onclick="toggleChefEssaiPanel(this)" title="Désigner comme Chef d'essai" aria-label="Désigner comme Chef d'essai" class="btn-ce px-2 h-9 rounded-lg border border-slate-300 bg-slate-100 hover:bg-amber-50 text-slate-600 font-extrabold text-xs flex items-center justify-center gap-1 shrink-0 transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6h0"/><path d="M14 6h0a6 6 0 0 1 6 6v3"/></svg>
                     <span>CE</span>
                 </button>
-                <button type="button" onclick="removeIndustrielField(this)" title="Supprimer" class="text-red-600 hover:bg-red-100 font-bold w-10 h-10 flex items-center justify-center bg-red-50 rounded-lg transition-colors shrink-0">✕</button>
+                <button type="button" onclick="removeIndustrielField(this)" title="Supprimer" class="text-red-600 hover:bg-red-100 font-bold w-9 h-9 flex items-center justify-center bg-red-50 rounded-lg transition-colors shrink-0">✕</button>
             </div>
             <div class="ce-panel hidden pt-1.5 border-t border-slate-200/80 space-y-1.5">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Chef d'essai sur :</div>
                 <div class="ce-activities-list flex flex-wrap gap-1"></div>
-                <div class="grid grid-cols-2 gap-1.5">
-                    <div class="space-y-1">
-                        <select class="ce-lieu-select w-full border border-amber-300 px-1.5 py-1.5 rounded-lg bg-amber-50/40 focus:bg-white text-xs text-slate-800 min-h-[34px]" onchange="onChefEssaiLieuChange(this)">
-                            <option value="">- Lieu -</option>
-                        </select>
-                        <input type="text" placeholder="Lieu libre..." class="ce-lieu-custom hidden w-full border border-amber-300 px-1.5 py-1 rounded-lg bg-white text-xs text-slate-800" oninput="onChefEssaiLocationInput()">
-                    </div>
-                    <div class="space-y-1">
-                        <select class="ce-type-select w-full border border-amber-300 px-1.5 py-1.5 rounded-lg bg-amber-50/40 focus:bg-white text-xs text-slate-800 min-h-[34px]" onchange="onChefEssaiTypeChange(this)">
-                            <option value="">- Poste / Campagne -</option>
-                            <option value="Poste">Poste</option>
-                            <option value="Campagne">Campagne</option>
-                            <option value="__CUSTOM__">Autre...</option>
-                        </select>
-                        <input type="text" placeholder="Préciser..." class="ce-type-custom hidden w-full border border-amber-300 px-1.5 py-1 rounded-lg bg-white text-xs text-slate-800" oninput="onChefEssaiLocationInput()">
-                    </div>
-                </div>
+                ${getChefEssaiLocationFieldsHtml()}
             </div>
         `;
         container.appendChild(row);
@@ -2010,7 +2202,6 @@
         updateCR();
     }
 
-    // Ajout des encarts : Outils (technique), Danger (securitaire), C.E / Proc (documentaire)
     function addObservationField(btn, type) {
         const block = btn.closest('.activite-block');
         const container = block.querySelector('.activite-observations-container');
@@ -2081,7 +2272,6 @@
         updateCR();
     }
 
-    // Extrait la/les référence(s) C.E / Proc pour les placer juste en dessous du Chef d'essai
     function buildActivityDocRefInlineHtml(block, palette) {
         const docTexts = Array.from(block.querySelectorAll('.observation-row[data-type="documentaire"]'))
             .map(row => {
@@ -2101,7 +2291,7 @@
 
         obsRows.forEach(row => {
             const type = row.dataset.type;
-            if (type === 'documentaire') return; // Affiché uniquement dans l'encadré en haut à droite
+            if (type === 'documentaire') return;
             const text = row.querySelector('.observation-input').value.trim();
             if (!text) return;
 
@@ -2125,7 +2315,6 @@
         btn.closest('.table-config-panel').classList.add('hidden');
     }
 
-    // Valeurs pré-remplies en noir pour les 3 premières colonnes : Mesures :, Avant : et Après :
     function getDefaultHeaderValue(colIndex) {
         if (colIndex === 0) return 'Mesures :';
         if (colIndex === 1) return 'Avant :';
@@ -2298,7 +2487,6 @@
         return htmlOutput;
     }
 
-    // Permet d'ajouter une activité complémentaire libre si besoin
     function addExtraActiviteBlock() {
         const container = document.getElementById('activitesContainer');
         extraActCounter += 1;
@@ -2940,7 +3128,7 @@
                                     cust.classList.remove('hidden');
                                     cust.value = l.cust || '';
                                 }
-                                updateRowQuadrigrammeDisplay(r);
+                                syncLieuDisplay(r);
                             }
                         });
                     }
@@ -2974,7 +3162,7 @@
                             lCust.classList.remove('hidden');
                             lCust.value = item.lieuCust || '';
                         }
-                        updateCeSelectQuadrigrammeDisplay(lSel);
+                        syncChefEssaiLieuDisplay(row);
                     }
                     const tSel = row.querySelector('.ce-type-select');
                     const tCust = row.querySelector('.ce-type-custom');
@@ -3056,6 +3244,22 @@
                     }
                 });
             }
+
+            document.querySelectorAll('#zonesContainer .zone-block').forEach(z => {
+                const match = (z.dataset.zoneId || '').match(/^zone-(\d+)$/);
+                if (match) {
+                    const num = parseInt(match[1], 10);
+                    if (num > zoneIdCounter) zoneIdCounter = num;
+                }
+            });
+            document.querySelectorAll('#activitesContainer .activite-block:not([data-linked-zone])').forEach(a => {
+                const match = (a.dataset.actId || '').match(/^act-extra-(\d+)$/);
+                if (match) {
+                    const num = parseInt(match[1], 10);
+                    if (num > extraActCounter) extraActCounter = num;
+                }
+            });
+
             syncZonesAndActivities();
         } catch (e) {}
     }
@@ -3091,22 +3295,36 @@
         const stations = timelineData.stations || [];
         const palette = timelineData.palette || getLinePalette('', '');
 
+        const TARGET_MAIL_WIDTH = 660;
+        const TARGET_TIMELINE_WIDTH = 640;
+
         const clonedTimeline = clone.querySelector('#outMetroTimeline');
         if (clonedTimeline && stations.length > 0) {
-            const rendered = renderMetroTimelineToDataUrl(stations, palette, 1000);
+            const rendered = renderMetroTimelineToDataUrl(stations, palette, TARGET_TIMELINE_WIDTH);
             if (rendered && rendered.dataUrl) {
                 clonedTimeline.setAttribute('align', 'center');
                 clonedTimeline.style.textAlign = 'center';
-                clonedTimeline.innerHTML = `<table width="100%" cellspacing="0" cellpadding="0" border="0" style="width: 100%; border-collapse: collapse;"><tr><td align="center" valign="middle" style="text-align: center; padding: 0;"><img src="${rendered.dataUrl}" width="${rendered.width}" height="${rendered.height}" alt="Chronologie OT" border="0" style="display: block; margin: 0 auto; width: 100%; max-width: ${rendered.width}px; height: auto; border: 0; outline: none;"></td></tr></table>`;
+                clonedTimeline.innerHTML = `<table width="${TARGET_TIMELINE_WIDTH}" cellspacing="0" cellpadding="0" border="0" style="width: ${TARGET_TIMELINE_WIDTH}px; max-width: 100%; border-collapse: collapse; margin: 0 auto;"><tr><td align="center" valign="middle" style="text-align: center; padding: 0;"><img src="${rendered.dataUrl}" width="${rendered.width}" height="${rendered.height}" alt="Chronologie OT" border="0" style="display: block; margin: 0 auto; width: ${rendered.width}px; max-width: 100%; height: auto; border: 0; outline: none;"></td></tr></table>`;
             }
         }
 
+        const clonedMainTable = clone.querySelector('#crMainTable');
+        if (clonedMainTable) {
+            clonedMainTable.setAttribute('width', String(TARGET_MAIL_WIDTH));
+            clonedMainTable.style.width = `${TARGET_MAIL_WIDTH}px`;
+            clonedMainTable.style.minWidth = '0';
+            clonedMainTable.style.maxWidth = '100%';
+            clonedMainTable.style.tableLayout = 'fixed';
+        }
+
         clone.querySelectorAll('table').forEach(tbl => {
-            tbl.removeAttribute('width');
-            tbl.style.width = '';
-            tbl.style.minWidth = '100%';
+            if (tbl.id === 'crMainTable') return;
+            if (tbl.closest('#outMetroTimeline')) return;
+            tbl.setAttribute('width', '100%');
+            tbl.style.width = '100%';
+            tbl.style.minWidth = '0';
             tbl.style.maxWidth = '100%';
-            tbl.style.tableLayout = 'auto';
+            tbl.style.tableLayout = 'fixed';
         });
 
         clone.querySelectorAll('td, th').forEach(cell => {
@@ -3158,15 +3376,53 @@
                     .then(() => showCopyFeedback(false))
                     .catch(() => fallbackExecCommandCopy());
                 return;
-            } catch (e) {
-                // Repli vers execCommand si bloqué par l'environnement
-            }
+            } catch (e) {}
         }
 
         fallbackExecCommandCopy();
     }
 
+    function applyDarkModeState(isDark) {
+        const htmlEl = document.documentElement;
+        const moonIcon = document.getElementById('iconDarkMoon');
+        const sunIcon = document.getElementById('iconDarkSun');
+        const labelEl = document.getElementById('labelDarkMode');
+        const btn = document.getElementById('btnToggleDarkMode');
+
+        if (isDark) {
+            htmlEl.classList.add('dark');
+            if (moonIcon) moonIcon.classList.add('hidden');
+            if (sunIcon) sunIcon.classList.remove('hidden');
+            if (labelEl) labelEl.innerText = 'Clair';
+            if (btn) {
+                btn.classList.remove('bg-slate-100', 'text-slate-700', 'border-slate-300');
+                btn.classList.add('bg-slate-800', 'text-slate-100', 'border-slate-600');
+            }
+        } else {
+            htmlEl.classList.remove('dark');
+            if (moonIcon) moonIcon.classList.remove('hidden');
+            if (sunIcon) sunIcon.classList.add('hidden');
+            if (labelEl) labelEl.innerText = 'Sombre';
+            if (btn) {
+                btn.classList.remove('bg-slate-800', 'text-slate-100', 'border-slate-600');
+                btn.classList.add('bg-slate-100', 'text-slate-700', 'border-slate-300');
+            }
+        }
+    }
+
+    function toggleDarkMode() {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        applyDarkModeState(nextDark);
+        try {
+            localStorage.setItem('easy_cr_dark_mode', nextDark ? '1' : '0');
+        } catch (e) {}
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+        try {
+            const savedDark = localStorage.getItem('easy_cr_dark_mode') === '1';
+            applyDarkModeState(savedDark);
+        } catch (e) {}
         restoreDraftFromLocal();
         refreshLieuControls();
         updateCR();
