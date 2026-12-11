@@ -2328,7 +2328,7 @@
     }
 
     /* =========================================================================
-       FRISE CHRONOLOGIQUE : CALCUL EXACT & CENTRAGE GLOBAL
+       FRISE CHRONOLOGIQUE : CALCUL PROPORTIONNEL STRICT & CENTRAGE GLOBAL
        ========================================================================= */
     function computeTimelineLayout(stations, targetWidth = 960) {
         if (!stations || !stations.length) return [];
@@ -2371,17 +2371,19 @@
         const validMins = parsed.map(s => s.mins).filter(m => m !== null);
         const minM = validMins.length ? Math.min(...validMins) : 0;
         const maxM = validMins.length ? Math.max(...validMins) : 0;
-        const span = Math.max(1, maxM - minM);
+        const span = maxM - minM;
 
         const leftBound = 8;
         const rightBound = 90;
         const usableWidth = rightBound - leftBound;
 
-        // 1. Position proportionnelle des pastilles
+        // 1. Position strictement proportionnelle au temps écoulé (aucune déformation)
         const items = parsed.map((st, idx) => {
             let dotPct = leftBound;
-            if (st.mins !== null && maxM > minM) {
+            if (st.mins !== null && span > 0) {
                 dotPct = leftBound + ((st.mins - minM) / span) * usableWidth;
+            } else if (span === 0) {
+                dotPct = 50;
             } else {
                 dotPct = leftBound + (idx / Math.max(1, parsed.length - 1)) * usableWidth;
             }
@@ -2393,14 +2395,14 @@
             };
         });
 
-        // 2. Décalage minimal des titres inclinés (-62°) pour éviter tout chevauchement
-        const minLabelGapPct = 3.4;
+        // 2. Décalage UNIQUEMENT sur les libellés inclinés (-62°) pour éviter les collisions de texte
+        const minLabelGapPct = targetWidth <= 700 ? 4.4 : 3.2;
         for (let i = 1; i < items.length; i++) {
             if (items[i].labelPct - items[i - 1].labelPct < minLabelGapPct) {
                 items[i].labelPct = Number((items[i - 1].labelPct + minLabelGapPct).toFixed(3));
             }
         }
-        const maxAllowedLabelPct = 91;
+        const maxAllowedLabelPct = 92;
         if (items[items.length - 1].labelPct > maxAllowedLabelPct) {
             items[items.length - 1].labelPct = maxAllowedLabelPct;
             for (let i = items.length - 2; i >= 0; i--) {
@@ -2410,9 +2412,7 @@
             }
         }
 
-        // 3. Centrage visuel global :
-        // Bord gauche visuel = première pastille (items[0].dotPct - 2%)
-        // Bord droit visuel = dernière pastille + largeur projetée du dernier libellé incliné
+        // 3. Centrage visuel global de la frise
         const visualLeft = items[0].dotPct - 2;
         const visualRight = Math.max(items[items.length - 1].dotPct + 2, items[items.length - 1].labelPct + lastTextPct);
         const visualCenter = (visualLeft + visualRight) / 2;
@@ -2427,9 +2427,9 @@
             it.labelPct = Number((it.labelPct + clampedShift).toFixed(3));
         });
 
-        // 4. Échelonnement des horaires en dessous
+        // 4. Échelonnement vertical des horaires si deux pastilles sont très proches dans le temps
         const placedTimes = [];
-        const minTimeGapPct = targetWidth <= 700 ? 8.2 : 5.8;
+        const minTimeGapPct = targetWidth <= 700 ? 8.5 : 5.8;
         items.forEach(item => {
             let tier = 0;
             while (placedTimes.some(p => p.tier === tier && Math.abs(p.pct - item.dotPct) < minTimeGapPct)) {
@@ -2445,83 +2445,31 @@
     function buildHorizontalMetroTimelineHtml(stations, palette) {
         if (!stations.length) return '';
 
+        const items = computeTimelineLayout(stations, 680);
         const lineColor = palette.headerBg === '#262626' ? '#003CA6' : palette.headerBg;
         const railColor = palette.headerBg === '#262626' ? '#003CA6' : darkenHex(palette.headerBg, 0.92);
 
-        const parsed = stations.map(st => ({
-            ...st,
-            mins: parseNightTime(st.time)
-        }));
+        const maxTimeTier = items.reduce((m, it) => Math.max(m, it.timeTier), 0);
+        const topAreaHeight = 96;
+        const trackY = topAreaHeight + 10;
+        const totalHeight = trackY + 30 + maxTimeTier * 16;
 
-        const validMins = parsed.map(p => p.mins).filter(m => m !== null);
-        let pcts = [];
+        const firstPct = items[0].dotPct;
+        const lastPct = items[items.length - 1].dotPct;
+        const railWidthPct = Math.max(0, lastPct - firstPct).toFixed(3);
 
-        if (parsed.length === 1) {
-            pcts = [50];
-        } else if (validMins.length >= 2) {
-            const minM = Math.min(...validMins);
-            const maxM = Math.max(...validMins);
-            const span = Math.max(1, maxM - minM);
+        const railHtml = items.length > 1
+            ? `<div style="position: absolute; left: ${firstPct}%; width: ${railWidthPct}%; top: ${trackY - 2}px; height: 4px; background-color: ${railColor}; border-radius: 2px;"></div>`
+            : '';
 
-            pcts = parsed.map((p, idx) => {
-                if (p.mins === null) {
-                    return (idx / (parsed.length - 1)) * 100;
-                }
-                return ((p.mins - minM) / span) * 100;
-            });
-
-            const minGap = Math.min(11, 84 / Math.max(1, parsed.length - 1));
-            for (let i = 1; i < pcts.length; i++) {
-                if (pcts[i] - pcts[i - 1] < minGap) {
-                    pcts[i] = pcts[i - 1] + minGap;
-                }
-            }
-            const overflow = pcts[pcts.length - 1] - 100;
-            if (overflow > 0) {
-                const scale = 100 / pcts[pcts.length - 1];
-                pcts = pcts.map(v => v * scale);
-            }
-        } else {
-            pcts = parsed.map((_, idx) => (idx / (parsed.length - 1)) * 100);
-        }
-
-        const closeFlags = pcts.map((p, idx) => idx > 0 && (p - pcts[idx - 1]) < 12.5);
-
-        let labelsRow = '<tr>';
-        let trackRow = '<tr>';
-        let timesRow = '<tr>';
-
-        parsed.forEach((st, idx) => {
+        const nodesHtml = items.map((st, idx) => {
             const isFirst = (idx === 0);
-            const isLast = (idx === parsed.length - 1);
+            const isLast = (idx === items.length - 1);
             const isKeyStation = (isFirst || isLast) && st.kind === 'station';
             const textColor = st.kind === 'anomalie' ? '#DC2626' : palette.bodyText;
 
-            const prevMid = isFirst ? 0 : (pcts[idx - 1] + pcts[idx]) / 2;
-            const nextMid = isLast ? 100 : (pcts[idx] + pcts[idx + 1]) / 2;
-            const colWidthPct = Math.max(2, nextMid - prevMid).toFixed(3);
-            const subHtml = st.subLabel ? `<br><span style="font-size: 10px;">${escapeHtml(st.subLabel)}</span>` : '';
-
-            labelsRow += `
-                <td width="${colWidthPct}%" valign="bottom" align="center" style="width: ${colWidthPct}%; height: 92px; padding: 0 2px 12px 2px; vertical-align: bottom; text-align: center; overflow: visible;">
-                    <div style="display: inline-block; width: 14px; height: 74px; position: relative; overflow: visible;">
-                        <span style="display: inline-block; position: absolute; left: 4px; bottom: 0px; transform: rotate(-58deg); transform-origin: left bottom; white-space: nowrap; font-size: 11px; line-height: 1.15; text-align: left;">
-                            <font class="${st.kind === 'anomalie' ? 'keep-color' : ''}" face="Calibri, sans-serif" color="${textColor}"><strong>${escapeHtml(st.label)}</strong>${subHtml}</font>
-                        </span>
-                    </div>
-                </td>
-            `;
-
-            const leftBarHtml = isFirst
-                ? `&nbsp;`
-                : `<table width="100%" cellspacing="0" cellpadding="0" border="0" style="width: 100%; border-collapse: collapse;"><tr><td height="4" bgcolor="${railColor}" style="height: 4px; background-color: ${railColor}; font-size: 0px; line-height: 0px; padding: 0;">&nbsp;</td></tr></table>`;
-
-            const rightBarHtml = isLast
-                ? `&nbsp;`
-                : `<table width="100%" cellspacing="0" cellpadding="0" border="0" style="width: 100%; border-collapse: collapse;"><tr><td height="4" bgcolor="${railColor}" style="height: 4px; background-color: ${railColor}; font-size: 0px; line-height: 0px; padding: 0;">&nbsp;</td></tr></table>`;
-
             let dotBg = lineColor;
-            let dotBorder = `2px solid ${railColor}`;
+            let dotBorder = `2.5px solid ${railColor}`;
             if (st.kind === 'anomalie') {
                 dotBg = st.isRerA ? '#FACC15' : '#DC2626';
                 dotBorder = st.isRerA ? '3px solid #713F12' : '3px solid #7F1D1D';
@@ -2530,38 +2478,25 @@
                 dotBorder = '3px solid #1E293B';
             }
 
-            const dotHtml = `<span style="display: block; width: 16px; height: 16px; border-radius: 50%; background-color: ${dotBg}; border: ${dotBorder}; font-size: 0px; line-height: 0px; margin: 0 auto; box-sizing: border-box;">&nbsp;</span>`;
+            const subHtml = st.subLabel ? `<br><span style="font-size: 9.5px;">${escapeHtml(st.subLabel)}</span>` : '';
+            const timeTop = trackY + 13 + st.timeTier * 16;
 
-            trackRow += `
-                <td width="${colWidthPct}%" valign="middle" align="center" style="width: ${colWidthPct}%; padding: 0; height: 22px; vertical-align: middle;">
-                    <table width="100%" cellspacing="0" cellpadding="0" border="0" style="width: 100%; border-collapse: collapse;">
-                        <tr>
-                            <td width="50%" valign="middle" style="width: 50%; padding: 0; height: 22px; vertical-align: middle;">${leftBarHtml}</td>
-                            <td width="16" align="center" valign="middle" style="padding: 0; width: 16px; min-width: 16px; max-width: 16px; height: 22px; text-align: center; vertical-align: middle;">${dotHtml}</td>
-                            <td width="50%" valign="middle" style="width: 50%; padding: 0; height: 22px; vertical-align: middle;">${rightBarHtml}</td>
-                        </tr>
-                    </table>
-                </td>
-            `;
-
-            const timeTopPad = closeFlags[idx] ? '20px' : '6px';
-            timesRow += `
-                <td width="${colWidthPct}%" valign="top" align="center" style="width: ${colWidthPct}%; padding: ${timeTopPad} 2px 2px 2px; white-space: nowrap; font-size: 11px; text-align: center; vertical-align: top;">
+            return `
+                <div style="position: absolute; left: ${st.labelPct}%; top: ${trackY - 14}px; transform: rotate(-62deg); transform-origin: left bottom; white-space: nowrap; font-size: 11px; line-height: 1.1; text-align: left; pointer-events: none;">
+                    <font class="${st.kind === 'anomalie' ? 'keep-color' : ''}" face="Calibri, sans-serif" color="${textColor}"><strong>${escapeHtml(st.label)}</strong>${subHtml}</font>
+                </div>
+                <div style="position: absolute; left: ${st.dotPct}%; top: ${trackY - 8}px; transform: translateX(-50%); width: 16px; height: 16px; border-radius: 50%; background-color: ${dotBg}; border: ${dotBorder}; box-sizing: border-box;"></div>
+                <div style="position: absolute; left: ${st.dotPct}%; top: ${timeTop}px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; text-align: center;">
                     <font class="${st.kind === 'anomalie' ? 'keep-color' : ''}" face="Calibri, sans-serif" color="${textColor}">${escapeHtml(st.time)}</font>
-                </td>
+                </div>
             `;
-        });
-
-        labelsRow += '</tr>';
-        trackRow += '</tr>';
-        timesRow += '</tr>';
+        }).join('');
 
         return `
-            <table width="100%" cellspacing="0" cellpadding="0" border="0" style="width: 100%; border-collapse: collapse; table-layout: fixed;">
-                ${labelsRow}
-                ${trackRow}
-                ${timesRow}
-            </table>
+            <div style="position: relative; width: 100%; min-width: 540px; height: ${totalHeight}px; font-family: Calibri, sans-serif; overflow: visible;">
+                ${railHtml}
+                ${nodesHtml}
+            </div>
         `;
     }
 
@@ -3589,7 +3524,7 @@
                 return { actId, actNumber, isZoneLinked, zoneNumber, titre, texte, tablesHtml, obsHtml, docInlineHtml, hasCe };
             });
 
-            const activitesRenseignees = activitesData.filter(a => a.titre || a.texte || a.tablesHtml || a.obsHtml || a.docInlineHtml || a.hasCe);
+            const activitesRenseignees = activitesData.filter(a => a.texte || a.tablesHtml || a.obsHtml || a.docInlineHtml || a.hasCe || (!a.isZoneLinked && a.titre));
 
             if (activitesRenseignees.length === 0) {
                 document.getElementById('rowActionsHeader').style.display = 'none';
@@ -3603,9 +3538,10 @@
 
                 if (activitesRenseignees.length === 1) {
                     const act = activitesRenseignees[0];
-                    const defaultHeader = act.titre
-                        ? `Action(s) réalisée(s) — ${escapeHtml(act.titre)} :`
-                        : "Action(s) réalisée(s) :";
+                    const hasActionBody = Boolean(act.texte || act.tablesHtml || act.obsHtml || act.docInlineHtml);
+                    const defaultHeader = hasActionBody
+                        ? (act.titre ? `Action(s) réalisée(s) — ${escapeHtml(act.titre)} :` : "Action(s) réalisée(s) :")
+                        : (act.titre ? `<strong>${escapeHtml(act.titre)}</strong>` : "");
                     document.getElementById('outSingleActionHeader').innerHTML = defaultHeader;
                     document.getElementById('outSingleActionCe').innerHTML = formatCeMailBadge(act.actId);
 
@@ -4130,6 +4066,9 @@
         const isRerA = (reseauVal === 'RER' && ligneVal === 'A');
 
         const clone = apercuEl.cloneNode(true);
+        // Supprimer du HTML copié toutes les lignes/blocs masqués (display: none) pour éviter qu'Outlook ou un client mail ne les réaffiche
+        clone.querySelectorAll('[style*="display: none"], [style*="display:none"]').forEach(el => el.remove());
+
         const clonedMetro = clone.querySelector('#outMetroTimeline');
         if (clonedMetro && document.getElementById('rowMetroChrono').style.display !== 'none') {
             const finExpl = document.getElementById('finExploitation').value;
