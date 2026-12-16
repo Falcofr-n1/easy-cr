@@ -156,6 +156,10 @@
         background-color: #1E293B !important;
         border-color: #334155 !important;
     }
+    html.dark #btnZoom100.text-slate-600,
+    html.dark #btnZoomFit.text-slate-600 {
+        color: #CBD5E1 !important;
+    }
     html.dark #apercuHtml {
         background-color: #FFFFFF !important;
         padding: 14px !important;
@@ -742,13 +746,22 @@
 
 <!-- Zone d'aperçu et de copie (Droite) -->
 <div id="mobilePreviewSection" class="hidden lg:flex w-full lg:w-1/2 flex-col">
-    <div class="bg-white p-3.5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 flex-grow overflow-x-auto" id="apercuContainer">
-        <div class="flex items-center justify-between mb-3">
+    <div class="bg-white p-3.5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 flex-grow overflow-x-hidden" id="apercuContainer">
+        <div class="flex items-center justify-between gap-2 mb-3">
             <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Aperçu du rapport (Outlook / Mail — Format A4)</h3>
+            <div class="inline-flex items-center bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-0.5 rounded-xl shrink-0" role="group" aria-label="Zoom de l'aperçu">
+                <button type="button" id="btnZoomFit" onclick="setPreviewZoomMode('fit')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-2xs transition-all min-h-[32px]">
+                    Ajusté
+                </button>
+                <button type="button" id="btnZoom100" onclick="setPreviewZoomMode('100')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 transition-all min-h-[32px]">
+                    100 %
+                </button>
+            </div>
         </div>
-        <p class="lg:hidden text-[11px] text-slate-400 mb-2">Faites glisser horizontalement si le format A4 dépasse de l'écran.</p>
+        <p id="previewZoomHint" class="text-[11px] text-slate-400 mb-2">Vue d'ensemble ajustée à l'écran (passez en <strong>100 %</strong> pour lire ou éditer directement).</p>
 
-        <div id="apercuHtml" contenteditable="true" style="outline: none; background-color: transparent; width: 794px; max-width: 794px; min-width: 794px; box-sizing: border-box;">
+        <div id="apercuScaleViewport" style="position: relative; width: 100%; overflow: hidden;">
+            <div id="apercuHtml" contenteditable="false" style="outline: none; background-color: transparent; width: 794px; max-width: 794px; min-width: 794px; box-sizing: border-box; transform-origin: top left;">
             <p style="font-family: Calibri, sans-serif; font-size: 14px; margin: 0 0 12px 0; color: #000000; background-color: transparent;"><font face="Calibri, sans-serif" color="#000000">Bonjour à tous,<br><br>Veuillez trouver ci-dessous le compte rendu d'activité :</font></p>
             <table id="crMainTable" width="794" cellspacing="0" cellpadding="0" border="0" style="width: 794px; max-width: 794px; min-width: 794px; table-layout: fixed; border-collapse: collapse; font-family: Calibri, sans-serif; font-size: 14px; border: 1px solid #CBD5E1; word-wrap: break-word; overflow-wrap: break-word;">
                 <tr>
@@ -855,6 +868,7 @@
                     </td>
                 </tr>
             </table>
+            </div>
         </div>
     </div>
 
@@ -1821,6 +1835,82 @@
         `;
     }
 
+
+    let previewZoomMode = 'fit';
+
+    function setPreviewZoomMode(mode) {
+        previewZoomMode = mode === '100' ? '100' : 'fit';
+        const btnFit = document.getElementById('btnZoomFit');
+        const btn100 = document.getElementById('btnZoom100');
+        const hint = document.getElementById('previewZoomHint');
+        const container = document.getElementById('apercuContainer');
+        const apercu = document.getElementById('apercuHtml');
+
+        if (btnFit && btn100) {
+            if (previewZoomMode === 'fit') {
+                btnFit.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-2xs transition-all min-h-[32px]';
+                btn100.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/70 transition-all min-h-[32px]';
+            } else {
+                btn100.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-2xs transition-all min-h-[32px]';
+                btnFit.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/70 transition-all min-h-[32px]';
+            }
+        }
+
+        if (container) {
+            if (previewZoomMode === '100') {
+                container.classList.remove('overflow-x-hidden');
+                container.classList.add('overflow-x-auto');
+            } else {
+                container.classList.remove('overflow-x-auto');
+                container.classList.add('overflow-x-hidden');
+            }
+        }
+
+        if (apercu) {
+            apercu.setAttribute('contenteditable', previewZoomMode === '100' ? 'true' : 'false');
+        }
+
+        if (hint) {
+            if (previewZoomMode === 'fit') {
+                hint.innerHTML = 'Vue d\'ensemble ajustée à l\'écran (passez en <strong>100 %</strong> pour lire ou éditer directement).';
+            } else {
+                hint.innerHTML = 'Taille réelle A4 (794 px) : glissez horizontalement ou touchez le texte pour retoucher.';
+            }
+        }
+
+        applyPreviewScale();
+    }
+
+    function applyPreviewScale() {
+        const viewport = document.getElementById('apercuScaleViewport');
+        const apercu = document.getElementById('apercuHtml');
+        if (!viewport || !apercu) return;
+
+        apercu.style.transform = 'none';
+        viewport.style.height = 'auto';
+
+        const availableWidth = viewport.clientWidth;
+        if (!availableWidth || availableWidth <= 0) return;
+
+        const targetWidth = 794;
+        const naturalHeight = apercu.scrollHeight || apercu.offsetHeight;
+
+        if (previewZoomMode === '100' || availableWidth >= targetWidth) {
+            apercu.style.transform = 'scale(1)';
+            viewport.style.height = `${naturalHeight}px`;
+            if (availableWidth >= targetWidth) {
+                apercu.setAttribute('contenteditable', 'true');
+            } else {
+                apercu.setAttribute('contenteditable', previewZoomMode === '100' ? 'true' : 'false');
+            }
+        } else {
+            const scale = Math.max(0.25, availableWidth / targetWidth);
+            apercu.style.transform = `scale(${scale.toFixed(4)})`;
+            viewport.style.height = `${Math.ceil(naturalHeight * scale)}px`;
+            apercu.setAttribute('contenteditable', 'false');
+        }
+    }
+
     function switchMobileTab(tab) {
         const formSec = document.getElementById('mobileFormSection');
         const prevSec = document.getElementById('mobilePreviewSection');
@@ -1837,6 +1927,7 @@
             btnPrev.classList.remove('text-slate-600', 'hover:bg-slate-100');
             btnForm.classList.remove('bg-slate-900', 'text-white', 'shadow-xs');
             btnForm.classList.add('text-slate-600', 'hover:bg-slate-100');
+            requestAnimationFrame(() => applyPreviewScale());
         } else {
             prevSec.classList.add('hidden');
             prevSec.classList.remove('flex');
@@ -3904,6 +3995,7 @@
         }
 
         applyThemeToApercu(palette);
+        applyPreviewScale();
         saveDraftToStorage();
     }
 
@@ -4450,6 +4542,11 @@
             }
         }
 
+        const prevTransform = apercu.style.transform;
+        const prevEditable = apercu.getAttribute('contenteditable');
+        apercu.style.transform = 'none';
+        apercu.setAttribute('contenteditable', 'true');
+
         const range = document.createRange();
         range.selectNodeContents(apercu);
         const selection = window.getSelection();
@@ -4464,10 +4561,13 @@
         }
 
         selection.removeAllRanges();
+        apercu.style.transform = prevTransform;
+        apercu.setAttribute('contenteditable', prevEditable || 'false');
 
         if (timelineDiv && metroStations.length > 0) {
             timelineDiv.innerHTML = savedTimelineHtml;
         }
+        applyPreviewScale();
 
         if (success) {
             btn.innerText = "Copié ! (Prêt à coller avec Ctrl+V)";
@@ -4530,6 +4630,11 @@
             refreshLieuControls();
         }
         updateCR();
+        setPreviewZoomMode('fit');
+    });
+
+    window.addEventListener('resize', () => {
+        applyPreviewScale();
     });
 </script>
 </body>
