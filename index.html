@@ -3237,11 +3237,32 @@
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full border-collapse text-xs">
+                    <thead>
+                        <tr class="custom-table-col-controls">
+                            <th class="w-7 p-0.5 bg-slate-50 border border-slate-200"></th>
+        `;
+
+        for (let c = 0; c < cols; c++) {
+            html += `
+                <th class="p-0.5 bg-slate-50 border border-slate-200 text-center">
+                    <button type="button" onclick="removeCustomTableCol(this)" title="Supprimer cette colonne" class="text-red-600 hover:bg-red-100 bg-red-50/80 font-bold w-5 h-5 inline-flex items-center justify-center rounded text-[11px] leading-none transition-colors">✕</button>
+                </th>
+            `;
+        }
+
+        html += `
+                        </tr>
+                    </thead>
                     <tbody>
         `;
 
         for (let r = 0; r < rows; r++) {
             html += '<tr>';
+            html += `
+                <td class="w-7 p-0.5 bg-slate-50 border border-slate-200 text-center align-middle">
+                    <button type="button" onclick="removeCustomTableRow(this)" title="Supprimer cette ligne" class="text-red-600 hover:bg-red-100 bg-red-50/80 font-bold w-5 h-5 inline-flex items-center justify-center rounded text-[11px] leading-none transition-colors">✕</button>
+                </td>
+            `;
             for (let c = 0; c < cols; c++) {
                 const isHeader = (r === 0);
                 const val = (cellData && cellData[r] && cellData[r][c] !== undefined) ? escapeHtml(cellData[r][c]) : '';
@@ -3267,17 +3288,43 @@
         return wrapper;
     }
 
+    function refreshCustomTableStyles(wrapper) {
+        const trs = Array.from(wrapper.querySelectorAll('tbody tr'));
+        trs.forEach((tr, rIdx) => {
+            const isHeader = (rIdx === 0);
+            const inputs = Array.from(tr.querySelectorAll('input.custom-table-input'));
+            inputs.forEach((inp, cIdx) => {
+                if (isHeader) {
+                    inp.placeholder = `En-tête ${cIdx + 1}`;
+                    inp.classList.remove('bg-white', 'text-slate-700');
+                    inp.classList.add('bg-slate-100', 'font-bold', 'text-slate-800');
+                } else {
+                    inp.placeholder = 'Cellule';
+                    inp.classList.remove('bg-slate-100', 'font-bold', 'text-slate-800');
+                    inp.classList.add('bg-white', 'text-slate-700');
+                }
+            });
+        });
+    }
+
     function addCustomTableRow(btn) {
         const wrapper = btn.closest('.custom-table-wrapper');
         const tbody = wrapper.querySelector('tbody');
         const cols = parseInt(wrapper.dataset.cols, 10) || 1;
-        const rows = parseInt(wrapper.dataset.rows, 10) || 1;
+        const rows = tbody.querySelectorAll('tr').length;
+        const isHeader = (rows === 0);
         const newRow = document.createElement('tr');
-        let cellsHtml = '';
+        let cellsHtml = `
+            <td class="w-7 p-0.5 bg-slate-50 border border-slate-200 text-center align-middle">
+                <button type="button" onclick="removeCustomTableRow(this)" title="Supprimer cette ligne" class="text-red-600 hover:bg-red-100 bg-red-50/80 font-bold w-5 h-5 inline-flex items-center justify-center rounded text-[11px] leading-none transition-colors">✕</button>
+            </td>
+        `;
         for (let c = 0; c < cols; c++) {
+            const placeholder = isHeader ? `En-tête ${c + 1}` : 'Cellule';
+            const cellStyle = isHeader ? 'bg-slate-100 font-bold text-slate-800' : 'bg-white text-slate-700';
             cellsHtml += `
                 <td class="border border-slate-300 p-0 min-w-[95px]">
-                    <input type="text" value="" placeholder="Cellule" class="custom-table-input w-full px-2 py-2 bg-white text-slate-700 focus:outline-none focus:bg-blue-50" oninput="updateCR()">
+                    <input type="text" value="" placeholder="${placeholder}" class="custom-table-input w-full px-2 py-2 ${cellStyle} focus:outline-none focus:bg-blue-50" oninput="updateCR()">
                 </td>
             `;
         }
@@ -3287,11 +3334,33 @@
         updateCR();
     }
 
+    function removeCustomTableRow(btn) {
+        const wrapper = btn.closest('.custom-table-wrapper');
+        const tbody = wrapper.querySelector('tbody');
+        const trs = tbody.querySelectorAll('tr');
+        if (trs.length <= 1) {
+            removeCustomTable(btn);
+            return;
+        }
+        btn.closest('tr').remove();
+        wrapper.dataset.rows = tbody.querySelectorAll('tr').length;
+        refreshCustomTableStyles(wrapper);
+        updateCR();
+    }
+
     function addCustomTableCol(btn) {
         const wrapper = btn.closest('.custom-table-wrapper');
+        const headTr = wrapper.querySelector('thead tr.custom-table-col-controls');
         const trs = wrapper.querySelectorAll('tbody tr');
         const cols = parseInt(wrapper.dataset.cols, 10) || 1;
         if (cols >= 10) return;
+
+        if (headTr) {
+            const th = document.createElement('th');
+            th.className = 'p-0.5 bg-slate-50 border border-slate-200 text-center';
+            th.innerHTML = `<button type="button" onclick="removeCustomTableCol(this)" title="Supprimer cette colonne" class="text-red-600 hover:bg-red-100 bg-red-50/80 font-bold w-5 h-5 inline-flex items-center justify-center rounded text-[11px] leading-none transition-colors">✕</button>`;
+            headTr.appendChild(th);
+        }
 
         trs.forEach((tr, rIdx) => {
             const isHeader = (rIdx === 0);
@@ -3303,6 +3372,30 @@
             tr.appendChild(td);
         });
         wrapper.dataset.cols = cols + 1;
+        updateCR();
+    }
+
+    function removeCustomTableCol(btn) {
+        const wrapper = btn.closest('.custom-table-wrapper');
+        const th = btn.closest('th');
+        const headTr = th.parentElement;
+        const colIdx = Array.from(headTr.children).indexOf(th);
+        if (colIdx < 1) return;
+
+        const currentCols = headTr.children.length - 1;
+        if (currentCols <= 1) {
+            removeCustomTable(btn);
+            return;
+        }
+
+        th.remove();
+        wrapper.querySelectorAll('tbody tr').forEach(tr => {
+            if (tr.children[colIdx]) {
+                tr.children[colIdx].remove();
+            }
+        });
+        wrapper.dataset.cols = currentCols - 1;
+        refreshCustomTableStyles(wrapper);
         updateCR();
     }
 
