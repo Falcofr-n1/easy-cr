@@ -18,7 +18,7 @@
 <style>
     html, body {
         max-width: 100%;
-        overflow-x: hidden;
+        overflow-x: clip;
         -webkit-tap-highlight-color: transparent;
     }
     input, select, textarea {
@@ -802,20 +802,6 @@
                     </td>
                 </tr>
 
-                <!-- Section Briefing -->
-                <tr id="rowBriefingHeader" style="display:none;">
-                    <th class="cr-header" colspan="2" bgcolor="#262626" style="background-color: #262626; color: #FFFFFF; border: 1px solid #CBD5E1; padding: 7px 12px; text-align: left; font-weight: bold;">
-                        <font face="Calibri, sans-serif" color="#FFFFFF"><span id="outBriefingHeader">Briefing</span></font>
-                    </th>
-                </tr>
-                <tr id="rowBriefingBody" style="display:none;">
-                    <td class="cr-value" colspan="2" valign="top" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px 10px;">
-                        <font face="Calibri, sans-serif" color="#1A1A1A">
-                            <div id="outBriefingContent"></div>
-                        </font>
-                    </td>
-                </tr>
-
                 <!-- Section Chronologie -->
                 <tr>
                     <th class="cr-header" colspan="2" bgcolor="#262626" style="background-color: #262626; color: #FFFFFF; border: 1px solid #CBD5E1; padding: 7px 12px; text-align: left; font-weight: bold;">
@@ -836,6 +822,25 @@
                     </td>
                     <td class="cr-value" width="397" bgcolor="#F3F4F6" style="width: 50%; background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 7px 12px;">
                         <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outAppelPcc"></span></font>
+                    </td>
+                </tr>
+                <tr id="rowPccDetail" style="display:none;">
+                    <td id="cellPccDetail" colspan="2" bgcolor="#DC2626" style="background-color: #DC2626; color: #FFFFFF; border: 1px solid #CBD5E1; padding: 8px 12px;">
+                        <font id="fontPccDetail" face="Calibri, sans-serif" color="#FFFFFF"><strong>Détail Anomalie PCC :</strong><br><span id="outPccDetail" style="white-space: pre-wrap;"></span></font>
+                    </td>
+                </tr>
+
+                <!-- Section Briefing -->
+                <tr id="rowBriefingHeader" style="display:none;">
+                    <th class="cr-header" colspan="2" bgcolor="#262626" style="background-color: #262626; color: #FFFFFF; border: 1px solid #CBD5E1; padding: 7px 12px; text-align: left; font-weight: bold;">
+                        <font face="Calibri, sans-serif" color="#FFFFFF"><span id="outBriefingHeader">Briefing</span></font>
+                    </th>
+                </tr>
+                <tr id="rowBriefingBody" style="display:none;">
+                    <td class="cr-value" colspan="2" valign="top" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 6px 10px;">
+                        <font face="Calibri, sans-serif" color="#1A1A1A">
+                            <div id="outBriefingContent"></div>
+                        </font>
                     </td>
                 </tr>
 
@@ -860,11 +865,6 @@
                 <tr id="rowModifProgramme" style="display:none;">
                     <td class="cr-value" colspan="2" bgcolor="#F3F4F6" style="background-color: #F3F4F6; color: #1A1A1A; border: 1px solid #CBD5E1; padding: 8px 12px;">
                         <font face="Calibri, sans-serif" color="#1A1A1A"><span id="outModifProgramme" style="white-space: pre-wrap;"></span></font>
-                    </td>
-                </tr>
-                <tr id="rowPccDetail" style="display:none;">
-                    <td id="cellPccDetail" colspan="2" bgcolor="#DC2626" style="background-color: #DC2626; color: #FFFFFF; border: 1px solid #CBD5E1; padding: 8px 12px;">
-                        <font id="fontPccDetail" face="Calibri, sans-serif" color="#FFFFFF"><strong>Détail Anomalie PCC :</strong><br><span id="outPccDetail" style="white-space: pre-wrap;"></span></font>
                     </td>
                 </tr>
             </table>
@@ -2702,7 +2702,8 @@
                 ...parsed[0],
                 dotPct: Number(centerDot.toFixed(3)),
                 labelPct: Number(centerDot.toFixed(3)),
-                timeTier: 0
+                timeTier: 0,
+                titleTier: 0
             }];
         }
 
@@ -2734,22 +2735,22 @@
             };
         });
 
-        const minDotGapPct = targetWidth <= 700 ? 9.5 : 7.5;
-        for (let i = 1; i < items.length; i++) {
-            if (items[i].dotPct - items[i - 1].dotPct < minDotGapPct) {
-                items[i].dotPct = Number((items[i - 1].dotPct + minDotGapPct).toFixed(3));
-            }
-        }
-        if (items[items.length - 1].dotPct > rightBound) {
-            items[items.length - 1].dotPct = rightBound;
-            for (let i = items.length - 2; i >= 0; i--) {
-                if (items[i + 1].dotPct - items[i].dotPct < minDotGapPct) {
-                    items[i].dotPct = Number(Math.max(leftBound, items[i + 1].dotPct - minDotGapPct).toFixed(3));
-                }
-            }
-        }
+        // Regroupement strict par horaire exact pour superposer points + heures et décaler les titres vers le haut
+        const sameTimeGroups = new Map();
         items.forEach(it => {
-            it.labelPct = it.dotPct;
+            const key = it.mins !== null ? `M_${it.mins}` : `T_${it.time}`;
+            if (!sameTimeGroups.has(key)) sameTimeGroups.set(key, []);
+            sameTimeGroups.get(key).push(it);
+        });
+
+        sameTimeGroups.forEach(group => {
+            const anchorPct = group[0].dotPct;
+            group.forEach((it, idx) => {
+                it.dotPct = anchorPct;
+                it.labelPct = anchorPct;
+                it.timeTier = 0;
+                it.titleTier = idx;
+            });
         });
 
         const minLabelGapPct = targetWidth <= 700 ? 4.4 : 3.2;
@@ -2782,15 +2783,10 @@
             it.labelPct = Number((it.labelPct + clampedShift).toFixed(3));
         });
 
-        const placedTimes = [];
-        const minTimeGapPct = targetWidth <= 700 ? 8.5 : 5.8;
+        // Conserver les horaires superposés pour un même point (timeTier = 0)
         items.forEach(item => {
-            let tier = 0;
-            while (placedTimes.some(p => p.tier === tier && Math.abs(p.pct - item.dotPct) < minTimeGapPct)) {
-                tier++;
-            }
-            item.timeTier = tier;
-            placedTimes.push({ pct: item.dotPct, tier });
+            item.timeTier = 0;
+            if (typeof item.titleTier !== 'number') item.titleTier = 0;
         });
 
         return items;
@@ -2804,7 +2800,8 @@
         const railColor = palette.headerBg === '#262626' ? '#003CA6' : darkenHex(palette.headerBg, 0.92);
 
         const maxTimeTier = items.reduce((m, it) => Math.max(m, it.timeTier), 0);
-        const topAreaHeight = 96;
+        const maxTitleTier = items.reduce((m, it) => Math.max(m, it.titleTier || 0), 0);
+        const topAreaHeight = 96 + maxTitleTier * 15;
         const trackY = topAreaHeight + 10;
         const totalHeight = trackY + 30 + maxTimeTier * 16;
 
@@ -2836,7 +2833,7 @@
             const timeTop = trackY + 13 + st.timeTier * 16;
 
             return `
-                <div style="position: absolute; left: ${st.labelPct}%; top: ${trackY - 14}px; transform: rotate(-62deg); transform-origin: left bottom; white-space: nowrap; font-size: 11px; line-height: 1.1; text-align: left; pointer-events: none;">
+                <div style="position: absolute; left: ${st.labelPct}%; top: ${trackY - 14 - (st.titleTier || 0) * 15}px; transform: rotate(-62deg); transform-origin: left bottom; white-space: nowrap; font-size: 11px; line-height: 1.1; text-align: left; pointer-events: none;">
                     <font class="${st.kind === 'anomalie' ? 'keep-color' : ''}" face="Calibri, sans-serif" color="${textColor}"><strong>${escapeHtml(st.label)}</strong>${subHtml}</font>
                 </div>
                 <div style="position: absolute; left: ${st.dotPct}%; top: ${trackY - 8}px; transform: translateX(-50%); width: 16px; height: 16px; border-radius: 50%; background-color: ${dotBg}; border: ${dotBorder}; box-sizing: border-box;"></div>
@@ -2862,7 +2859,8 @@
         const railColor = palette.headerBg === '#262626' ? '#003CA6' : darkenHex(palette.headerBg, 0.92);
 
         const maxTimeTier = items.reduce((m, it) => Math.max(m, it.timeTier), 0);
-        const topAreaHeight = 110;
+        const maxTitleTier = items.reduce((m, it) => Math.max(m, it.titleTier || 0), 0);
+        const topAreaHeight = 110 + maxTitleTier * 17;
         const trackY = topAreaHeight + 12;
         const totalHeight = trackY + 34 + maxTimeTier * 18;
 
@@ -2900,7 +2898,7 @@
             const labelX = (st.labelPct / 100) * targetWidth;
 
             ctx.save();
-            ctx.translate(labelX, trackY - 15);
+            ctx.translate(labelX, trackY - 15 - (st.titleTier || 0) * 17);
             ctx.rotate((-62 * Math.PI) / 180);
             ctx.fillStyle = textColor;
             ctx.textAlign = 'left';
@@ -3750,6 +3748,13 @@
                 return buildActiviteObjBadgeMailHtml(st, true, true);
             };
 
+                        const buildZoneLineTableHtml = (leftHtml, badgeHtml) => {
+                if (!badgeHtml) {
+                    return `<div style="line-height: 1.45;">${leftHtml}</div>`;
+                }
+                return `<table width="100%" cellspacing="0" cellpadding="0" border="0" style="width: 100%; border-collapse: collapse; margin: 0;"><tr><td valign="middle" align="left" style="padding: 1px 0; border: 0; text-align: left; vertical-align: middle; line-height: 1.45;">${leftHtml}</td><td valign="middle" align="right" style="padding: 1px 0 1px 8px; border: 0; text-align: right; vertical-align: middle; white-space: nowrap;">${badgeHtml}</td></tr></table>`;
+            };
+
             if (validZones.length === 1) {
                 const z = validZones[0];
                 labelZoneEl.innerText = "Zone d'activité";
@@ -3763,7 +3768,7 @@
                 } else {
                     mainLine = lieuxHtml;
                 }
-                outZoneEl.innerHTML = `${mainLine}${objSummaryHtml}`;
+                outZoneEl.innerHTML = buildZoneLineTableHtml(mainLine, objSummaryHtml);
             } else {
                 labelZoneEl.innerText = "Zones d'activité";
                 outZoneEl.innerHTML = validZones.map(z => {
@@ -3773,8 +3778,8 @@
                     const lineContent = lieuxHtml
                         ? `• <strong>${titrePart} :</strong> ${lieuxHtml}`
                         : `• <strong>${titrePart}</strong>`;
-                    return `${lineContent}${objSummaryHtml}`;
-                }).join('<br>');
+                    return buildZoneLineTableHtml(lineContent, objSummaryHtml);
+                }).join('');
             }
         } else {
             rowZone.style.display = 'none';
@@ -4217,11 +4222,15 @@
             if (Array.isArray(d.zones) && d.zones.length > 0) {
                 zonesContainer.innerHTML = '';
                 activitesContainer.innerHTML = '';
-                zoneIdCounter = 0;
+                const maxZoneNum = d.zones.reduce((max, z) => {
+                    const m = (z && typeof z.id === 'string') ? z.id.match(/zone-(\d+)/) : null;
+                    return m ? Math.max(max, parseInt(m[1], 10)) : max;
+                }, 0);
+                zoneIdCounter = Math.max(d.zones.length, maxZoneNum);
+                extraActCounter = 0;
 
                 d.zones.forEach((zData, zIdx) => {
-                    zoneIdCounter += 1;
-                    const zId = zData.id || `zone-${zoneIdCounter}`;
+                    const zId = zData.id || `zone-${zIdx + 1}`;
                     const block = document.createElement('div');
                     block.className = zIdx === 0
                         ? 'zone-block space-y-2'
@@ -4301,6 +4310,10 @@
             }
 
             if (Array.isArray(d.activites) && d.activites.length > 0) {
+                extraActCounter = d.activites.reduce((max, a) => {
+                    const m = (a && typeof a.actId === 'string') ? a.actId.match(/act-extra-(\d+)/) : null;
+                    return m ? Math.max(max, parseInt(m[1], 10)) : max;
+                }, extraActCounter);
                 d.activites.forEach((actData, idx) => {
                     let block = null;
                     if (actData.linkedZoneId) {
@@ -4577,7 +4590,7 @@
         try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (e) {}
     }
 
-    function copyToClipboard() {
+    async function copyToClipboard() {
         updateCR();
         const apercu = document.getElementById('apercuHtml');
         const btn = document.getElementById('btnCopy');
@@ -4640,20 +4653,37 @@
         apercu.style.transform = 'none';
         apercu.setAttribute('contenteditable', 'true');
 
-        const range = document.createRange();
-        range.selectNodeContents(apercu);
-        const selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
-
         let success = false;
-        try {
-            success = document.execCommand('copy');
-        } catch (err) {
-            console.error('Erreur lors de la copie :', err);
+        const htmlContent = apercu.innerHTML;
+        const textContent = apercu.innerText || apercu.textContent || '';
+
+        if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+            try {
+                const item = new ClipboardItem({
+                    'text/html': new Blob([htmlContent], { type: 'text/html' }),
+                    'text/plain': new Blob([textContent], { type: 'text/plain' })
+                });
+                await navigator.clipboard.write([item]);
+                success = true;
+            } catch (err) {
+                console.warn('API Clipboard indisponible, repli execCommand :', err);
+            }
         }
 
-        selection.removeAllRanges();
+        if (!success) {
+            const range = document.createRange();
+            range.selectNodeContents(apercu);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                success = document.execCommand('copy');
+            } catch (err) {
+                console.error('Erreur lors de la copie :', err);
+            }
+            selection.removeAllRanges();
+        }
+
         apercu.style.transform = prevTransform;
         apercu.setAttribute('contenteditable', prevEditable || 'false');
 
